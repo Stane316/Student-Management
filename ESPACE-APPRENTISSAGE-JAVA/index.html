@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace d'apprentissage Java avancé</title>
+<meta name="description" content="Fiches HTML hors ligne pour apprendre Swing, les événements Java et JDBC — consultables sur téléphone.">
+<link rel="stylesheet" href="fiches-html/assets/css/styles.css">
+</head>
+<body data-page="index">
+
+<div class="barre-lecture" aria-hidden="true"></div>
+
+<header class="hero-index">
+  <div class="wrap">
+    <p style="font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;opacity:.85;margin-bottom:.5rem">
+      Programmation Java Avancée — Support personnel
+    </p>
+    <h1>Espace d'apprentissage Java avancé</h1>
+    <p>
+      Fiches de cours, exercices corrigés, programmes complets et évaluations pour les
+      <strong>trois chapitres</strong> du cours : Swing, les événements, et JDBC.
+      Tout fonctionne <strong>hors ligne</strong>, sans installation, et se lit d'abord sur téléphone.
+    </p>
+    <p id="compteur-pages" style="margin-top:1rem;font-size:.85rem;opacity:.9"></p>
+  </div>
+</header>
+
+<nav class="nav-chapitre">
+  <div class="wrap">
+    <a href="#chapitres" aria-current="page">Chapitres</a>
+    <a href="#mode-emploi">Mode d'emploi</a>
+    <a href="#sources">Sources</a>
+    <a href="#donnees">Mes données</a>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ============ AVERTISSEMENT DE STOCKAGE ============ -->
+  <div class="encadre encadre--astuce" data-avert-stockage hidden>
+    <span class="titre-encadre">Stockage du navigateur indisponible</span>
+    <p>
+      Votre navigateur refuse l'enregistrement local (navigation privée, ou ouverture directe depuis
+      le disque). Vous pouvez <strong>tout lire et tout faire</strong>, mais votre progression et vos
+      scores ne seront pas mémorisés après fermeture. Utilisez les boutons
+      <strong>Exporter</strong> de la page d'accueil et des évaluations pour conserver vos résultats.
+    </p>
+  </div>
+
+  <!-- ============ CHAPITRES ============ -->
+  <section id="chapitres">
+    <h2 class="mt-0">Les chapitres</h2>
+    <p>
+      Chaque chapitre comprend <strong>cinq pages</strong>. Elles se lisent dans l'ordre indiqué,
+      mais chacune est autonome.
+    </p>
+
+    <div class="grille-cartes">
+
+      <!-- CHAPITRE 1 -->
+      <article class="carte">
+        <span class="statut statut--pret">Chapitre 1 — validé</span>
+        <h3>Interfaces graphiques Java : Swing</h3>
+        <p class="texte-petit">
+          AWT, architecture de Swing, fenêtres, conteneurs, les 6 gestionnaires de disposition,
+          dessin avec <code>paintComponent</code>, composants de saisie et de choix,
+          <code>JTable</code>, menus, dialogues, validation.
+        </p>
+        <ul class="liste-pages">
+          <li data-page-id="ch1-cours">
+            <a href="fiches-html/chapitre-01/cours.html">
+              <span class="num">1</span>
+              <span><span class="temoin" aria-hidden="true">○</span> Cours — 48 notions</span>
+            </a>
+          </li>
+          <li data-page-id="ch1-applications">
+            <a href="fiches-html/chapitre-01/applications.html">
+              <span class="num">2</span>
+              <span><span class="temoin" aria-hidden="true">○</span> Applications et exercices corrigés</span>
+            </a>
+          </li>
+          <li data-page-id="ch1-projet">
+            <a href="fiches-html/chapitre-01/programme-integrateur.html">
+              <span class="num">3</span>
+              <span><span class="temoin" aria-hidden="true">○</span> Programme intégrateur complet</span>
+            </a>
+          </li>
+          <li data-page-id="ch1-revision">
+            <a href="fiches-html/chapitre-01/revision.html">
+              <span class="num">4</span>
+              <span><span class="temoin" aria-hidden="true">○</span> Fiche de révision — 9 rubriques</span>
+            </a>
+          </li>
+          <li data-page-id="ch1-evaluation">
+            <a href="fiches-html/chapitre-01/evaluation.html">
+              <span class="num">5</span>
+              <span><span class="temoin" aria-hidden="true">○</span> Évaluation notée sur 20</span>
+            </a>
+          </li>
+        </ul>
+      </article>
+
+      <!-- CHAPITRE 2 -->
+      <article class="carte">
+        <span class="statut statut--pret">Chapitre 2 — validé</span>
+        <h3>Gestion des événements Java</h3>
+        <p class="texte-petit">
+          Modèle par délégation, les quatre écritures d'un <code>ActionListener</code>,
+          adaptateurs, souris, clavier, <code>DocumentEvent</code>, <code>SwingWorker</code>,
+          tâches longues et respect de l'EDT.
+        </p>
+        <ul class="liste-pages">
+          <li data-page-id="ch2-cours">
+            <a href="fiches-html/chapitre-02/cours.html">
+              <span class="num">1</span>
+              <span><span class="temoin" aria-hidden="true">○</span> Cours — 12 sections,<br>40 blocs à trois niveaux</span>
+            </a>
+          </li>
+          <li data-page-id="ch2-applications">
+            <a href="fiches-html/chapitre-02/applications.html">
+              <span class="num">2</span>
+              <span><span class="temoin" aria-hidden="true">○</span> Applications — 12 exercices corrigés</span>
+            </a>
+          </li>
+          <li data-page-id="ch2-projet">
+            <a href="fiches-html/chapitre-02/programme-integrateur.html">
+              <span class="num">3</span>
+              <span><span class="temoin" aria-hidden="true">○</span> Programme intégrateur — 11 classes</span>
+            </a>
+          </li>
+          <li data-page-id="ch2-revision">
+            <a href="fiches-html/chapitre-02/revision.html">
+              <span class="num">4</span>
+              <span><span class="temoin" aria-hidden="true">○</span> Fiche de révision — 9 rubriques</span>
+            </a>
+          </li>
+          <li data-page-id="ch2-evaluation">
+            <a href="fiches-html/chapitre-02/evaluation.html">
+              <span class="num">5</span>
+              <span><span class="temoin" aria-hidden="true">○</span> Évaluation notée sur 20 — 36 questions</span>
+            </a>
+          </li>
+        </ul>
+        <p class="texte-petit" style="margin-top:.8rem">
+          Cinq pages produites, vérifiées et <strong>validées</strong> par l'utilisateur.
+        </p>
+      </article>
+
+      <!-- CHAPITRE 3 -->
+      <article class="carte">
+        <span class="statut statut--pret">Chapitre 3 — validé</span>
+        <h3>Java et les bases de données (JDBC)</h3>
+        <p class="texte-petit">
+          Architecture JDBC et les six étapes d'un accès, <code>DriverManager</code>,
+          <code>Statement</code> contre <code>PreparedStatement</code> et l'injection SQL,
+          transactions et ACID, patron DAO, alimenter un <code>JTable</code> sans bloquer l'EDT.
+        </p>
+        <ul class="liste-pages">
+          <li data-page-id="ch3-cours">
+            <a href="fiches-html/chapitre-03/cours.html">
+              <span class="num">1</span>
+              <span><span class="temoin" aria-hidden="true">○</span> Cours — 12 sections,<br>46 blocs à trois niveaux</span>
+            </a>
+          </li>
+          <li data-page-id="ch3-applications">
+            <a href="fiches-html/chapitre-03/applications.html">
+              <span class="num">2</span>
+              <span><span class="temoin" aria-hidden="true">○</span> Applications — 6 exercices et 4 TP corrigés,<br>sorties réelles</span>
+            </a>
+          </li>
+          <li data-page-id="ch3-projet">
+            <a href="fiches-html/chapitre-03/programme-integrateur.html">
+              <span class="num">3</span>
+              <span><span class="temoin" aria-hidden="true">○</span> Programme intégrateur —<br>13 classes, 777 lignes</span>
+            </a>
+          </li>
+          <li data-page-id="ch3-revision">
+            <a href="fiches-html/chapitre-03/revision.html">
+              <span class="num">4</span>
+              <span><span class="temoin" aria-hidden="true">○</span> Fiche de révision — 9 rubriques<br>et 3 mnémotechniques</span>
+            </a>
+          </li>
+          <li data-page-id="ch3-evaluation">
+            <a href="fiches-html/chapitre-03/evaluation.html">
+              <span class="num">5</span>
+              <span><span class="temoin" aria-hidden="true">○</span> Évaluation notée sur 20 — 40 questions</span>
+            </a>
+          </li>
+        </ul>
+        <p class="texte-petit" style="margin-top:.8rem">
+          Cinq pages produites, vérifiées et <strong>validées</strong> par l'utilisateur.
+        </p>
+      </article>
+
+    </div>
+
+    <div class="encadre encadre--definition" style="margin-top:1.5rem">
+      <span class="titre-encadre">Version imprimable</span>
+      <p>
+        Tout l'espace existe aussi en PDF, dans le dossier <code>PDF/</code> : un livre complet de
+        <strong>333 pages</strong> (sommaire paginé, 16 schémas, corrigés des exercices et des
+        110 questions) et un fichier par chapitre.
+      </p>
+      <p style="margin-bottom:.6rem">
+        <a class="btn btn--principal" href="PDF/espace-apprentissage-java.pdf">Livre complet (PDF)</a>
+      </p>
+      <p style="margin-bottom:.6rem; display:flex; gap:.5rem; flex-wrap:wrap">
+        <a class="btn btn--secondaire" href="PDF/chapitre-01-swing.pdf">Chapitre 1</a>
+        <a class="btn btn--secondaire" href="PDF/chapitre-02-evenements.pdf">Chapitre 2</a>
+        <a class="btn btn--secondaire" href="PDF/chapitre-03-jdbc.pdf">Chapitre 3</a>
+      </p>
+      <p class="texte-petit" style="margin-bottom:0">
+        <a href="PDF/LISEZ-MOI.md">Comment ces PDF ont été produits et contrôlés</a>
+        · <a href="installer-sur-telephone.html">Le style ne s'affiche pas sur le téléphone ?</a>
+      </p>
+    </div>
+
+    <div class="encadre encadre--astuce" style="margin-top:1.5rem">
+      <span class="titre-encadre">Les quinze pages en un coup d'œil</span>
+      <ul style="margin:0">
+        <li><strong>15 pages</strong> (3 chapitres × 5), environ <strong>1,38 million de caractères</strong>
+            de HTML, <strong>326 blocs de code</strong>.</li>
+        <li><strong>110 questions</strong> d'évaluation au total, notées sur 20 par série ; les questions
+            ouvertes ne sont jamais notées automatiquement.</li>
+        <li><strong>199 liens internes</strong>, aucun cassé ; aucune ressource externe, aucune requête réseau.</li>
+        <li>Contrôlées à <strong>390 px</strong> : aucun débordement horizontal, aucune cible tactile sous 34 px.</li>
+        <li>Les références <code>PDF p. N</code> renvoient à la <strong>position dans le fichier</strong>
+            (couverture = page 1) : le chapitre 3 occupe les pages 82 à 93 d'un document de 93 pages.</li>
+      </ul>
+      <p class="texte-petit" style="margin-bottom:0">
+        Le détail des contrôles, les corrections apportées et les limites sont dans le fichier
+        <code>RAPPORT-DE-FINALISATION.md</code>, à la racine de cet espace.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ MODE D'EMPLOI ============ -->
+  <section id="mode-emploi">
+    <h2>Comment utiliser cet espace</h2>
+
+    <div class="encadre encadre--definition">
+      <span class="titre-encadre">Les cinq pages d'un chapitre</span>
+      <dl style="margin:0">
+        <dt style="font-weight:700;color:var(--bleu-700);margin-top:.5rem">① Cours</dt>
+        <dd style="margin:0 0 .5rem">Chaque notion du support, avec <strong>trois niveaux de lecture</strong> :
+          <em>l'essentiel</em> (ce qui tombe à l'examen), <em>l'approfondissement</em> (pourquoi ça marche),
+          <em>le complément</em> (au-delà du cours). Un sommaire permet d'aller droit au but.</dd>
+
+        <dt style="font-weight:700;color:var(--bleu-700)">② Applications</dt>
+        <dd style="margin:0 0 .5rem">Des exemples progressifs, puis des exercices <strong>avec correction masquée</strong> :
+          vous cherchez d'abord, vous comparez ensuite.</dd>
+
+        <dt style="font-weight:700;color:var(--bleu-700)">③ Programme intégrateur</dt>
+        <dd style="margin:0 0 .5rem">Un programme <strong>déjà écrit, complet et commenté</strong> — pas un énoncé.
+          Vous pouvez le lire de bout en bout, le compiler et le faire tourner, et l'utiliser comme modèle
+          pour vos propres travaux pratiques.</dd>
+
+        <dt style="font-weight:700;color:var(--bleu-700)">④ Révision</dt>
+        <dd style="margin:0 0 .5rem">Neuf rubriques fixes : essentiel, définitions, vocabulaire, syntaxes,
+          différences à ne pas confondre, pièges, réflexes, questions probables, checklist.</dd>
+
+        <dt style="font-weight:700;color:var(--bleu-700)">⑤ Évaluation</dt>
+        <dd style="margin:0">Un quiz sérieux, corrigé et <strong>noté sur 20</strong>, avec deux modes :
+          <em>entraînement</em> (correction immédiate, indices) et <em>évaluation</em> (correction à la fin,
+          questions mélangées).</dd>
+      </dl>
+    </div>
+
+    <div class="encadre encadre--remarque">
+      <span class="titre-encadre">Sur téléphone</span>
+      <p>
+        Les pages sont conçues d'abord pour un écran de 375 pixels de large. Les tableaux et les blocs
+        de code défilent <strong>horizontalement dans leur propre cadre</strong> : la page elle-même ne
+        déborde jamais. Les boutons font au moins 44 pixels de haut pour rester faciles à toucher.
+      </p>
+      <p>
+        Ajoutez la page à l'écran d'accueil de votre navigateur pour la retrouver en un geste.
+        Tout fonctionne <strong>sans connexion Internet</strong>.
+      </p>
+    </div>
+
+    <div class="encadre encadre--piege">
+      <span class="titre-encadre">Ce que ces fiches ne font pas</span>
+      <ul style="margin:0">
+        <li>Elles <strong>ne remplacent pas</strong> le support du professeur : chaque notion porte sa
+            référence (<code>PDF p. X</code>, <code>diapo N</code>) pour que vous puissiez vérifier.</li>
+        <li>Elles <strong>ne notent pas</strong> les questions ouvertes : une grille de critères vous est
+            donnée, l'appréciation reste la vôtre.</li>
+        <li>Elles <strong>ne prétendent pas</strong> avoir affiché les fenêtres Swing : le programme
+            intégrateur a été vérifié par compilation et par lecture, la vérification visuelle reste à
+            faire sur votre machine.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ SOURCES ============ -->
+  <section id="sources">
+    <h2>Les sources utilisées</h2>
+    <p>
+      Rien n'a été inventé. Voici ce sur quoi ces fiches s'appuient, et ce qui existe déjà dans
+      votre espace de travail.
+    </p>
+
+    <div class="tableau-defilant">
+      <table>
+        <caption>Supports officiels du cours</caption>
+        <thead>
+          <tr><th>Support</th><th>Contenu</th><th>Couverture</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>Cours Partie 1.pdf</code></td>
+            <td>93 pages — le support de référence</td>
+            <td>Chapitre 1 p. 8-65 · Chapitre 2 p. 66-81 · Chapitre 3 p. 82-93</td>
+          </tr>
+          <tr>
+            <td><code>Java_Avancee_IFRI P1.pptx</code></td>
+            <td>49 diapositives — le support de présentation</td>
+            <td><strong>Chapitre 1 uniquement</strong> (diapos 10 à 49)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="encadre encadre--astuce">
+      <span class="titre-encadre">Pourquoi les chapitres 2 et 3 n'ont pas de référence « diapo »</span>
+      <p>
+        Les 49 diapositives ne traitent <strong>que le chapitre 1</strong>. Pour les événements et pour
+        JDBC, <strong>le PDF est la seule source</strong>. Les fiches l'indiqueront explicitement plutôt que
+        d'inventer une numérotation de diapositive qui n'existe pas.
+      </p>
+    </div>
+
+    <h3>Les documents déjà produits, à côté</h3>
+    <p>Ces dossiers existent déjà et restent consultables :</p>
+    <ul>
+      <li><a href="../comprehension-du-cours/">Compréhension du cours</a> — synthèses par diapositive, analyse du projet du professeur, fiche de révision.</li>
+      <li><a href="../comprehension-du-code/">Compréhension du code</a> — analyse du projet <code>Student-Management</code>, glossaire, vérification de complétude.</li>
+      <li><a href="../pratique-jdbc/GUIDE_PRATIQUE.md">Guide pratique JDBC</a> — installation, corrections du projet, six exercices, dépannage : c'est le compagnon pratique du chapitre 3.</li>
+    </ul>
+    <p class="texte-petit">
+      Ces liens fonctionnent si vous ouvrez ce fichier depuis son emplacement d'origine, à côté de ces dossiers.
+    </p>
+  </section>
+
+  <!-- ============ DONNÉES ============ -->
+  <section id="donnees">
+    <h2>Mes données</h2>
+    <p>
+      Votre progression et vos scores sont enregistrés <strong>uniquement sur cet appareil</strong>,
+      dans le stockage local du navigateur. Rien n'est envoyé nulle part.
+    </p>
+    <p>
+      Comme ce stockage peut être effacé (navigation privée, nettoyage du navigateur, changement
+      d'appareil), <strong>exportez régulièrement</strong> : le fichier obtenu se réimporte sur n'importe
+      quel autre appareil.
+    </p>
+
+    <p id="avis-progression" class="encadre encadre--exemple" hidden></p>
+
+    <div class="actions-quiz">
+      <button type="button" class="btn btn--principal" id="btn-export-tout">
+        ⬇ Exporter toute ma progression
+      </button>
+      <label class="btn btn--secondaire" for="champ-import-tout" style="cursor:pointer">
+        ⬆ Importer un fichier
+        <input type="file" id="champ-import-tout" accept=".json,application/json" class="sr-only">
+      </label>
+      <button type="button" class="btn btn--discret" id="btn-effacer-tout">
+        Effacer mes données
+      </button>
+    </div>
+
+    <div id="zone-export" hidden style="margin-top:1rem"></div>
+
+    <div class="encadre encadre--piege">
+      <span class="titre-encadre">L'import remplace, il ne fusionne pas</span>
+      <p>
+        Importer un fichier <strong>écrase</strong> la progression présente sur cet appareil, après vous
+        avoir demandé confirmation en indiquant le nombre d'entrées concernées. Si vous voulez garder les
+        deux, exportez d'abord.
+      </p>
+    </div>
+  </section>
+
+  <nav class="nav-bas">
+    <a href="README.md">
+      <span class="dir">Documentation</span>
+      <span class="titre-lien">README — installation et structure</span>
+    </a>
+    <a href="suivi-apprentissage/progression-des-fiches.md" class="suivant">
+      <span class="dir">Suivi</span>
+      <span class="titre-lien">Où en est la production</span>
+    </a>
+  </nav>
+
+</main>
+
+<footer class="pied">
+  <div class="wrap">
+    <p>
+      Espace d'apprentissage Java avancé — construit à partir du cours
+      « Programmation Java Avancée » (Swing · JDBC · Java EE) et de ses 49 diapositives.
+      Fonctionne hors ligne, sans dépendance externe.
+    </p>
+    <p style="margin-top:.5rem">
+      Documents d'audit :
+      <a href="suivi-apprentissage/inventaire-des-sources.md">inventaire des sources</a> ·
+      <a href="suivi-apprentissage/couverture-des-chapitres.md">couverture des chapitres</a> ·
+      <a href="suivi-apprentissage/progression-des-fiches.md">progression des fiches</a>
+    </p>
+  </div>
+</footer>
+
+<button type="button" class="retour-haut" aria-label="Revenir en haut">▲</button>
+
+<script src="fiches-html/assets/js/navigation.js"></script>
+<script src="fiches-html/assets/js/progression.js"></script>
+</body>
+</html>

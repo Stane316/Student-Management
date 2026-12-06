@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapitre 2 — Programme intégrateur : atelier d'événements Swing | Espace d'apprentissage Java</title>
+<meta name="description" content="Programme intégrateur du chapitre 2 : AtelierEvenementsSwing, 1 455 lignes, 11 classes imbriquées, compilé sans avertissement, 23 tests de logique passés. Lecture commentée, choix techniques, limites et améliorations.">
+<link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body data-page="ch2-projet" data-chapitre="2">
+
+<div class="barre-lecture" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="wrap">
+    <span class="badge-chapitre">Chapitre 2 · Événements</span>
+    <p class="fil">Programme intégrateur</p>
+    <h1>Atelier d'événements</h1>
+    <p class="sous-titre">
+      Un programme Swing complet, fonctionnel et commenté — pas un énoncé.
+      1 455 lignes, 11 classes imbriquées, compilé sans erreur ni avertissement,
+      23 tests de logique passés.
+    </p>
+  </div>
+</header>
+
+<nav class="nav-chapitre" aria-label="Pages du chapitre 2">
+  <div class="wrap">
+    <a href="cours.html">① Cours</a>
+    <a href="applications.html">② Applications</a>
+    <a href="programme-integrateur.html" aria-current="page">③ Programme</a>
+    <a href="revision.html">④ Révision</a>
+    <a href="evaluation.html">⑤ Évaluation</a>
+  </div>
+</nav>
+
+<main>
+
+<details class="sommaire" id="sommaire">
+  <summary>Sommaire de cette page</summary>
+  <ol>
+    <li><a href="#presentation">Ce que fait ce programme</a></li>
+    <li><a href="#verifications">Ce qui a été vérifié, et ce qui ne l'a pas été</a></li>
+    <li><a href="#execution">Compiler et exécuter</a></li>
+    <li><a href="#structure">La structure des onze classes</a></li>
+    <li><a href="#lecture">Lecture commentée du code, dans l'ordre</a></li>
+    <li><a href="#choix">Les choix techniques, et leurs alternatives</a></li>
+    <li><a href="#limites">Limites assumées de ce programme</a></li>
+    <li><a href="#ameliorations">Cinq améliorations, classées par difficulté</a></li>
+    <li><a href="#telecharger">Le fichier source complet</a></li>
+  </ol>
+</details>
+
+<section id="presentation">
+  <h2 class="mt-0">Ce que fait ce programme</h2>
+
+  <p>
+    Une fenêtre, trois onglets, un journal permanent, et tous les événements du chapitre 2 en
+    action. Le programme n'est pas une démonstration par morceaux : c'est un atelier où chaque
+    geste laisse une trace horodatée dans le journal, ce qui rend visible <em>quel</em> écouteur
+    s'est déclenché, <em>quand</em>, et avec <em>quelles</em> informations.
+  </p>
+
+  <figure class="diagramme">
+    <div class="schema-defilant"><svg viewBox="0 0 640 400" role="img" aria-label="Schéma de l'interface de l'atelier d'événements : menu, barre d'outils, trois onglets et journal dans un séparateur vertical">
+      <g font-family="sans-serif" font-size="10.5">
+        <rect x="8" y="8" width="624" height="384" rx="6" fill="#f2f5f9" stroke="#6b7683" stroke-width="1.6"/>
+
+        <rect x="8" y="8" width="624" height="24" fill="#e2e8ef" stroke="#6b7683"/>
+        <text x="22" y="24" font-weight="700" fill="#16202b">Menu : Fichier (Enregistrer · Quitter)   Édition (Majuscules · Basculer Enregistrer · Supprimer)   Aide</text>
+
+        <rect x="8" y="32" width="624" height="26" fill="#dbeafb" stroke="#6b7683"/>
+        <text x="22" y="49" font-weight="700" fill="#14304d">JToolBar : [Enregistrer]  |  [Désactiver Enregistrer]</text>
+
+        <rect x="8" y="58" width="624" height="26" fill="#eef2f7" stroke="#6b7683"/>
+        <text x="22" y="75" fill="#16202b">JTabbedPane :  ⌈Étudiants⌉  |  Souris  |  Traitement long          ← ChangeEvent</text>
+
+        <rect x="8" y="84" width="248" height="212" fill="#ffffff" stroke="#6b7683"/>
+        <text x="20" y="100" font-weight="700" fill="#14304d">Nouvel étudiant</text>
+        <text x="20" y="118" fill="#33414f">Nom, Prénom, Filière, Moyenne</text>
+        <text x="20" y="134" fill="#33414f">Case « Boursier » → ItemEvent</text>
+        <text x="20" y="150" fill="#33414f">Validation à la frappe → DocumentEvent</text>
+        <text x="20" y="166" fill="#33414f">Focus perdu → FocusEvent (adapter)</text>
+        <rect x="20" y="180" width="120" height="20" fill="#dbeafb" stroke="#6b7683"/>
+        <text x="28" y="194" fill="#14304d">[Enregistrer]</text>
+        <text x="20" y="222" font-size="9.5" fill="#5a6776">le formulaire publie une soumission ;</text>
+        <text x="20" y="235" font-size="9.5" fill="#5a6776">il ne connaît pas le dépôt (§2.10)</text>
+
+        <rect x="264" y="84" width="368" height="150" fill="#ffffff" stroke="#6b7683"/>
+        <text x="276" y="100" font-weight="700" fill="#14304d">JTable — 6 colonnes, triable par clic sur l'en-tête</text>
+        <rect x="276" y="108" width="344" height="18" fill="#e2e8ef" stroke="#a9b4c0"/>
+        <text x="284" y="121" font-size="9.5" fill="#16202b">Id   Nom      Prénom   Filière   Moyenne   Mention</text>
+        <rect x="276" y="126" width="344" height="16" fill="#dbeafb" stroke="#a9b4c0"/>
+        <text x="284" y="138" font-size="9.5" fill="#14304d">1    AGBO     Marie    Génie log.  14,50   Bien</text>
+        <rect x="276" y="142" width="344" height="16" fill="#fbe3e1" stroke="#a9b4c0"/>
+        <text x="284" y="154" font-size="9.5" fill="#8c2a1e">2    DOSSOU   Jean     Génie log.   9,75   Ajourné</text>
+        <text x="276" y="176" font-size="9.5" fill="#5a6776">ListSelectionEvent → panneau de détail</text>
+        <text x="276" y="190" font-size="9.5" fill="#5a6776">clic droit → JPopupMenu ; renderer rouge sous 10</text>
+
+        <rect x="264" y="240" width="368" height="56" fill="#ffffff" stroke="#6b7683"/>
+        <text x="276" y="256" font-weight="700" fill="#14304d">Détail de la ligne sélectionnée</text>
+        <text x="276" y="272" font-size="9.5" fill="#33414f">getValueIsAdjusting() · convertRowIndexToModel()</text>
+        <text x="276" y="286" font-size="9.5" fill="#5a6776">deux pièges traités explicitement</text>
+
+        <rect x="8" y="300" width="624" height="76" fill="#f7f9fc" stroke="#6b7683" stroke-dasharray="4 3"/>
+        <text x="22" y="316" font-weight="700" fill="#14304d">Journal des événements — JSplitPane.VERTICAL_SPLIT</text>
+        <text x="22" y="332" font-family="monospace" font-size="9" fill="#33414f">ActionEvent — source=JButton · commande="Enregistrer" · when=…</text>
+        <text x="22" y="345" font-family="monospace" font-size="9" fill="#33414f">DocumentEvent — type=INSERT · longueur du document=7</text>
+        <text x="22" y="358" font-family="monospace" font-size="9" fill="#33414f">SwingWorker — traité : notes-2024.csv        [Effacer]  [Tracer les déplacements]</text>
+
+        <rect x="8" y="380" width="624" height="12" fill="#e2e8ef" stroke="#6b7683"/>
+        <text x="22" y="390" font-size="9" fill="#16202b">6 étudiant(s) · moyenne générale 13,67 · admis 5      Ctrl+S enregistrer · Suppr supprimer · Échap fermer</text>
+      </g>
+    </svg></div>
+    <figcaption>
+      Disposition réelle du programme. Les mentions en petit indiquent l'écouteur concerné :
+      chaque zone de l'interface est une source d'événement identifiable.
+    </figcaption>
+  </figure>
+
+  <h3>Ce que le programme démontre, section par section</h3>
+<div class="tableau-defilant">
+<table>
+  <caption>Couverture du cours par le programme</caption>
+  <thead>
+    <tr>
+      <th>Section du cours</th>
+      <th>Mise en œuvre dans AtelierEvenementsSwing</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>§2.1 — modèle par délégation</td>
+      <td>chaque panneau enregistre ses écouteurs ; aucune sous-classe de <code>JButton</code></td>
+    </tr>
+    <tr>
+      <td>§2.2 — quatre écritures d'<code>ActionListener</code></td>
+      <td>classe interne nommée (<code>ActionEnregistrer</code>), classe anonyme, lambda, et référence de méthode</td>
+    </tr>
+    <tr>
+      <td>§2.3 — informations d'un événement</td>
+      <td><code>Journal.noterAction</code> affiche source, commande, <code>getWhen()</code> et modificateurs</td>
+    </tr>
+    <tr>
+      <td>§2.4 — adapters</td>
+      <td><code>MouseAdapter</code>, <code>MouseMotionAdapter</code>, <code>WindowAdapter</code>, <code>FocusAdapter</code></td>
+    </tr>
+    <tr>
+      <td>§2.5 — souris</td>
+      <td>tableau blanc à main levée, menu contextuel, coordonnées en barre d'état</td>
+    </tr>
+    <tr>
+      <td>§2.6 — clavier et Key Bindings</td>
+      <td><code>Échap</code>, <code>Ctrl+N</code>, <code>Ctrl+S</code> posés sur le <code>JRootPane</code></td>
+    </tr>
+    <tr>
+      <td>§2.7 — les quatre autres familles</td>
+      <td><code>ItemEvent</code>, <code>ListSelectionEvent</code>, <code>DocumentEvent</code>, <code>ChangeEvent</code></td>
+    </tr>
+    <tr>
+      <td>§2.8 — actions partagées</td>
+      <td>une seule <code>Action</code> pour le menu, la barre d'outils et <code>Ctrl+S</code></td>
+    </tr>
+    <tr>
+      <td>§2.9 — <code>Timer</code> et <code>SwingWorker</code></td>
+      <td>chronomètre au format <code>HH:MM:SS</code> et traitement annulable de 10 fichiers</td>
+    </tr>
+    <tr>
+      <td>§2.10 — bonnes pratiques</td>
+      <td>formulaire sans accès au dépôt, aucune attente sur l'EDT, constante de version</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">Comment lire ce programme</span>
+    <p>
+      Trois lectures valent mieux qu'une :
+      <strong>1)</strong> l'interface d'abord — ouvrir le programme et cliquer partout en gardant
+      l'œil sur le journal ; <strong>2)</strong> le code ensuite, dans l'ordre de la section
+      <a href="#lecture">Lecture commentée</a>, qui suit exactement la construction de la fenêtre ;
+      <strong>3)</strong> les choix techniques enfin, pour comprendre ce qui aurait pu être fait
+      autrement.
+    </p>
+  </div>
+</section>
+
+<section id="verifications">
+  <h2>Ce qui a été vérifié, et ce qui ne l'a pas été</h2>
+
+  <p>
+    Cette page ne prétend rien avoir observé à l'écran. L'environnement de production de ces fiches
+    n'a pas de serveur graphique : toute création de <code>JFrame</code> y lève une
+    <code>HeadlessException</code>. La méthode de vérification a donc été scindée en deux.
+  </p>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Vérifications effectuées</caption>
+  <thead>
+    <tr>
+      <th>Vérification</th>
+      <th>Méthode</th>
+      <th>Résultat</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Compilation</td>
+      <td><code>javac -encoding UTF-8 -Xlint:all -d build</code></td>
+      <td><strong>0 erreur, 0 avertissement</strong></td>
+    </tr>
+    <tr>
+      <td>Production des classes</td>
+      <td>comptage des fichiers produits</td>
+      <td><strong>52 fichiers <code>.class</code></strong></td>
+    </tr>
+    <tr>
+      <td>Logique métier et modèles</td>
+      <td><code>TestLogique2</code> par réflexion, sans interface</td>
+      <td><strong>23 assertions OK, 0 échec</strong></td>
+    </tr>
+    <tr>
+      <td>Exécution de <code>main</code></td>
+      <td>lancement réel de la commande</td>
+      <td><code>HeadlessException</code> attendue, aucune fenêtre</td>
+    </tr>
+    <tr>
+      <td>Absence de dépendance</td>
+      <td>inspection des <code>import</code></td>
+      <td>aucune bibliothèque tierce</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  <h3>Les 23 assertions de <code>TestLogique2</code></h3>
+  <p>
+    Le test fourni (<code>code-source/chap02/TestLogique2.java</code>) charge les classes imbriquées par réflexion (<code>AtelierEvenementsSwing$Etudiant</code>,
+    <code>…$DepotMemoire</code>, etc.), appelle leurs méthodes et vérifie les résultats. Il ne crée
+    aucun composant : c'est ce qui lui permet de tourner sans affichage.
+  </p>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Ce que couvre le test, et pourquoi c'est vérifiable</caption>
+  <thead>
+    <tr>
+      <th>Domaine testé</th>
+      <th>Assertions</th>
+      <th>Nature de la vérification</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>Etudiant.getMention()</code></td>
+      <td>5</td>
+      <td>les cinq bornes du barème, dont 16,00 qui doit donner « Très bien »</td>
+    </tr>
+    <tr>
+      <td><code>DepotMemoire</code></td>
+      <td>7</td>
+      <td>contenu initial, ajout, nouveau total, recherche par identifiant, refus de suppression, moyenne générale, comptage des admis</td>
+    </tr>
+    <tr>
+      <td><code>ModeleEtudiants</code></td>
+      <td>6</td>
+      <td>nombre de lignes, nombre de colonnes, mention calculée, type de colonne, rafraîchissement, répercussion d'une suppression</td>
+    </tr>
+    <tr>
+      <td><code>PanneauChronometre.formater</code></td>
+      <td>3</td>
+      <td>0 s, 59 s, 3 661 s</td>
+    </tr>
+    <tr>
+      <td><code>PanneauSouris.Segment</code></td>
+      <td>1</td>
+      <td>coordonnées et épaisseur mémorisées ensemble</td>
+    </tr>
+    <tr>
+      <td><code>Etudiant.toString</code></td>
+      <td>1</td>
+      <td>format « NOM Prénom (filière) »</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">Ce qui n'a <em>pas</em> été vérifié — à dire clairement</span>
+    <ul style="margin:.3rem 0 0">
+      <li><strong>Aucun rendu visuel.</strong> Ni la couleur du renderer, ni la disposition réelle
+        des panneaux, ni le texte des boîtes de dialogue n'ont été observés.</li>
+      <li><strong>Aucune interaction réelle.</strong> Cliquer, dessiner, faire glisser la souris,
+        presser une touche : rien de tout cela n'a été exécuté. Les Key Bindings sont corrects par
+        construction, pas par observation.</li>
+      <li><strong>Le <code>SwingWorker</code> n'a pas été chronométré à l'écran.</strong> Sa logique
+        d'annulation est écrite selon le cours, mais l'effet « annulation en moins de 200 ms » n'a
+        pas été mesuré ici.</li>
+      <li><strong>Le Look and Feel système n'a pas été vu.</strong> L'appel existe, son effet est
+        inobservable sans affichage.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="execution">
+  <h2>Compiler et exécuter</h2>
+
+  <p>
+    Le programme tient dans un seul fichier, sans aucune dépendance. Le paquet déclaré est
+    <code>espace.chap02</code> : le nom de la classe à lancer est donc qualifié.
+  </p>
+<div class="bloc-code" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">Compilation et exécution</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code># 1. se placer dans le dossier du fichier
+cd code-source/chap02
+
+# 2. compiler (l'encodage est OBLIGATOIRE : le fichier est accentué)
+javac -encoding UTF-8 -Xlint:all -d build AtelierEvenementsSwing.java
+
+# 3. exécuter : le nom complet inclut le paquet
+java -cp build espace.chap02.AtelierEvenementsSwing
+
+# 4. (facultatif) rejouer les 23 assertions de logique, sans interface
+javac -encoding UTF-8 -d build TestLogique2.java
+java -cp build espace.chap02.TestLogique2</code></pre>
+  <div class="legende-code"><span class="n">-d build</span> isole les <code>.class</code> du source. Sur un poste Windows, remplacer les barres obliques ; la commande reste identique.</div>
+</div>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Les erreurs de compilation les plus probables, et leur cause</caption>
+  <thead>
+    <tr>
+      <th>Message</th>
+      <th>Cause</th>
+      <th>Correction</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>class X is public, should be declared in a file named X.java</code></td>
+      <td>le fichier a été renommé</td>
+      <td>garder <code>AtelierEvenementsSwing.java</code></td>
+    </tr>
+    <tr>
+      <td><code>illegal character: '\u00e9'</code> (ou mojibake)</td>
+      <td><code>-encoding UTF-8</code> oublié</td>
+      <td>ajouter l'option, toujours</td>
+    </tr>
+    <tr>
+      <td><code>cannot find symbol: class TestLogique2</code></td>
+      <td>le test est dans un fichier séparé</td>
+      <td>compiler les deux fichiers ensemble, ou compiler le test après</td>
+    </tr>
+    <tr>
+      <td><code>NoClassDefFoundError: espace/chap02/…</code> à l'exécution</td>
+      <td><code>-cp build</code> oublié ou nom de classe non qualifié</td>
+      <td><code>java -cp build espace.chap02.AtelierEvenementsSwing</code></td>
+    </tr>
+    <tr>
+      <td><code>HeadlessException</code></td>
+      <td>aucun affichage disponible (serveur, conteneur, SSH)</td>
+      <td>ce n'est pas un défaut du programme : le lancer sur un poste graphique</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+  <div class="encadre encadre--remarque">
+    <span class="titre-encadre">Pourquoi un seul fichier</span>
+    <p>
+      Un seul fichier se copie, se compile et se relit sans outil de construction. Les classes sont
+      donc <strong>imbriquées et statiques</strong> dans <code>AtelierEvenementsSwing</code>. C'est un
+      choix assumé pour un support de cours ; dans un vrai projet, chaque classe vivrait dans son
+      propre fichier (voir <a href="#choix">Choix techniques</a>).
+    </p>
+  </div>
+</section>
+
+<section id="structure">
+  <h2>La structure des onze classes</h2>
+
+  <p>
+    <code>AtelierEvenementsSwing</code> est une classe <code>final</code> non instanciable qui sert
+    de conteneur. Ses onze classes imbriquées sont toutes <code>static final</code> : elles ne
+    capturent aucune instance de la classe englobante, ce qui évite les références inutiles et rend
+    chacune testable séparément par réflexion.
+  </p>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Les onze classes imbriquées</caption>
+  <thead>
+    <tr>
+      <th>Classe</th>
+      <th>Lignes</th>
+      <th>Rôle</th>
+      <th>Sections du cours</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>Etudiant</code></td>
+      <td>83-120</td>
+      <td>objet de valeur immuable : identifiant, nom, prénom, filière, moyenne, et la mention calculée</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td><code>DepotMemoire</code></td>
+      <td>126-184</td>
+      <td>la « classe de service » : ajouter, chercher, supprimer, moyennes</td>
+      <td>§2.10</td>
+    </tr>
+    <tr>
+      <td><code>ModeleEtudiants</code></td>
+      <td>195-258</td>
+      <td>modèle de table : la donnée que la vue observe</td>
+      <td>§2.7</td>
+    </tr>
+    <tr>
+      <td><code>Journal</code></td>
+      <td>271-338</td>
+      <td>trace horodatée de chaque événement reçu : l'outil de diagnostic</td>
+      <td>§2.3.1</td>
+    </tr>
+    <tr>
+      <td><code>PanneauFormulaire</code></td>
+      <td>352-568</td>
+      <td>quatre champs, une case, une liste : validation à la frappe</td>
+      <td>§2.4, §2.7.1, §2.7.3</td>
+    </tr>
+    <tr>
+      <td><code>PanneauSouris</code></td>
+      <td>581-689</td>
+      <td>tableau blanc à main levée, segments mémorisés</td>
+      <td>§2.5</td>
+    </tr>
+    <tr>
+      <td><code>PanneauChronometre</code></td>
+      <td>699-773</td>
+      <td>chronomètre piloté par un <code>javax.swing.Timer</code></td>
+      <td>§2.9.1</td>
+    </tr>
+    <tr>
+      <td><code>PanneauChargement</code></td>
+      <td>789-906</td>
+      <td>dix fichiers traités en arrière-plan, annulation effective</td>
+      <td>§2.9.2</td>
+    </tr>
+    <tr>
+      <td><code>PanneauDetail</code></td>
+      <td>919-954</td>
+      <td>détail de la ligne sélectionnée dans la table</td>
+      <td>§2.7.2</td>
+    </tr>
+    <tr>
+      <td><code>ActionEnregistrer</code></td>
+      <td>965-986</td>
+      <td>une <code>Action</code> partagée : menu, barre d'outils, <code>Ctrl+S</code></td>
+      <td>§2.8</td>
+    </tr>
+    <tr>
+      <td><code>FenetrePrincipale</code></td>
+      <td>996-1454</td>
+      <td>assemblage : onglets, séparateur, menus, Key Bindings, fermeture</td>
+      <td>§2.6, §2.8, §2.4</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  <figure class="diagramme">
+    <div class="schema-defilant"><svg viewBox="0 0 640 420" role="img" aria-label="Graphe de dépendances entre les onze classes du programme : la fenêtre principale dépend de tous les panneaux, les panneaux dépendent du journal et du dépôt">
+      <g font-family="sans-serif" font-size="10">
+        <defs>
+          <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#4a5a6b"/>
+          </marker>
+        </defs>
+
+        <rect x="180" y="12" width="280" height="34" rx="4" fill="#dbeafb" stroke="#1e5f9e" stroke-width="1.6"/>
+        <text x="320" y="34" text-anchor="middle" font-weight="700" fill="#14304d">FenetrePrincipale</text>
+
+        <rect x="12" y="96" width="132" height="30" rx="4" fill="#ffffff" stroke="#6b7683"/>
+        <text x="78" y="115" text-anchor="middle" fill="#16202b">PanneauFormulaire</text>
+
+        <rect x="160" y="96" width="120" height="30" rx="4" fill="#ffffff" stroke="#6b7683"/>
+        <text x="220" y="115" text-anchor="middle" fill="#16202b">PanneauSouris</text>
+
+        <rect x="296" y="96" width="140" height="30" rx="4" fill="#ffffff" stroke="#6b7683"/>
+        <text x="366" y="115" text-anchor="middle" fill="#16202b">PanneauChronometre</text>
+
+        <rect x="452" y="96" width="136" height="30" rx="4" fill="#ffffff" stroke="#6b7683"/>
+        <text x="520" y="115" text-anchor="middle" fill="#16202b">PanneauChargement</text>
+
+        <rect x="12" y="176" width="132" height="30" rx="4" fill="#ffffff" stroke="#6b7683"/>
+        <text x="78" y="195" text-anchor="middle" fill="#16202b">PanneauDetail</text>
+
+        <rect x="160" y="176" width="140" height="30" rx="4" fill="#ffffff" stroke="#6b7683"/>
+        <text x="230" y="195" text-anchor="middle" fill="#16202b">ActionEnregistrer</text>
+
+        <rect x="316" y="176" width="130" height="30" rx="4" fill="#ffffff" stroke="#6b7683"/>
+        <text x="381" y="195" text-anchor="middle" fill="#16202b">ModeleEtudiants</text>
+
+        <rect x="462" y="176" width="126" height="30" rx="4" fill="#ffffff" stroke="#6b7683"/>
+        <text x="525" y="195" text-anchor="middle" fill="#16202b">Journal</text>
+
+        <rect x="200" y="256" width="120" height="30" rx="4" fill="#eef7f2" stroke="#127a52"/>
+        <text x="260" y="275" text-anchor="middle" fill="#0d5b3d">DepotMemoire</text>
+
+        <rect x="340" y="256" width="110" height="30" rx="4" fill="#eef7f2" stroke="#127a52"/>
+        <text x="395" y="275" text-anchor="middle" fill="#0d5b3d">Etudiant</text>
+
+        <path d="M300,46 L120,96" stroke="#4a5a6b" fill="none" marker-end="url(#fl)"/>
+        <path d="M312,46 L230,96" stroke="#4a5a6b" fill="none" marker-end="url(#fl)"/>
+        <path d="M330,46 L360,96" stroke="#4a5a6b" fill="none" marker-end="url(#fl)"/>
+        <path d="M340,46 L510,96" stroke="#4a5a6b" fill="none" marker-end="url(#fl)"/>
+        <path d="M270,46 L90,176" stroke="#4a5a6b" fill="none" marker-end="url(#fl)"/>
+        <path d="M290,46 L215,176" stroke="#4a5a6b" fill="none" marker-end="url(#fl)"/>
+        <path d="M350,46 L375,176" stroke="#4a5a6b" fill="none" marker-end="url(#fl)"/>
+        <path d="M380,46 L515,176" stroke="#4a5a6b" fill="none" marker-end="url(#fl)"/>
+
+        <path d="M220,126 L250,256" stroke="#127a52" fill="none" marker-end="url(#fl)"/>
+        <path d="M381,206 L390,256" stroke="#127a52" fill="none" marker-end="url(#fl)"/>
+        <path d="M525,206 L270,290" stroke="#127a52" stroke-dasharray="4 3" fill="none"/>
+
+        <text x="20" y="330" fill="#4a5a6b" font-size="10">— trait plein gris : composition (la fenêtre construit ses panneaux)</text>
+        <text x="20" y="348" fill="#127a52" font-size="10">— trait vert : le panneau délègue au service, sans le posséder</text>
+        <text x="20" y="366" fill="#4a5a6b" font-size="10">— pointillés : le journal reçoit des nouvelles de tous les panneaux</text>
+
+        <rect x="12" y="384" width="616" height="28" rx="4" fill="#fffaf0" stroke="#b97c17"/>
+        <text x="24" y="403" fill="#7a5108" font-size="10">Règle du §2.10 : aucun écouteur ne contient de logique métier — il appelle un service et journalise.</text>
+      </g>
+    </svg></div>
+    <figcaption>
+      Dépendances réelles du programme. Le sens des flèches indique « connaît » : la fenêtre connaît
+      ses panneaux, le formulaire connaît le dépôt par une interface de rappel, jamais l'inverse.
+    </figcaption>
+  </figure>
+
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">Ce que <code>static final class</code> implique vraiment</span>
+    <p>
+      Une classe imbriquée <code>static</code> n'a <strong>pas</strong> de référence implicite vers
+      l'instance englobante : elle ne peut donc pas accéder aux champs d'instance de
+      <code>AtelierEvenementsSwing</code> — ce qui est précisément souhaité, puisque cette classe
+      n'a aucun état. Toutes les données circulent par les constructeurs.
+    </p>
+  </div>
+</section>
+
+<section id="lecture">
+  <h2>Lecture commentée du code, dans l'ordre</h2>
+
+  <p>
+    Les extraits ci-dessous sont <strong>copiés du fichier réel</strong> par numéro de ligne, avec
+    les mêmes indentations. Les lignes indiquées dans les légendes renvoient à la numérotation du
+    fichier source complet, pas à celle de l'extrait.
+  </p>
+
+
+  <h3>1. Le point d'entrée : Look and Feel, puis EDT</h3>
+  <p class="ref-source"><span>lignes 57-73</span><span>Cours §2.1</span></p>
+<div class="bloc-code" data-hl="4,5,8,11" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">AtelierEvenementsSwing.java — main</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>public static void main(String[] args) {
+    // §1.7.2 repris ici : le L&amp;F doit être installé avant tout composant.
+    try {
+        UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+    } catch (ClassNotFoundException | InstantiationException
+             | IllegalAccessException | UnsupportedLookAndFeelException ex) {
+        // On ne masque pas l'échec : on le trace et on continue avec le L&amp;F par défaut.
+        System.err.println("Look and Feel système indisponible : " + ex.getMessage());
+    }
+
+    SwingUtilities.invokeLater(new Runnable() {
+        @Override
+        public void run() {
+            new FenetrePrincipale().setVisible(true);
+        }
+    });
+}</code></pre>
+  <div class="legende-code"><span class="n">60</span> — le L&amp;F est installé <strong>avant</strong> tout composant. <span class="n">64</span> — l'échec est tracé, pas masqué. <span class="n">67</span> — la fenêtre est construite sur l'EDT, jamais dans <code>main</code>.</div>
+</div>
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">Pourquoi ce détail compte</span>
+    <p>
+      Le Look and Feel doit être choisi avant la création du premier composant : appliqué après coup,
+      il ne restyle pas ce qui existe déjà. Et la fenêtre est construite dans
+      <code>invokeLater</code> : créer des composants depuis <code>main</code> fonctionne
+      <em>souvent</em>, mais viole le modèle de thread de Swing — c'est le genre de faute qui ne se
+      manifeste qu'en charge.
+    </p>
+  </div>
+
+
+  <h3>2. Le modèle métier : <code>Etudiant</code></h3>
+  <p class="ref-source"><span>lignes 83-120</span><span>TP 2.5</span></p>
+  <p>
+    Aucune ligne de cette classe ne connaît Swing. C'est la condition qui rend la mention testable
+    par réflexion, sans fenêtre.
+  </p>
+<div class="bloc-code" data-hl="2,5,6" data-lang="text">
+  <div class="entete-code">
+    <span class="nom-fichier">Etudiant.getMention() — le barème du TP 2.5</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>String getMention() {
+    if (moyenne &lt; 10) return "Ajourné";
+    if (moyenne &lt; 12) return "Passable";
+    if (moyenne &lt; 14) return "Assez bien";
+    if (moyenne &lt; 16) return "Bien";
+    return "Très bien";
+}</code></pre>
+  <div class="legende-code"><span class="n">109-112</span> — les cinq bornes, dans l'ordre. Le cas 16,00 tombe sur « Très bien » et non « Bien » : c'est l'assertion la plus utile du test.</div>
+</div>
+
+  <h3>3. Le service : <code>DepotMemoire</code></h3>
+  <p class="ref-source"><span>lignes 126-184</span><span>Cours §2.10</span></p>
+  <p>
+    Le dépôt est la seule classe qui modifie la liste des étudiants. Les écouteurs l'appellent ; ils
+    ne la manipulent jamais. C'est l'application directe de la première bonne pratique du cours.
+  </p>
+<div class="bloc-code" data-hl="1,2" data-lang="text">
+  <div class="entete-code">
+    <span class="nom-fichier">DepotMemoire — calculs de synthèse</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>double moyenneGenerale() {
+    if (etudiants.isEmpty()) return 0.0;
+    double somme = 0.0;
+    for (Etudiant e : etudiants) somme += e.getMoyenne();
+    return somme / etudiants.size();
+}</code></pre>
+  <div class="legende-code"><span class="n">172</span> — le cas du dépôt vide est traité explicitement : sans lui, une division par zéro silencieuse donnerait <code>NaN</code>.</div>
+</div>
+  <div class="encadre encadre--remarque">
+    <span class="titre-encadre">Retour d'une copie, pas de la liste interne</span>
+    <p>
+      La méthode <code>tous()</code> renvoie <code>new ArrayList&lt;&gt;(etudiants)</code> : un appelant
+      ne peut donc pas modifier le dépôt par effet de bord. C'est une protection d'encapsulation,
+      pas une optimisation — elle coûte une copie à chaque appel, ce qui est négligeable pour six
+      étudiants et discutable pour cent mille.
+    </p>
+  </div>
+</section>
+
+  <h3>4. Le modèle de table : <code>ModeleEtudiants</code></h3>
+  <p class="ref-source"><span>lignes 195-258</span><span>Cours §2.7</span></p>
+  <p>
+    La vue (<code>JTable</code>) ne fabrique aucune donnée : elle interroge le modèle, ici et
+    seulement ici. La colonne « Mention » n'est pas stockée — elle est <strong>calculée</strong> à
+    partir de la moyenne, ce qui interdit qu'elle diverge de la note.
+  </p>
+<div class="bloc-code" data-hl="3,5,9" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">ModeleEtudiants.getValueAt() — la mention calculée, pas stockée</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>public Object getValueAt(int ligne, int colonne) {
+    Etudiant e = lignes.get(ligne);
+    switch (colonne) {
+        case 0: return e.getId();
+        case 1: return e.getNom();
+        case 2: return e.getPrenom();
+        case 3: return e.getFiliere();
+        case 4: return e.getMoyenne();
+        default: return e.getMention();
+    }
+}</code></pre>
+  <div class="legende-code"><span class="n">235</span> — une seule méthode alimente les six colonnes. <span class="n">241</span> — la colonne 5 n'a pas de champ dédié : elle appelle <code>getMention()</code>, donc elle est toujours cohérente avec la moyenne.</div>
+</div>
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">Ce que fait <code>rafraichir()</code>, et ce qu'elle ne fait pas</span>
+    <p>
+      Après un ajout ou une suppression, la fenêtre appelle <code>modele.rafraichir()</code>. Un
+      modèle qui voudrait notifier finement une seule ligne utiliserait
+      <code>fireTableRowsInserted()</code> ; ici le jeu de six à dix lignes est rechargé en entier,
+      ce qui est <strong>volontairement simple</strong>. Sur un modèle de cent mille lignes, ce choix
+      deviendrait un défaut visible.
+    </p>
+  </div>
+
+
+  <h3>5. Le journal : rendre les événements visibles</h3>
+  <p class="ref-source"><span>lignes 271-338</span><span>Cours §2.3.1</span></p>
+  <p>
+    C'est la pièce la plus utile de l'atelier : elle transforme un chapitre abstrait en observation
+    directe. Le point technique à ne pas manquer est le test de thread.
+  </p>
+<div class="bloc-code" data-hl="2,5,10,11" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">Journal.noter() — écrire depuis n'importe quel thread, sans risque</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>void noter(String type, String message) {
+    if (!SwingUtilities.isEventDispatchThread()) {
+        final String t = type;
+        final String m = message;
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override public void run() { noter(t, m); }
+        });
+        return;
+    }
+    zone.append(type + " — " + message + '\n');
+    zone.setCaretPosition(zone.getDocument().getLength());
+}</code></pre>
+  <div class="legende-code"><span class="n">316</span> — si l'appel vient d'un thread de fond (cas d'un <code>SwingWorker</code>), la méthode <strong>se replanifie</strong> sur l'EDT au lieu d'écrire directement. <span class="n">325</span> — le curseur est placé en fin de document, sinon le journal défile tout seul vers le haut.</div>
+</div>
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">Le motif « je me replanifie »</span>
+    <p>
+      <code>noter()</code> s'appelle indifféremment depuis un écouteur (déjà sur l'EDT) et depuis
+      <code>doInBackground()</code> (thread de fond). Plutôt que d'imposer à l'appelant de savoir où
+      il est, la méthode vérifie elle-même : c'est un motif qui évite une catégorie entière de
+      fautes, et qui se relit en trois lignes.
+    </p>
+  </div>
+
+
+  <h3>6. Le formulaire : valider pendant la frappe</h3>
+  <p class="ref-source"><span>lignes 352-568</span><span>Cours §2.7.3</span></p>
+  <p>
+    Un seul <code>DocumentListener</code> surveille trois champs. Chaque frappe appelle
+    <code>verifierEnDirect</code>, qui ne reconstruit rien : elle met à jour un indicateur et
+    l'état d'un bouton.
+  </p>
+<div class="bloc-code" data-hl="2,3,9,8" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">PanneauFormulaire.verifierEnDirect() — un seul point de vérité</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>private void verifierEnDirect(DocumentEvent evenement) {
+    boolean ok = estValide();
+    boutonEnregistrer.setEnabled(ok);
+    if (ok) {
+        indicateur.setText("Saisie valide");
+        indicateur.setForeground(new Color(0x12, 0x7A, 0x52));
+    } else {
+        indicateur.setText(raisonInvalidite());
+        indicateur.setForeground(new Color(0xC0, 0x39, 0x2B));
+    }
+    if (evenement != null) {
+        journal.noter("DocumentEvent", "type=" + evenement.getType()
+                + " · longueur du document=" + evenement.getDocument().getLength());
+    }
+}</code></pre>
+  <div class="legende-code"><span class="n">528</span> — la validité est calculée par <code>estValide()</code>, qui compose quatre tests indépendants ; on ne la recalcule pas à la main. <span class="n">529</span> — l'activation du bouton découle du même calcul. Le message d'erreur est un <strong>texte</strong>, pas seulement une couleur.</div>
+</div>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Les quatre écoutes du panneau de formulaire</caption>
+  <thead>
+    <tr>
+      <th>Événement</th>
+      <th>Écouteur</th>
+      <th>Ce qu'il déclenche</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>DocumentEvent</code></td>
+      <td><code>DocumentListener</code> sur trois champs</td>
+      <td>validation en direct, message d'erreur, activation du bouton</td>
+    </tr>
+    <tr>
+      <td><code>FocusEvent</code></td>
+      <td><code>FocusAdapter</code> sur le champ Nom</td>
+      <td>passage en majuscules à la perte du focus</td>
+    </tr>
+    <tr>
+      <td><code>ItemEvent</code></td>
+      <td><code>ItemListener</code> sur la case « Boursier »</td>
+      <td>activation du champ N° de bourse, effacement si décochée</td>
+    </tr>
+    <tr>
+      <td><code>ItemEvent</code></td>
+      <td><code>ItemListener</code> sur la liste déroulante</td>
+      <td>journalisation de la filière choisie</td>
+    </tr>
+    <tr>
+      <td><code>ActionEvent</code></td>
+      <td>classe anonyme sur le bouton Enregistrer</td>
+      <td>journalisation, contrôle final, appel du rappel de soumission</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">Le formulaire ne connaît pas le dépôt — et c'est voulu</span>
+    <p>
+      Il déclare une interface <code>Soumission</code> et la reçoit dans son constructeur. La fenêtre
+      fournit l'implémentation, qui appelle <code>depot.ajouter()</code>. Conséquence concrète : le
+      panneau est testable seul, et remplacer le dépôt en mémoire par une base de données ne touche
+      aucune ligne du formulaire.
+    </p>
+  </div>
+
+
+  <h3>7. Le tableau blanc : mémoriser au lieu de dessiner</h3>
+  <p class="ref-source"><span>lignes 581-689</span><span>Cours §2.5</span></p>
+  <p>
+    L'erreur que tout le monde commet d'abord est de dessiner directement dans l'écouteur. Le
+    programme fait l'inverse : chaque déplacement <strong>ajoute un objet</strong> à une liste, puis
+    demande un redessin.
+  </p>
+<div class="bloc-code" data-hl="2,3,6" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">PanneauSouris.mouseDragged() — la donnée d'abord, l'écran ensuite</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>public void mouseDragged(MouseEvent e) {
+    if (dernier == null) { dernier = e.getPoint(); return; }
+    segments.add(new Segment(dernier.x, dernier.y, e.getX(), e.getY(),
+            couleur, epaisseur));
+    dernier = e.getPoint();
+    repaint();     // sans repaint(), la donnée change mais l'écran ne bouge pas
+}</code></pre>
+  <div class="legende-code"><span class="n">639</span> — la liste grandit d'un segment ; <span class="n">642</span> — <code>repaint()</code> ne dessine pas : il <em>programme</em> un cycle de peinture. Sans lui, la donnée change mais l'écran reste identique.</div>
+</div>
+
+<div class="bloc-code" data-hl="2,6,11" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">PanneauSouris.paintComponent() — la liste rejouée à chaque peinture</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>protected void paintComponent(Graphics g) {
+    super.paintComponent(g);
+    Graphics2D g2 = (Graphics2D) g.create();
+    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+            RenderingHints.VALUE_ANTIALIAS_ON);
+    for (Segment s : segments) {
+        g2.setColor(s.couleur);
+        g2.setStroke(new BasicStroke(s.epaisseur, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.drawLine(s.x1, s.y1, s.x2, s.y2);
+    }
+    g2.dispose();
+}</code></pre>
+  <div class="legende-code"><code>super.paintComponent</code> efface le fond, sinon les traits s'empilent indéfiniment. La boucle rejoue <strong>tous</strong> les segments : c'est ce qui fait survivre le dessin au redimensionnement.</div>
+</div>
+  <div class="encadre encadre--remarque">
+    <span class="titre-encadre">Coût réel de cette approche</span>
+    <p>
+      Chaque déplacement de souris ajoute un segment. Un tracé de dix secondes peut en contenir
+      plusieurs milliers : le redessin rejoue alors toute la liste à chaque événement. Pour un
+      tableau blanc de production, on dessinerait plutôt le trait en cours directement dans un
+      <code>BufferedImage</code> et l'on ne conserverait que l'image. Ici, la liste est le choix
+      <strong>pédagogique</strong> : elle montre le principe « donnée puis rendu ».
+    </p>
+  </div>
+
+  <h3>8. Le chronomètre : <code>javax.swing.Timer</code></h3>
+  <p class="ref-source"><span>lignes 699-773</span><span>Cours §2.9.1</span></p>
+  <p>
+    Cent lignes qui tiennent dans une idée : un <code>Timer</code> Swing déclenche son
+    <code>ActionListener</code> <strong>dans l'EDT</strong>. On peut donc y modifier un libellé sans
+    la moindre précaution — ce serait un crime dans un thread de fond.
+  </p>
+<div class="bloc-code" data-hl="1,4,8" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">PanneauChronometre — le minuteur et son action</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>final Timer minuteur = new Timer(1000, new ActionListener() {
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        secondes++;
+        affichage.setText(formater(secondes));
+    }
+});
+minuteur.setInitialDelay(0);</code></pre>
+  <div class="legende-code"><span class="n">718</span> — 1 000 ms entre deux tics : l'unité affichée est la seconde. <span class="n">721</span> — <code>secondes++</code> puis mise à jour du libellé : ce code s'exécute sur l'EDT, donc sans <code>invokeLater</code>. <span class="n">725</span> — sans <code>setInitialDelay(0)</code>, le premier tic arrive une seconde après le clic.</div>
+</div>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Les méthodes d'un <code>Timer</code> Swing</caption>
+  <thead>
+    <tr>
+      <th>Méthode</th>
+      <th>Effet</th>
+      <th>Piège associé</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>start()</code></td>
+      <td>démarre ou reprend</td>
+      <td>appelé deux fois : sans effet supplémentaire</td>
+    </tr>
+    <tr>
+      <td><code>stop()</code></td>
+      <td>arrête sans remettre à zéro</td>
+      <td>le compteur garde sa valeur : c'est voulu ici</td>
+    </tr>
+    <tr>
+      <td><code>restart()</code></td>
+      <td>arrête puis redémarre</td>
+      <td>le délai initial est réappliqué</td>
+    </tr>
+    <tr>
+      <td><code>setDelay(ms)</code></td>
+      <td>change l'intervalle</td>
+      <td>n'affecte pas le délai déjà en cours</td>
+    </tr>
+    <tr>
+      <td><code>isRunning()</code></td>
+      <td>état du minuteur</td>
+      <td>journalisé à chaque clic : c'est l'observation utile</td>
+    </tr>
+    <tr>
+      <td><code>setRepeats(false)</code></td>
+      <td>un seul déclenchement</td>
+      <td>la bonne façon de faire une temporisation</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">Ne pas confondre les deux <code>Timer</code></span>
+    <p>
+      <code>javax.swing.Timer</code> agit sur l'EDT et sert à l'<strong>animation et à l'affichage</strong>.
+      <code>java.util.Timer</code> agit sur son propre thread et ne doit <em>jamais</em> toucher un
+      composant. Le nom est identique, le comportement est opposé : c'est l'une des confusions les
+      plus coûteuses du chapitre.
+    </p>
+  </div>
+
+
+  <h3>9. Le traitement long : <code>SwingWorker</code></h3>
+  <p class="ref-source"><span>lignes 789-906</span><span>Cours §2.9.2</span></p>
+  <p>
+    Dix fichiers, 180 ms chacun, une barre de progression et un bouton d'annulation. Trois zones de
+    code aux droits différents : <code>doInBackground</code> (thread de fond, aucun composant),
+    <code>process</code> et <code>done</code> (EDT, tous les composants).
+  </p>
+<div class="bloc-code" data-hl="16,18,23,31,33,40,48" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">PanneauChargement.demarrerTraitement() — les trois zones du SwingWorker</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>private void demarrerTraitement(final String[] fichiers) {
+    lancer.setEnabled(false);
+    annuler.setEnabled(true);
+    barre.setValue(0);
+    barre.setString("0 %");
+    journalTraitement.setText("");
+    statut.setText("Traitement en cours…");
+
+    travailleur = new SwingWorker&lt;String, Integer&gt;() {
+
+        /**
+         * Thread de fond. Aucun composant ici : on ne fait que publier.
+         * Thread.sleep simule un accès disque ou réseau.
+         */
+        @Override
+        protected String doInBackground() throws Exception {
+            for (int i = 0; i &lt; fichiers.length; i++) {
+                if (isCancelled()) {
+                    return "Annulé après " + i + " fichier(s)";
+                }
+                Thread.sleep(180);                 // simulation d'un traitement
+                int pourcentage = (int) Math.round((i + 1) * 100.0 / fichiers.length);
+                publish(pourcentage);              // → process(), dans l'EDT
+                journal.noter("SwingWorker", "traité : " + fichiers[i]);
+            }
+            return "Traitement terminé : " + fichiers.length + " fichiers";
+        }
+
+        /** Exécuté dans l'EDT : on peut toucher aux composants. */
+        @Override
+        protected void process(List&lt;Integer&gt; morceaux) {
+            int dernier = morceaux.get(morceaux.size() - 1);
+            barre.setValue(dernier);
+            barre.setString(dernier + " %");
+            journalTraitement.append("Avancement : " + dernier + " %\n");
+        }
+
+        /** Exécuté dans l'EDT, après le retour de doInBackground. */
+        @Override
+        protected void done() {
+            try {
+                statut.setText(get());
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+                statut.setText("Interrompu");
+            } catch (ExecutionException ex) {
+                statut.setText("Erreur : " + ex.getCause().getMessage());
+            } catch (java.util.concurrent.CancellationException ex) {
+                statut.setText("Traitement annulé");
+            }
+            lancer.setEnabled(true);
+            annuler.setEnabled(false);
+            journal.noter("SwingWorker", "done() · état affiché");
+        }
+    };
+    travailleur.execute();
+}</code></pre>
+  <div class="legende-code"><span class="n">866</span> — le test d'annulation est <strong>dans la boucle</strong> : sans lui, <code>cancel(true)</code> n'aurait aucun effet entre deux fichiers. <span class="n">871</span> — <code>publish()</code> est le seul moyen autorisé de remonter une valeur. <span class="n">896</span> — <code>done()</code> attrape trois exceptions distinctes : interruption, erreur du thread de fond, et annulation.</div>
+</div>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Le partage des responsabilités dans ce <code>SwingWorker</code></caption>
+  <thead>
+    <tr>
+      <th>Méthode</th>
+      <th>Thread</th>
+      <th>Ce qu'elle fait ici</th>
+      <th>Ce qu'elle ne fait surtout pas</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>doInBackground()</code></td>
+      <td>thread de fond</td>
+      <td>boucle sur 10 fichiers, <code>Thread.sleep(180)</code>, <code>publish()</code>, test d'annulation</td>
+      <td>toucher à <code>barre</code> ou à <code>statut</code></td>
+    </tr>
+    <tr>
+      <td><code>process()</code></td>
+      <td>EDT</td>
+      <td>met à jour la barre et ajoute une ligne au journal de traitement</td>
+      <td>relancer un traitement</td>
+    </tr>
+    <tr>
+      <td><code>done()</code></td>
+      <td>EDT</td>
+      <td>affiche le résultat de <code>get()</code>, réactive <code>lancer</code>, désactive <code>annuler</code></td>
+      <td>supposer que le travail a réussi</td>
+    </tr>
+    <tr>
+      <td>clic sur Annuler</td>
+      <td>EDT</td>
+      <td><code>cancel(true)</code> puis message « annulation demandée »</td>
+      <td>attendre la fin du thread</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">Pourquoi <code>isCancelled()</code> est indispensable</span>
+    <p>
+      <code>cancel(true)</code> interrompt le thread ; il ne le tue pas. Un
+      <code>Thread.sleep()</code> est bien interrompu, mais une boucle de calcul, elle, continue
+      jusqu'à ce qu'elle teste <code>isCancelled()</code>. Sans ce test, le programme afficherait
+      « annulé » tout en traitant encore les fichiers restants.
+    </p>
+    <p class="texte-petit">
+      Corollaire : après annulation, <code>get()</code> lève
+      <code>CancellationException</code>. C'est pour cela que <code>done()</code> la capture
+      explicitement avant d'afficher quoi que ce soit.
+    </p>
+  </div>
+
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">Le seuil des 100 à 200 ms</span>
+    <p>
+      Le cours (p. 79) fixe le seuil : en dessous de 100 à 200 ms, l'attente est imperceptible et un
+      <code>SwingWorker</code> est du code inutile. Au-dessus, il devient obligatoire. Les 10 × 180 ms
+      de cet atelier — soit 1,8 s — sont volontairement au-dessus du seuil.
+    </p>
+  </div>
+
+
+  <h3>10. L'action partagée : un seul objet, trois déclencheurs</h3>
+  <p class="ref-source"><span>lignes 965-986</span><span>Cours §2.8</span></p>
+  <p>
+    La classe est courte, et c'est le signe qu'elle est bien placée : tout son contenu décrit
+    l'action, aucune ligne ne décrit l'interface.
+  </p>
+<div class="bloc-code" data-hl="8,11,12,13,17" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">ActionEnregistrer — nom, infobulle, mnémonique, accélérateur</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>static final class ActionEnregistrer extends AbstractAction {
+    private static final long serialVersionUID = 1L;
+
+    private final transient PanneauFormulaire formulaire;
+    private final transient Journal journal;
+
+    ActionEnregistrer(PanneauFormulaire formulaire, Journal journal) {
+        super("Enregistrer");
+        this.formulaire = formulaire;
+        this.journal = journal;
+        putValue(Action.SHORT_DESCRIPTION, "Enregistrer l'étudiant saisi (Ctrl+S)");
+        putValue(Action.MNEMONIC_KEY, Integer.valueOf(KeyEvent.VK_E));
+        putValue(Action.ACCELERATOR_KEY, KeyStroke.getKeyStroke("control S"));
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        journal.noterAction(e);
+        journal.noter("Action", "ActionEnregistrer déclenchée par " + Journal.nomCourt(e.getSource()));
+        formulaire.donnerFocusNom();
+    }
+}</code></pre>
+  <div class="legende-code"><span class="n">972</span> — le libellé est porté par l'action, pas par le bouton qui l'affiche. <span class="n">977</span> — l'accélérateur fait afficher « Ctrl+S » dans le menu <em>et</em> installe le raccourci.</div>
+</div>
+
+  <h3>11. Les Key Bindings : trois raccourcis posés sur le <code>JRootPane</code></h3>
+  <p class="ref-source"><span>lignes 996-1454</span><span>Cours §2.6.1</span></p>
+  <p>
+    Le choix du <code>JRootPane</code> avec <code>WHEN_IN_FOCUSED_WINDOW</code> est ce qui rend les
+    raccourcis indépendants du focus : ils fonctionnent même quand le curseur est dans un champ de
+    saisie.
+  </p>
+<div class="bloc-code" data-hl="2,4,5,17,29,30" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">FenetrePrincipale.installerKeyBindings()</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>private void installerKeyBindings() {
+    JRootPane racine = getRootPane();
+
+    racine.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+            .put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "fermerAtelier");
+    racine.getActionMap().put("fermerAtelier", new AbstractAction() {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            journal.noter("Key Binding", "Échap pressée (WHEN_IN_FOCUSED_WINDOW)");
+            demanderFermeture();
+        }
+    });
+
+    racine.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+            .put(KeyStroke.getKeyStroke("control N"), "nouveauFormulaire");
+    racine.getActionMap().put("nouveauFormulaire", new AbstractAction() {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            journal.noter("Key Binding", "Ctrl+N : formulaire réinitialisé");
+            formulaire.reinitialiser();
+        }
+    });
+
+    racine.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+            .put(KeyStroke.getKeyStroke("control S"), "enregistrerAction");
+    racine.getActionMap().put("enregistrerAction", actionEnregistrer);
+}</code></pre>
+  <div class="legende-code"><span class="n">1389</span> — trois liaisons, trois noms d'action, aucune ambiguïté. <span class="n">1417</span> — la troisième relie <code>Ctrl+S</code> à l'<strong>Action partagée</strong> : le menu, le bouton et le clavier pilotent donc le même objet.</div>
+</div>
+
+<div class="bloc-code" data-hl="2,5,6,9" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">FenetrePrincipale.demanderFermeture() — la fermeture négociée</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>private void demanderFermeture() {
+    int rep = JOptionPane.showConfirmDialog(this,
+            "Quitter l'atelier d'événements ?",
+            "Confirmation", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+    if (rep == JOptionPane.YES_OPTION) {
+        dispose();
+        // Un System.exit est nécessaire : d'autres threads (SwingWorker)
+        // pourraient maintenir la JVM en vie.
+        System.exit(0);
+    } else {
+        journal.noter("WindowEvent", "fermeture annulée par l'utilisateur");
+    }
+}</code></pre>
+  <div class="legende-code"><code>DO_NOTHING_ON_CLOSE</code> est posé dans le constructeur ; la fermeture n'a donc lieu que si <code>showConfirmDialog</code> renvoie <code>YES_OPTION</code>. Ici <code>dispose()</code> <em>et</em> <code>System.exit(0)</code> sont appelés : le commentaire du code justifie le second par la présence de threads de fond, mais dans ce programme précis le <code>SwingWorker</code> se termine de lui-même — le cours signale d'ailleurs que les deux font double emploi.</div>
+</div>
+  <div class="encadre encadre--remarque">
+    <span class="titre-encadre">Un écart signalé, pas caché</span>
+    <p>
+      Le support (p. 71) écrit que <code>EXIT_ON_CLOSE</code> signifie « quitte l'application ». C'est
+      vrai, mais la formulation laisse croire qu'on peut l'accompagner d'un contrôle : non. Avec
+      <code>EXIT_ON_CLOSE</code>, aucun <code>WindowListener</code> ne peut s'opposer à la fermeture.
+      Le programme emploie donc <code>DO_NOTHING_ON_CLOSE</code>, comme le support le recommande plus
+      loin pour le cas « fermeture confirmée ».
+    </p>
+  </div>
+
+<section id="choix">
+  <h2>Les choix techniques, et leurs alternatives</h2>
+
+  <p>
+    Neuf décisions structurent ce programme. Pour chacune, l'alternative est indiquée avec ce
+    qu'elle aurait coûté ou apporté — un choix n'est défendable que si l'on sait par quoi il aurait
+    pu être remplacé.
+  </p>
+
+  <h3>1. Un seul fichier, onze classes imbriquées</h3>
+<div class="tableau-defilant">
+<table>
+  <caption>Fichier unique ou fichiers séparés</caption>
+  <thead>
+    <tr>
+      <th>Critère</th>
+      <th>Un seul fichier (choix retenu)</th>
+      <th>Un fichier par classe</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>compilation</td>
+      <td>une commande</td>
+      <td>outil de construction ou <code>javac *.java</code></td>
+    </tr>
+    <tr>
+      <td>lisibilité du support</td>
+      <td><strong>tout est visible d'un coup</strong></td>
+      <td>il faut naviguer entre onze fichiers</td>
+    </tr>
+    <tr>
+      <td>visibilité des classes</td>
+      <td><code>package</code> : testables par réflexion</td>
+      <td><code>public</code> à exposer</td>
+    </tr>
+    <tr>
+      <td>usage en projet réel</td>
+      <td>déconseillé</td>
+      <td><strong>la norme</strong></td>
+    </tr>
+    <tr>
+      <td>recherche dans le code</td>
+      <td>un seul fichier de 1 455 lignes</td>
+      <td>recherche ciblée par nom de fichier</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+  <div class="encadre encadre--remarque">
+    <span class="titre-encadre">Pourquoi ce compromis est acceptable ici</span>
+    <p>
+      Le but est de <strong>lire</strong> un chapitre entier dans l'ordre de sa construction. Un
+      fichier unique le permet ; onze fichiers l'interdiraient. Ce qui est un défaut en production
+      devient ici une qualité pédagogique — à condition de le dire, ce qui est fait.
+    </p>
+  </div>
+
+  <h3>2. Journaliser au lieu de dialoguer</h3>
+  <p>
+    Chaque événement s'écrit dans un <code>JTextArea</code> au lieu d'ouvrir une boîte de dialogue.
+    Une boîte modale interromprait le geste et masquerait l'interface ; le journal, lui, conserve
+    une trace cumulée, horodatée et relisible.
+  </p>
+<div class="tableau-defilant">
+<table>
+  <caption>Trois façons de rendre un événement visible</caption>
+  <thead>
+    <tr>
+      <th>Moyen</th>
+      <th>Avantage</th>
+      <th>Inconvénient</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>System.out.println</code></td>
+      <td>immédiat</td>
+      <td>invisible sur un poste sans console ; non défilable</td>
+    </tr>
+    <tr>
+      <td><code>JOptionPane</code></td>
+      <td>impossible à manquer</td>
+      <td>bloque l'interface, ne garde pas d'historique</td>
+    </tr>
+    <tr>
+      <td>journal dans l'interface (choix retenu)</td>
+      <td>cumul, défilement, copie possible, non bloquant</td>
+      <td>occupe une partie de la fenêtre</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  <h3>3. Une interface de rappel plutôt qu'une référence au dépôt</h3>
+  <p>
+    <code>PanneauFormulaire</code> ne connaît ni <code>DepotMemoire</code> ni
+    <code>ModeleEtudiants</code> : il déclare <code>interface Soumission</code> et la reçoit. C'est
+    l'application directe du §2.10.
+  </p>
+<div class="bloc-code" data-hl="1,2,3,4" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">Le rappel plutôt que la dépendance</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>// Choix retenu : le formulaire publie un événement applicatif
+interface Soumission {
+    void enregistrer(String nom, String prenom, String filiere, double moyenne, String bourse);
+}
+
+// Alternative écartée : le formulaire recevrait le dépôt lui-même
+// PanneauFormulaire(DepotMemoire depot) { … depot.ajouter(…) … }
+// → le panneau dépendrait du stockage, et changer de stockage imposerait
+//   de le modifier ; le test du panneau exigerait un dépôt complet.</code></pre>
+  <div class="legende-code"><span class="n">Ligne 2</span> — cinq paramètres nommés valent mieux qu'un objet <code>Etudiant</code> ici : le formulaire ne connaît pas la classe métier, il transmet une saisie.</div>
+</div>
+
+  <h3>4. La mention calculée par le modèle, jamais stockée</h3>
+  <p>
+    La colonne 5 du tableau n'a pas de champ correspondant dans <code>Etudiant</code> : elle
+    appelle <code>getMention()</code>. Une donnée dérivée stockée finit toujours par diverger de sa
+    source ; ici, la divergence est structurellement impossible.
+  </p>
+
+  <h3>5. Un journal qui se replanifie de lui-même</h3>
+  <p>
+    <code>Journal.noter()</code> teste <code>SwingUtilities.isEventDispatchThread()</code> et
+    s'appelle à nouveau via <code>invokeLater</code> si nécessaire. L'alternative — imposer à
+    chaque appelant de savoir sur quel thread il se trouve — aurait multiplié les oublis.
+  </p>
+
+  <h3>6. <code>DO_NOTHING_ON_CLOSE</code> plutôt que <code>EXIT_ON_CLOSE</code></h3>
+<div class="tableau-defilant">
+<table>
+  <caption>Les quatre constantes de fermeture, et la seule qui permet de négocier</caption>
+  <thead>
+    <tr>
+      <th>Constante</th>
+      <th>Comportement réel</th>
+      <th>Usage</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>EXIT_ON_CLOSE</code></td>
+      <td>ferme et arrête la JVM, sans consultation possible</td>
+      <td>petits utilitaires sans données</td>
+    </tr>
+    <tr>
+      <td><code>DO_NOTHING_ON_CLOSE</code></td>
+      <td><strong>laisse la main à l'écouteur</strong></td>
+      <td>fermeture confirmée (choix retenu)</td>
+    </tr>
+    <tr>
+      <td><code>HIDE_ON_CLOSE</code></td>
+      <td>masque la fenêtre, la JVM continue</td>
+      <td>fenêtres secondaires, palettes</td>
+    </tr>
+    <tr>
+      <td><code>DISPOSE_ON_CLOSE</code></td>
+      <td>libère les ressources de la fenêtre</td>
+      <td>fenêtres multiples</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  <h3>7. Key Bindings sur le <code>JRootPane</code> plutôt qu'un <code>KeyListener</code></h3>
+  <p>
+    Les trois raccourcis (<code>Échap</code>, <code>Ctrl+N</code>, <code>Ctrl+S</code>) sont posés
+    avec <code>WHEN_IN_FOCUSED_WINDOW</code>. Un <code>KeyListener</code> aurait exigé que le
+    composant ait le focus : dans un formulaire à six champs, il aurait fallu l'enregistrer partout.
+  </p>
+
+  <h3>8. <code>AbstractTableModel</code> plutôt que <code>DefaultTableModel</code></h3>
+<div class="tableau-defilant">
+<table>
+  <caption>Deux modèles de table</caption>
+  <thead>
+    <tr>
+      <th>Critère</th>
+      <th><code>AbstractTableModel</code> (choix retenu)</th>
+      <th><code>DefaultTableModel</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>contrôle des colonnes</td>
+      <td>total, y compris une colonne calculée</td>
+      <td>il faut ajouter les valeurs à la main</td>
+    </tr>
+    <tr>
+      <td>risque de désynchronisation</td>
+      <td>nul : la mention est calculée</td>
+      <td><strong>réel</strong> : la mention est une chaîne copiée</td>
+    </tr>
+    <tr>
+      <td>effort initial</td>
+      <td>six méthodes à écrire</td>
+      <td>aucun</td>
+    </tr>
+    <tr>
+      <td>adapté à un exercice</td>
+      <td>oui, c'est le but du TP 2.5</td>
+      <td>oui pour une maquette</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  <h3>9. Un renderer qui remet toujours la couleur par défaut</h3>
+  <p>
+    Le renderer colore les moyennes inférieures à 10 — <strong>et remet explicitement</strong>
+    fond blanc et texte noir dans tous les autres cas. Sans ce <code>else</code>, la couleur
+    « colle » d'une cellule à l'autre, car Swing réutilise le même objet de rendu pour toutes les
+    lignes.
+  </p>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">Le défaut du renderer réutilisé</span>
+    <p>
+      Un <code>TableCellRenderer</code> est une <em>seule</em> instance, appelée pour chaque cellule.
+      Une couleur posée pour une ligne fautive reste appliquée aux suivantes si l'on ne la remet
+      pas. C'est un défaut visuel qui n'apparaît qu'au défilement — donc souvent trop tard.
+    </p>
+  </div>
+</section>
+
+
+<section id="limites">
+  <h2>Limites assumées de ce programme</h2>
+
+  <p>
+    Ce programme est un support, pas un produit. Il vaut mieux nommer ses manques que laisser
+    croire qu'il n'en a pas.
+  </p>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Les six limites, et ce qu'elles impliquent</caption>
+  <thead>
+    <tr>
+      <th>Limite</th>
+      <th>Conséquence concrète</th>
+      <th>Ce qu'il faudrait pour la lever</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>données en mémoire seulement</td>
+      <td>tout est perdu à la fermeture</td>
+      <td>persistance JDBC — chapitre 3, ou un fichier</td>
+    </tr>
+    <tr>
+      <td>aucune gestion de concurrence sur le dépôt</td>
+      <td>deux ajouts simultanés écraseraient la liste</td>
+      <td>synchronisation, ou accès unique par l'EDT</td>
+    </tr>
+    <tr>
+      <td>validation par expressions régulières simples</td>
+      <td>des noms réels peuvent être refusés (tirets, particules composées)</td>
+      <td>une règle explicite, testée sur des cas réels</td>
+    </tr>
+    <tr>
+      <td>pas de défilement virtuel pour le tableau blanc</td>
+      <td>un tracé long ralentit le redessin</td>
+      <td>dessin dans un <code>BufferedImage</code></td>
+    </tr>
+    <tr>
+      <td>journal non borné</td>
+      <td>un usage prolongé fait croître le document sans limite</td>
+      <td>plafonner à N lignes et élaguer le début</td>
+    </tr>
+    <tr>
+      <td>aucune préférence enregistrée</td>
+      <td>taille de fenêtre, filtre du tableau, couleur du trait : tout est oublié</td>
+      <td><code>Preferences</code> ou un fichier de configuration</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">Une limite pédagogique, plus gênante que les autres</span>
+    <p>
+      Ce programme <strong>n'a pas pu être exécuté avec affichage</strong> lors de sa rédaction.
+      Les dix sections du cours sont bien mises en œuvre, mais l'affirmation « tel geste produit tel
+      effet » repose sur la lecture du code, pas sur l'observation. Un lecteur qui repère une
+      incohérence visuelle doit la signaler : c'est un défaut du support, et il sera corrigé.
+    </p>
+  </div>
+</section>
+
+<section id="ameliorations">
+  <h2>Cinq améliorations, classées par difficulté</h2>
+
+  <p>
+    Cinq modifications d'inégale difficulté, toutes réalisables sur ce fichier sans changer
+    d'architecture. Chacune indique la section du cours qu'elle mobilise : c'est le meilleur test
+    pour savoir si le chapitre est acquis.
+  </p>
+
+  <h3>Amélioration 1 — journaliser le type réel de chaque événement</h3>
+  <p class="ref-source"><span>§2.3</span><span>difficulté : faible</span></p>
+  <p>
+    Le journal note aujourd'hui <code>"MouseEvent"</code> ou <code>"ItemEvent"</code> à la main.
+    On peut faire afficher le nom réel de la classe de l'objet reçu, ce qui révèle par exemple
+    qu'un <code>ItemEvent</code> arrive aussi au <em>dés</em>électionnement.
+  </p>
+<div class="bloc-code" data-hl="2,3,7" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">Noter le type réel de l'événement</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>// Journal.java — remplacer la chaîne fixe par le type réel
+void noterEvenement(AWTEvent e, String message) {
+    noter(e.getClass().getSimpleName(), message + " · id=" + e.getID());
+}
+
+// Exemple d'appel depuis un écouteur de souris :
+// journal.noterEvenement(e, "clic en (" + e.getX() + ", " + e.getY() + ")");
+// → affiche « MouseEvent · id=500 » et non une étiquette écrite à la main</code></pre>
+  <div class="legende-code"><span class="n">Ligne 3</span> — <code>getID()</code> distingue <code>MOUSE_PRESSED</code> de <code>MOUSE_RELEASED</code>, ce que le nom de classe ne dit pas.</div>
+</div>
+
+  <h3>Amélioration 2 — une Action de suppression, partagée comme Enregistrer</h3>
+  <p class="ref-source"><span>§2.8</span><span>difficulté : faible à moyenne</span></p>
+  <p>
+    La suppression existe déjà dans un menu et dans un menu contextuel, mais par deux écouteurs
+    distincts. La transformer en <code>Action</code> unique permettrait surtout de la
+    <strong>désactiver</strong> quand aucune ligne n'est sélectionnée — un état qu'aucun des deux
+    écouteurs ne gère aujourd'hui.
+  </p>
+<div class="bloc-code" data-hl="14,15,16,17,18,19" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">Une action dont l'état dépend de la sélection</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>// ActionSupprimer.java — à ajouter à côté d'ActionEnregistrer
+static final class ActionSupprimer extends AbstractAction {
+    private static final long serialVersionUID = 1L;
+    private final transient Runnable suppression;
+    private final transient JTable table;
+
+    ActionSupprimer(JTable table, Runnable suppression) {
+        super("Supprimer");
+        this.table = table;
+        this.suppression = suppression;
+        putValue(Action.ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_DELETE, 0));
+        table.getSelectionModel().addListSelectionListener(e -&gt; {
+            if (!e.getValueIsAdjusting()) setEnabled(table.getSelectedRow() &gt;= 0);
+        });
+        setEnabled(false);
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        suppression.run();          // la fenêtre décide quoi supprimer
+    }
+}</code></pre>
+  <div class="legende-code"><span class="n">Lignes 14-18</span> — l'état de l'action suit la sélection : menu, bouton et touche Suppr se grisent ensemble, sans code de synchronisation.</div>
+</div>
+
+  <h3>Amélioration 3 — filtrer la table avec un <code>TableRowSorter</code></h3>
+  <p class="ref-source"><span>§2.7</span><span>difficulté : moyenne</span></p>
+  <p>
+    Le tri est déjà actif (<code>setAutoCreateRowSorter(true)</code>). Le filtre, lui, ne coûte que
+    quelques lignes — et il rend le piège de <code>convertRowIndexToModel()</code> encore plus
+    visible : après filtrage, la ligne 0 de la vue peut être la ligne 5 du modèle.
+  </p>
+<div class="bloc-code" data-hl="2,5,6" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">Un filtre branché sur la frappe</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>// dans construireOngletEtudiants(), après setAutoCreateRowSorter(true)
+final TableRowSorter&lt;?&gt; trieur = (TableRowSorter&lt;?&gt;) table.getRowSorter();
+
+champFiltre.getDocument().addDocumentListener(new DocumentListener() {
+    private void appliquer() {
+        String texte = champFiltre.getText().trim();
+        trieur.setRowFilter(texte.isEmpty() ? null : RowFilter.regexFilter("(?i)" + texte));
+    }
+    @Override public void insertUpdate(DocumentEvent e) { appliquer(); }
+    @Override public void removeUpdate(DocumentEvent e) { appliquer(); }
+    @Override public void changedUpdate(DocumentEvent e) { appliquer(); }
+});</code></pre>
+  <div class="legende-code"><span class="n">Ligne 6</span> — <code>(?i)</code> rend la recherche insensible à la casse ; <code>null</code> comme filtre signifie « tout afficher ». <br><strong>Extrait indicatif</strong> : le champ <code>champFiltre</code> est à créer dans la barre d'outils, et les trois <code>import</code> de <code>DocumentEvent</code> / <code>DocumentListener</code> / <code>RowFilter</code> à ajouter.</div>
+</div>
+
+  <h3>Amélioration 4 — enregistrer les préférences de l'utilisateur</h3>
+  <p class="ref-source"><span>§2.9</span><span>difficulté : moyenne</span></p>
+  <p>
+    Taille de la fenêtre, position du séparateur, couleur et épaisseur du trait : trois réglages
+    perdus à chaque lancement. <code>java.util.prefs.Preferences</code> les conserve sans fichier à
+    gérer — mais échoue silencieusement dans certains environnements, d'où le bloc
+    <code>try</code>.
+  </p>
+<div class="bloc-code" data-hl="2,4,5,7,8,13,14,15" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">Persister trois réglages</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>// à la fermeture
+Preferences pref = Preferences.userNodeForPackage(AtelierEvenementsSwing.class);
+try {
+    pref.putInt("fenetre.largeur", getWidth());
+    pref.putInt("fenetre.hauteur", getHeight());
+    pref.putInt("separateur.position", separateur.getDividerLocation());
+    pref.flush();
+} catch (BackingStoreException ex) {
+    // stockage indisponible : on continue sans persistance, sans bloquer l'utilisateur
+}
+
+// au démarrage
+int largeur = pref.getInt("fenetre.largeur", 940);
+int hauteur = pref.getInt("fenetre.hauteur", 700);
+setSize(largeur, hauteur);</code></pre>
+  <div class="legende-code"><span class="n">Lignes 7-9</span> — l'échec de <code>flush()</code> est traité : une préférence non enregistrée n'est pas une raison de refuser de fermer. <br><strong>Extrait indicatif</strong> : le programme actuel déclare <code>separateur</code> comme variable locale du constructeur ; il faut en faire un champ de <code>FenetrePrincipale</code> pour le lire à la fermeture. Les <code>import</code> de <code>java.util.prefs.Preferences</code> et <code>java.util.prefs.BackingStoreException</code> sont à ajouter.</div>
+</div>
+
+  <h3>Amélioration 5 — séparer le fichier en onze fichiers</h3>
+  <p class="ref-source"><span>structure</span><span>difficulté : moyenne</span></p>
+  <p>
+    L'opération est purement mécanique, mais elle enseigne quelque chose d'utile : les classes
+    imbriquées sont <code>package</code>, les fichiers séparés devraient donc rester dans le même
+    paquet. Seule <code>AtelierEvenementsSwing</code> reste <code>public</code>.
+  </p>
+<div class="tableau-defilant">
+<table>
+  <caption>Les onze fichiers à créer</caption>
+  <thead>
+    <tr>
+      <th>Fichier</th>
+      <th>Visibilité</th>
+      <th>Dépend de</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>AtelierEvenementsSwing.java</code></td>
+      <td><code>public final</code></td>
+      <td>rien (seule classe <code>public</code>)</td>
+    </tr>
+    <tr>
+      <td><code>Etudiant.java</code></td>
+      <td>package</td>
+      <td>rien</td>
+    </tr>
+    <tr>
+      <td><code>DepotMemoire.java</code></td>
+      <td>package</td>
+      <td><code>Etudiant</code></td>
+    </tr>
+    <tr>
+      <td><code>ModeleEtudiants.java</code></td>
+      <td>package</td>
+      <td><code>DepotMemoire</code>, <code>Etudiant</code></td>
+    </tr>
+    <tr>
+      <td><code>Journal.java</code></td>
+      <td>package</td>
+      <td>Swing</td>
+    </tr>
+    <tr>
+      <td><code>PanneauFormulaire.java</code></td>
+      <td>package</td>
+      <td><code>Journal</code></td>
+    </tr>
+    <tr>
+      <td><code>PanneauSouris.java</code></td>
+      <td>package</td>
+      <td><code>Journal</code></td>
+    </tr>
+    <tr>
+      <td><code>PanneauChronometre.java</code></td>
+      <td>package</td>
+      <td><code>Journal</code></td>
+    </tr>
+    <tr>
+      <td><code>PanneauChargement.java</code></td>
+      <td>package</td>
+      <td><code>Journal</code></td>
+    </tr>
+    <tr>
+      <td><code>PanneauDetail.java</code></td>
+      <td>package</td>
+      <td><code>Etudiant</code>, <code>Journal</code></td>
+    </tr>
+    <tr>
+      <td><code>ActionEnregistrer.java</code></td>
+      <td>package</td>
+      <td><code>PanneauFormulaire</code>, <code>Journal</code></td>
+    </tr>
+    <tr>
+      <td><code>FenetrePrincipale.java</code></td>
+      <td>package</td>
+      <td>les neuf panneaux et le dépôt</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">Deux erreurs à éviter pendant la séparation</span>
+    <ul style="margin:.3rem 0 0">
+      <li><strong>Perdre le <code>static</code></strong> : une classe extraite dans son propre
+        fichier n'est plus imbriquée, donc plus rien à capturer — mais les méthodes appelées
+        jusqu'ici sur une instance englobante doivent recevoir explicitement le journal ou le dépôt.</li>
+      <li><strong>Oublier les <code>import</code></strong> : dans un fichier unique, une seule liste
+        d'importations suffisait. Onze fichiers demandent onze listes, et le compilateur les
+        réclamera — c'est le seul point où il aide vraiment.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="telecharger">
+  <h2>Le fichier source complet</h2>
+
+  <p>
+    Le programme tient dans un seul fichier de <strong>1 455 lignes</strong>, accompagné de son test
+    de logique. Les deux sont enregistrés dans cet espace :
+  </p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Chemins des fichiers</span>
+    <p style="font-family:var(--mono);font-size:.88rem;word-break:break-all">
+      ESPACE-APPRENTISSAGE-JAVA/code-source/chap02/AtelierEvenementsSwing.java<br>
+      ESPACE-APPRENTISSAGE-JAVA/code-source/chap02/TestLogique2.java
+    </p>
+    <p style="margin-top:.5rem">
+      Depuis cette fiche HTML :
+      <a href="../../code-source/chap02/AtelierEvenementsSwing.java">ouvrir le programme</a> ·
+      <a href="../../code-source/chap02/TestLogique2.java">ouvrir le test</a>.
+      Selon votre navigateur, le fichier s'affichera ou sera proposé au téléchargement.
+    </p>
+  </div>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Vérifier votre copie en trois commandes</caption>
+  <thead>
+    <tr>
+      <th>Commande</th>
+      <th>Résultat attendu</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="longue">javac -encoding UTF-8 -Xlint:all -d build AtelierEvenementsSwing.java TestLogique2.java</code></td>
+      <td><strong>aucune sortie</strong> : ni erreur, ni avertissement</td>
+    </tr>
+    <tr>
+      <td><code>ls build/espace/chap02/*.class | wc -l</code> sous Linux et macOS, <code>dir build\espace\chap02</code> sous Windows</td>
+      <td><strong>53 fichiers</strong> <code>.class</code> : 52 pour le programme, 1 pour le test</td>
+    </tr>
+    <tr>
+      <td><code>java -cp build espace.chap02.TestLogique2</code></td>
+      <td><strong>23 assertions OK, 0 échec</strong></td>
+    </tr>
+    <tr>
+      <td><code>java -cp build espace.chap02.AtelierEvenementsSwing</code></td>
+      <td>la fenêtre s'ouvre — sur un poste avec affichage seulement</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  <div class="encadre encadre--remarque">
+    <span class="titre-encadre">Si vous obtenez <code>HeadlessException</code></span>
+    <p>
+      C'est le résultat normal sur un serveur sans affichage, en SSH sans redirection graphique ou
+      dans un conteneur. Le programme n'est pas en cause : la quatrième commande exige un écran. Le
+      test de logique, lui, fonctionne partout — c'est précisément pourquoi il existe.
+    </p>
+  </div>
+</section>
+
+<nav class="nav-bas" aria-label="Navigation dans le chapitre">
+  <div class="wrap">
+    <a href="applications.html">
+      <span class="dir">Page précédente</span>
+      <span class="titre-lien">② Applications et exercices corrigés</span>
+    </a>
+    <a href="../../index.html">
+      <span class="dir">Accueil</span>
+      <span class="titre-lien">Toutes les fiches</span>
+    </a>
+    <a href="revision.html" class="suivant">
+      <span class="dir">Page suivante</span>
+      <span class="titre-lien">④ Fiche de révision</span>
+    </a>
+  </div>
+</nav>
+
+</main>
+
+<footer class="pied">
+  <div class="wrap">
+    <p>
+      Chapitre 2 — Programme intégrateur · 11 classes · compilé avec <code>-Xlint:all</code> sans
+      erreur ni avertissement · 23 tests de logique passés · <strong>rendu visuel non vérifié</strong>
+      (environnement sans affichage).
+    </p>
+  </div>
+</footer>
+
+<button type="button" class="retour-haut" aria-label="Revenir en haut">▲</button>
+
+<script src="../assets/js/navigation.js"></script>
+<script src="../assets/js/progression.js"></script>
+</body>
+</html>

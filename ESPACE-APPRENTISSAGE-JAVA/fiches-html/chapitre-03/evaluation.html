@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapitre 3 — Évaluation notée sur 20 | Espace d'apprentissage Java</title>
+<meta name="description" content="Évaluation du chapitre 3 JDBC : 40 questions, 11 types, 4 niveaux, modes entraînement et évaluation, note sur 20, corrections détaillées.">
+<link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body data-page="ch3-evaluation" data-chapitre="3" data-quiz="1">
+
+<div class="barre-lecture" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="wrap">
+    <span class="badge-chapitre">Chapitre 3 · JDBC et bases de données</span>
+    <p class="fil">Évaluation</p>
+    <h1>Évaluation du chapitre 3</h1>
+    <p class="sous-titre">
+      40 questions, 11 types, 4 niveaux. Note sur 20, corrections justifiées, historique
+      et export des résultats.
+    </p>
+  </div>
+</header>
+
+<nav class="nav-chapitre" aria-label="Pages du chapitre 3">
+  <div class="wrap">
+    <a href="cours.html">① Cours</a>
+    <a href="applications.html">② Applications</a>
+    <a href="programme-integrateur.html">③ Programme</a>
+    <a href="revision.html">④ Révision</a>
+    <a href="evaluation.html" aria-current="page">⑤ Évaluation</a>
+  </div>
+</nav>
+
+<main>
+
+<div id="avis-stockage" class="encadre encadre--piege" hidden></div>
+<div class="encadre encadre--exemple" id="avis-quiz" hidden></div>
+
+<!-- ======================= PANNEAU DE CONTRÔLE ======================= -->
+<section id="controles">
+  <h2 class="mt-0">Choisir son mode</h2>
+
+  <div class="quiz-entete">
+    <p id="info-bareme" class="texte-petit" style="margin:0 0 .6rem"></p>
+
+    <div class="quiz-mode" role="group" aria-label="Mode d'évaluation">
+      <button type="button" data-mode="entrainement" aria-pressed="true">
+        Entraînement
+      </button>
+      <button type="button" data-mode="evaluation" aria-pressed="false">
+        Évaluation
+      </button>
+    </div>
+
+    <p id="explication-mode" class="texte-petit" style="margin:0 0 .9rem">
+      Entraînement : chaque question est corrigée dès que vous cliquez sur « Vérifier ».
+      Les indices sont disponibles. Prenez votre temps.
+    </p>
+
+    <div style="display:flex;gap:.7rem;flex-wrap:wrap;align-items:center">
+      <label for="filtre-niveau" style="font-size:.88rem;font-weight:600;color:var(--gris-700)">
+        Niveau :
+      </label>
+      <select id="filtre-niveau"
+              style="padding:.6rem .7rem;border:2px solid var(--gris-200);border-radius:6px;font-size:.9rem;min-height:2.75rem;flex:1 1 12rem">
+        <option value="0">Tous les niveaux (40 questions)</option>
+        <option value="1">Niveau 1 — Connaissance (12 questions · 12 points)</option>
+        <option value="2">Niveau 2 — Compréhension (10 questions · 10 points)</option>
+        <option value="3">Niveau 3 — Application (8 questions · 16 points)</option>
+        <option value="4">Niveau 4 — Analyse (6 questions · 12 points + 4 ouvertes)</option>
+      </select>
+    </div>
+
+    <div class="actions-quiz" style="margin:1rem 0 0">
+      <button type="button" class="btn btn--principal" id="btn-demarrer">
+        Commencer la série
+      </button>
+      <button type="button" class="btn btn--secondaire" id="btn-terminer" disabled>
+        Terminer et voir ma note
+      </button>
+    </div>
+  </div>
+
+  <div class="quiz-barre" style="margin-bottom:1.2rem">
+    <div class="barre-progression" aria-hidden="true"><span id="barre-quiz"></span></div>
+    <span id="compteur-quiz">0 / 0 traitée</span>
+  </div>
+
+  <div class="encadre encadre--remarque">
+    <span class="titre-encadre">Les onze types de questions</span>
+    <p style="font-size:.88rem">
+      QCM à réponse unique · QCM à réponses multiples · vrai/faux · appariement · texte à trous ·
+      remise en ordre · lecture de code · détection d'erreur · réponse courte · analyse ouverte ·
+      programme à compléter.
+    </p>
+    <p class="texte-petit" style="margin-top:.5rem">
+      Les questions à réponses multiples accordent un <strong>crédit partiel</strong> : une bonne
+      réponse trouvée compte, une fausse cochée la retire. Il faut donc cocher juste, pas cocher tout.
+      Les huit questions de niveau 3 valent 2 points chacune : elles demandent d'écrire ou de lire
+      du code, pas de le reconnaître.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">Comment la note est calculée</span>
+    <p>
+      <code>note = (points obtenus ÷ points totaux de la série) × 20</code>, arrondie au demi-point.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Les questions ouvertes sont exclues du barème</strong> : elles ne peuvent pas être
+      notées automatiquement. Elles sont présentées avec une grille de critères, et vous vous
+      évaluez vous-même. Le résultat final indique combien de questions sont concernées.
+    </p>
+    <p style="margin-top:.5rem" class="texte-petit">
+      Cette série compte <strong>50 points notés</strong> exactement, répartis sur
+      <strong>36 questions</strong>, plus <strong>4 questions ouvertes</strong> hors barème.
+      Une série complète d'un seul niveau donne : niveau 1 → <strong>5 / 20</strong> (12 points
+      sur 50) · niveau 2 → <strong>4 / 20</strong> (10 points) · niveau 3 →
+      <strong>6,5 / 20</strong> (16 points) · niveau 4 → <strong>5 / 20</strong> (12 points).
+      L'arrondi au demi-point explique que la somme des quatre fasse 20,5 et non 20 : les notes ne
+      s'additionnent pas, chaque série est ramenée séparément sur 20.
+    </p>
+  </div>
+</section>
+
+<!-- ======================= ZONE DE RÉSULTAT ======================= -->
+<section id="resultat">
+  <div id="zone-resultat" aria-live="polite"></div>
+</section>
+
+<!-- ======================= QUESTIONS ======================= -->
+<section id="questions">
+  <h2>Questions</h2>
+  <div id="zone-questions">
+    <p class="texte-petit centre" style="padding:2rem 0">
+      Choisissez un mode et un niveau, puis cliquez sur « Commencer la série ».
+    </p>
+  </div>
+</section>
+
+<!-- ======================= HISTORIQUE ======================= -->
+<section id="historique">
+  <h2>Mon historique</h2>
+  <p class="texte-petit">
+    Enregistré uniquement sur cet appareil. Exportez régulièrement : c'est le seul moyen de
+    transférer vos résultats sur un autre appareil.
+  </p>
+
+  <div class="tableau-defilant">
+    <table class="historique">
+      <caption>Tentatives enregistrées sur cet appareil</caption>
+      <thead>
+        <tr><th>Date</th><th>Mode</th><th>Niveau</th><th class="center">Questions</th><th class="center">Note</th></tr>
+      </thead>
+      <tbody id="zone-historique">
+        <tr><td colspan="5" class="vide">Aucune tentative enregistrée pour le moment.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="actions-quiz">
+    <button type="button" class="btn btn--principal" id="btn-exporter">
+      ⬇ Exporter mes résultats
+    </button>
+    <label class="btn btn--secondaire" for="champ-import" style="cursor:pointer">
+      ⬆ Importer un fichier
+      <input type="file" id="champ-import" accept=".json,application/json" class="sr-only">
+    </label>
+    <button type="button" class="btn btn--discret" id="btn-effacer">
+      Effacer l'historique
+    </button>
+  </div>
+
+  <div id="zone-export-manuel" hidden style="margin-top:1rem">
+    <p class="texte-petit">
+      Le téléchargement direct n'est pas disponible sur ce navigateur. Sélectionnez le texte
+      ci-dessous, copiez-le et enregistrez-le dans un fichier <code>.json</code>.
+    </p>
+    <textarea id="texte-export" rows="8" class="reponse-libre"
+              style="font-family:var(--mono);font-size:.75rem"></textarea>
+    <button type="button" class="btn btn--secondaire" id="btn-copier-export" style="margin-top:.6rem">
+      Copier le texte
+    </button>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">L'import remplace, il ne fusionne pas</span>
+    <p>
+      Importer un fichier <strong>écrase</strong> l'historique présent sur cet appareil. Une confirmation
+      vous indique le nombre d'entrées concernées avant tout écrasement. Si vous voulez conserver les
+      deux, exportez d'abord.
+    </p>
+  </div>
+</section>
+
+<nav class="nav-bas" aria-label="Navigation dans le chapitre">
+  <div class="wrap">
+    <a href="revision.html">
+      <span class="dir">Page précédente</span>
+      <span class="titre-lien">④ Fiche de révision — neuf rubriques</span>
+    </a>
+    <a href="../../index.html" class="suivant">
+      <span class="dir">Retour</span>
+      <span class="titre-lien">Accueil de l'espace d'apprentissage</span>
+    </a>
+  </div>
+</nav>
+
+</main>
+
+<footer class="pied">
+  <div class="wrap">
+    <p>
+      Chapitre 3 — Évaluation · 40 questions (36 notées sur 50 points, 4 ouvertes) · les
+      références renvoient aux pages 82 à 93 du PDF <code>Cours Partie 1.pdf</code>. Les mesures
+      citées dans les corrections (2 lignes injectées, 70 000 F, 1,82 à 12,30 ms, 2 009 ms) ont été
+      obtenues en exécutant les programmes du chapitre sur MariaDB 11.8.9 ; elles ne figurent pas
+      dans le support et sont signalées comme telles.
+    </p>
+  </div>
+</footer>
+
+<button type="button" class="retour-haut" aria-label="Revenir en haut">▲</button>
+
+<!-- ================================================================ -->
+<!-- BANQUE DE QUESTIONS                                              -->
+<!-- ================================================================ -->
+<script>
+/* ==========================================================================
+   Banque de questions — CHAPITRE 3 : Java et les bases de données (JDBC)
+   40 questions · 11 types · 4 niveaux · 50 points notés + 4 questions ouvertes
+   Source principale : Cours Partie 1.pdf, pages 82 à 93.
+
+   Toute réponse est vérifiable dans le PDF ; les compléments extérieurs au
+   support sont signalés dans l'explication par la mention « hors support ».
+   Les mesures citées (2 lignes, 0 ligne, 70 000 F, 1,82 à 12,30 ms) ont été
+   obtenues en exécutant réellement les programmes du chapitre sur MariaDB 11.8.9.
+   ========================================================================== */
+window.BANQUE_QUESTIONS = [
+
+/* ======================================================================
+   NIVEAU 1 — CONNAISSANCE  (10 questions × 1 point = 10 points)
+   ====================================================================== */
+
+{
+  id: 'c1a', type: 'qcm', niveau: 1, points: 1,
+  enonce: `Que désigne l'acronyme JDBC ?`,
+  choix: [
+    { texte: `Java Database Connectivity`, correcte: true },
+    { texte: `Java Data Binding Component`, correcte: false },
+    { texte: `Java Driver Base Connector`, correcte: false },
+    { texte: `Java Distributed Database Client`, correcte: false }
+  ],
+  explication: `JDBC signifie <em>Java Database Connectivity</em>. C'est l'API standard de Java — packages <code>java.sql</code> et <code>javax.sql</code> — qui permet d'accéder à des bases de données relationnelles de façon uniforme (support, p. 82).`,
+  reference: `PDF p. 82`
+},
+
+{
+  id: 'c1b', type: 'qcm', niveau: 1, points: 1,
+  enonce: `Quel est le rôle du pilote (<em>driver</em>) JDBC ?`,
+  choix: [
+    { texte: `Il traduit les appels de l'API JDBC vers le protocole propre au SGBD.`, correcte: true },
+    { texte: `Il affiche les résultats dans une fenêtre Swing.`, correcte: false },
+    { texte: `Il remplace le serveur de base de données quand celui-ci est absent.`, correcte: false },
+    { texte: `Il vérifie la syntaxe SQL avant de l'envoyer, mais ne communique pas avec la base.`, correcte: false }
+  ],
+  explication: `Le support écrit : « un pilote propre à chaque SGBD traduit les appels vers le protocole de la base » (p. 82). C'est ce qui rend l'API uniforme : le code Java ne change pas, seul le pilote change.`,
+  reference: `PDF p. 82`
+},
+
+{
+  id: 'c1c', type: 'qcm', niveau: 1, points: 1,
+  enonce: `Quelle est la première des six étapes d'un accès JDBC ?`,
+  choix: [
+    { texte: `Disposer du pilote dans le <em>classpath</em>.`, correcte: true },
+    { texte: `Ouvrir une <code>Connection</code>.`, correcte: false },
+    { texte: `Écrire la requête SQL.`, correcte: false },
+    { texte: `Créer un <code>ResultSet</code>.`, correcte: false }
+  ],
+  explication: `L'ordre du support (p. 82) est : pilote → <code>Connection</code> → <code>Statement</code>/<code>PreparedStatement</code> → exécution → <code>ResultSet</code> → fermeture. Sans le pilote, l'étape 2 échoue avec <code>No suitable driver</code>.`,
+  reference: `PDF p. 82`
+},
+
+{
+  id: 'c1d', type: 'vrai-faux', niveau: 1, points: 1,
+  enonce: `Depuis JDBC 4.0, l'appel <code>Class.forName("com.mysql.cj.jdbc.Driver")</code> n'est plus nécessaire : le pilote se déclare automatiquement.`,
+  reponse: true,
+  explication: `C'est la remarque du support (p. 83) : le pilote se déclare via le mécanisme <code>ServiceLoader</code>. L'appel reste utile dans certains conteneurs web anciens, et comme garde-fou pour obtenir un message d'erreur clair.`,
+  reference: `PDF p. 83`
+},
+
+{
+  id: 'c1e', type: 'qcm', niveau: 1, points: 1,
+  enonce: `Quelle méthode renvoie un <code>ResultSet</code> ?`,
+  choix: [
+    { texte: `<code>executeQuery()</code>`, correcte: true },
+    { texte: `<code>executeUpdate()</code>`, correcte: false },
+    { texte: `<code>prepareStatement()</code>`, correcte: false },
+    { texte: `<code>getConnection()</code>`, correcte: false }
+  ],
+  explication: `<code>executeQuery()</code> sert aux <code>SELECT</code> et renvoie un <code>ResultSet</code>. <code>executeUpdate()</code> sert aux écritures et renvoie un <code>int</code>. Les deux autres méthodes renvoient respectivement un <code>PreparedStatement</code> et une <code>Connection</code>.`,
+  reference: `PDF p. 82 et 84`
+},
+
+{
+  id: 'c1f', type: 'qcm', niveau: 1, points: 1,
+  enonce: `Que représente chaque <code>?</code> dans un <code>PreparedStatement</code> ?`,
+  choix: [
+    { texte: `Un paramètre dont la valeur sera transmise séparément`, correcte: true },
+    { texte: `Un caractère générique de type <code>LIKE</code>`, correcte: false },
+    { texte: `Une colonne facultative du <code>SELECT</code>`, correcte: false },
+    { texte: `Un commentaire ignoré par le serveur`, correcte: false }
+  ],
+  explication: `Le support définit <code>PreparedStatement</code> comme une « requête SQL précompilée contenant des paramètres représentés par des <code>?</code> » (p. 85). Les valeurs sont transmises par <code>setString</code>, <code>setInt</code>, etc.`,
+  reference: `PDF p. 85`
+},
+
+{
+  id: 'c1g', type: 'texte-a-trous', niveau: 1, points: 1,
+  texte: `Pour envoyer une requête paramétrée, on écrit le SQL avec des points d'interrogation puis on crée l'objet avec {{0}}. Pour transmettre une chaîne au premier paramètre, on appelle {{1}} (1, valeur).`,
+  trous: [ { reponse: 'prepareStatement' }, { reponse: 'setString' } ],
+  explication: `Les deux méthodes sont symétriques : <code>cnx.prepareStatement(sql)</code> construit l'ordre, puis <code>ps.setString(1, valeur)</code> renseigne le premier <code>?</code>. Les paramètres sont numérotés à partir de 1.`,
+  reference: `PDF p. 85-86`
+},
+
+{
+  id: 'c1h', type: 'reponse-courte', niveau: 1, points: 1,
+  enonce: `Quelle est la valeur par défaut du mode <code>autoCommit</code> d'une connexion JDBC ? (Répondez par <code>true</code> ou <code>false</code>.)`,
+  accepte: ['true', 'vrai', 'True', 'TRUE'],
+  explication: `Le support écrit : « Par défaut JDBC valide chaque requête immédiatement (auto-commit) » (p. 86). Mesuré : le programme de test du support affiche <code>autoCommit : true</code> à l'ouverture.`,
+  reference: `PDF p. 86`
+},
+
+{
+  id: 'c1i', type: 'appariement', niveau: 1, points: 1,
+  enonce: `Associez chaque type JDBC à son rôle.`,
+  paires: [
+    { gauche: `<code>DriverManager</code>`, droite: `fabrique de connexions à partir d'une URL` },
+    { gauche: `<code>Connection</code>`, droite: `session ouverte avec la base` },
+    { gauche: `<code>ResultSet</code>`, droite: `curseur sur les lignes d'un <code>SELECT</code>` },
+    { gauche: `<code>CallableStatement</code>`, droite: `appel de procédures stockées` }
+  ],
+  explication: `Ces quatre lignes viennent du tableau du support (p. 82), qui en compte huit. Les quatre autres sont <code>Statement</code>, <code>PreparedStatement</code>, <code>ResultSetMetaData</code> et <code>SQLException</code>.`,
+  reference: `PDF p. 82`
+},
+
+{
+  id: 'c1j', type: 'ordre', niveau: 1, points: 1,
+  enonce: `Remettez dans l'ordre les six étapes d'un accès JDBC.`,
+  elements: [
+    `Disposer du pilote dans le <em>classpath</em>.`,
+    `Ouvrir une <code>Connection</code>.`,
+    `Créer un <code>Statement</code> ou un <code>PreparedStatement</code>.`,
+    `Exécuter la requête (<code>executeQuery</code> ou <code>executeUpdate</code>).`,
+    `Exploiter le <code>ResultSet</code>.`,
+    `Fermer les ressources (automatiquement avec <code>try-with-resources</code>).`
+  ],
+  explication: `C'est l'ordre exact du support (p. 82). Mnémotechnique : P‑O‑C‑E‑E‑F (Pilote, Ouvrir, Créer, Exécuter, Exploiter, Fermer).`,
+  reference: `PDF p. 82`
+},
+
+{
+  id: 'c1k', type: 'qcm', niveau: 1, points: 1,
+  enonce: `Quel package Java contient les classes de l'API JDBC ?`,
+  choix: [
+    { texte: `<code>java.sql</code>`, correcte: true },
+    { texte: `<code>java.db</code>`, correcte: false },
+    { texte: `<code>javax.swing.sql</code>`, correcte: false },
+    { texte: `<code>java.jdbc</code>`, correcte: false }
+  ],
+  explication: `Toutes les classes utilisées dans le chapitre (<code>Connection</code>, <code>Statement</code>, <code>ResultSet</code>, <code>SQLException</code>…) viennent de <code>java.sql</code>. Le pool de connexions viendra, lui, de <code>javax.sql</code>.`,
+  reference: `PDF p. 82`
+},
+
+{
+  id: 'c1l', type: 'vrai-faux', niveau: 1, points: 1,
+  enonce: `Le nom de la base, l'hôte et le port figurent dans l'URL JDBC.`,
+  reponse: true,
+  explication: `L'URL du support le montre : <code>jdbc:mysql://localhost:3306/gestion_scolaire</code> — protocole, sous-protocole, hôte, port, base, puis les options après <code>?</code> (p. 84).`,
+  reference: `PDF p. 84`
+},
+
+/* ======================================================================
+   NIVEAU 2 — COMPRÉHENSION  (9 questions × 1 point = 9 points)
+   ====================================================================== */
+
+{
+  id: 'c2a', type: 'qcm', niveau: 2, points: 1,
+  enonce: `Pourquoi la concaténation d'une saisie utilisateur dans une requête est-elle dangereuse ?`,
+  choix: [
+    { texte: `Parce que la saisie peut contenir du SQL qui change le sens de la requête (injection).`, correcte: true },
+    { texte: `Parce que la requête devient plus lente à compiler.`, correcte: false },
+    { texte: `Parce que les accents sont alors mal encodés.`, correcte: false },
+    { texte: `Parce que le pilote refuse les chaînes de plus de 100 caractères.`, correcte: false }
+  ],
+  explication: `Le support prend l'exemple de <code>' OR '1'='1</code> : la condition devient toujours vraie et l'authentification est contournée (p. 84). Reproduit sur une vraie base : la version concaténée renvoie 2 lignes à un attaquant qui ne connaît aucun mot de passe.`,
+  reference: `PDF p. 84-85`
+},
+
+{
+  id: 'c2b', type: 'qcm', niveau: 2, points: 1,
+  enonce: `Que signifie le mot « précompilée » dans la définition de <code>PreparedStatement</code> ?`,
+  choix: [
+    { texte: `La requête est analysée et préparée une fois ; les exécutions suivantes n'envoient que les valeurs.`, correcte: true },
+    { texte: `La requête est vérifiée par le compilateur Java avant l'exécution.`, correcte: false },
+    { texte: `Le résultat de la requête est mis en cache et n'est plus relu depuis la base.`, correcte: false },
+    { texte: `La requête est écrite dans un fichier <code>.class</code> par <code>javac</code>.`, correcte: false }
+  ],
+  explication: `C'est l'origine du gain de performance cité par le support : « la requête est aussi plus performante quand elle est exécutée plusieurs fois » (p. 85). Le plan d'exécution est réutilisé.`,
+  reference: `PDF p. 85`
+},
+
+{
+  id: 'c2c', type: 'vrai-faux', niveau: 2, points: 1,
+  enonce: `Un <code>UPDATE</code> dont le <code>WHERE</code> ne correspond à aucune ligne lève une <code>SQLException</code>.`,
+  reponse: false,
+  explication: `Il ne lève aucune exception : <code>executeUpdate()</code> renvoie simplement <code>0</code>. C'est précisément pourquoi le support vérifie <code>if (debit.executeUpdate() != 1) throw new SQLException(...)</code> dans l'exemple du virement (p. 86).`,
+  reference: `PDF p. 85-86`
+},
+
+{
+  id: 'c2d', type: 'qcm-multiple', niveau: 2, points: 1,
+  enonce: `Quelles affirmations décrivent correctement les transactions ? (Plusieurs réponses.)`,
+  choix: [
+    { texte: `Une transaction est un tout atomique : tout ou rien.`, correcte: true },
+    { texte: `<code>commit()</code> valide les modifications ; <code>rollback()</code> les annule.`, correcte: true },
+    { texte: `Pour grouper des ordres, il faut appeler <code>setAutoCommit(false)</code>.`, correcte: true },
+    { texte: `Le mode auto-commit est désactivé par défaut.`, correcte: false },
+    { texte: `Un <code>rollback()</code> fonctionne même sur une table du moteur MyISAM.`, correcte: false }
+  ],
+  explication: `Le support précise que le mode par défaut est l'auto-commit (p. 86). Le dernier point est faux : il faut un moteur transactionnel, d'où <code>ENGINE=InnoDB</code> dans le script. Hors support : le support ne mentionne pas MyISAM explicitement, mais écrit bien <code>ENGINE=InnoDB</code>.`,
+  reference: `PDF p. 86`
+},
+
+{
+  id: 'c2e', type: 'appariement', niveau: 2, points: 1,
+  enonce: `Associez chaque lettre d'ACID à sa signification.`,
+  paires: [
+    { gauche: `A`, droite: `Atomicité : tout ou rien` },
+    { gauche: `C`, droite: `Cohérence : les contraintes restent vraies` },
+    { gauche: `I`, droite: `Isolation : les transactions simultanées ne se voient pas` },
+    { gauche: `D`, droite: `Durabilité : une fois validé, c'est écrit pour toujours` }
+  ],
+  explication: `ACID est l'acronyme donné par le support dans la définition d'une transaction (p. 86) : Atomicité, Cohérence, Isolation, Durabilité.`,
+  reference: `PDF p. 86`
+},
+
+{
+  id: 'c2f', type: 'lecture-code', niveau: 2, points: 1,
+  codeFichier: 'Extrait A',
+  code: `String sql = "SELECT * FROM etudiant WHERE nom LIKE ?";
+try (Connection cnx = Database.getConnection();
+     PreparedStatement ps = cnx.prepareStatement(sql)) {
+    ps.setString(1, "%" + motif + "%");
+    try (ResultSet rs = ps.executeQuery()) {
+        while (rs.next()) { /* … */ }
+    }
+}`,
+  enonce: `Cet extrait est-il correct et sûr ?`,
+  choix: [
+    { texte: `Oui : les valeurs passent par un paramètre, et les <code>%</code> font partie de la valeur.`, correcte: true },
+    { texte: `Non : <code>LIKE</code> ne peut pas être utilisé avec un <code>?</code>.`, correcte: false },
+    { texte: `Non : il faudrait concaténer les <code>%</code> dans la requête pour que le filtre fonctionne.`, correcte: false },
+    { texte: `Non : il manque un <code>finally</code> pour fermer la connexion.`, correcte: false }
+  ],
+  explication: `Le seul point délicat est l'emplacement des <code>%</code> : ils doivent être ajoutés à la <em>valeur</em> (<code>ps.setString(1, "%" + motif + "%")</code>), jamais à la requête. La requête reste <code>LIKE ?</code>. Le <code>try-with-resources</code> ferme tout.`,
+  reference: `PDF p. 85-86`
+},
+
+{
+  id: 'c2g', type: 'detection-erreur', niveau: 2, points: 1,
+  codeFichier: 'Extrait B — ce code pose problème',
+  code: `String sql = "DELETE FROM etudiant WHERE id = ?";
+try (Connection cnx = Database.getConnection();
+     PreparedStatement ps = cnx.prepareStatement(sql)) {
+    ps.setInt(1, id);
+    ps.executeUpdate();
+} // l'utilisateur n'est pas informé du résultat`,
+  enonce: `Quel défaut présente ce code ?`,
+  choix: [
+    { texte: `La valeur renvoyée par <code>executeUpdate()</code> est ignorée : on ne sait pas si une ligne a été supprimée.`, correcte: true },
+    { texte: `Il faut concaténer l'identifiant pour que le <code>DELETE</code> fonctionne.`, correcte: false },
+    { texte: `<code>setInt</code> ne peut pas être utilisé avec un <code>?</code>.`, correcte: false },
+    { texte: `Il manque un <code>commit()</code>, donc rien n'est supprimé.`, correcte: false }
+  ],
+  explication: `<code>executeUpdate()</code> renvoie le nombre de lignes affectées : <code>0</code> signifie « aucun identifiant trouvé », sans aucune exception. Un code qui ignore ce retour laisse croire que la suppression a eu lieu.`,
+  reference: `PDF p. 85-86`
+},
+
+{
+  id: 'c2h', type: 'texte-a-trous', niveau: 2, points: 1,
+  texte: `Une transaction se déroule en trois temps. On désactive d'abord la validation automatique avec {{0}}(false). En cas de succès on appelle {{1}}() ; en cas d'erreur, on appelle {{2}}() dans le bloc <code>catch</code>.`,
+  trous: [ { reponse: 'setAutoCommit' }, { reponse: 'commit' }, { reponse: 'rollback' } ],
+  explication: `C'est l'enchaînement du support (p. 86), qu'il résume par « Faux – Fait – Vrai » : <code>setAutoCommit(false)</code> → <code>commit()</code> → <code>setAutoCommit(true)</code>.`,
+  reference: `PDF p. 86`
+},
+
+{
+  id: 'c2i', type: 'reponse-courte', niveau: 2, points: 1,
+  enonce: `Quel est le rôle de la méthode <code>mapper()</code> dans un DAO JDBC ? (Une phrase.)`,
+  accepte: ['transformer une ligne', 'convertir une ligne', 'traduire une ligne', 'transformer le resultset', 'convertir le resultset', 'ligne en objet', 'resultat en objet', 'traduire le resultat', 'convertir une ligne en objet'],
+  explication: `Le <code>mapper()</code> traduit <strong>une ligne</strong> du <code>ResultSet</code> en <strong>un objet</strong> Java. Le support le montre dans <code>EtudiantDAOJdbc</code> (p. 87) : toutes les méthodes de lecture passent par lui, ce qui évite de dupliquer la lecture des sept colonnes.`,
+  reference: `PDF p. 87`
+},
+
+{
+  id: 'c2j', type: 'vrai-faux', niveau: 2, points: 1,
+  enonce: `Un <code>ResultSet</code> contient toutes les lignes du <code>SELECT</code> en mémoire, sous forme de liste.`,
+  reponse: false,
+  explication: `C'est un <strong>curseur</strong> : il pointe sur une ligne à la fois et avance avec <code>next()</code>. C'est pourquoi il faut lire les valeurs avant de passer à la ligne suivante, et pourquoi la fermeture du <code>ResultSet</code> est indispensable.`,
+  reference: `PDF p. 84`
+},
+
+/* ======================================================================
+   NIVEAU 3 — APPLICATION  (8 questions × 2 points = 16 points)
+   ====================================================================== */
+
+{
+  id: 'c3a', type: 'completer-programme', niveau: 3, points: 2,
+  codeFichier: 'Chargement depuis la base — compléter',
+  code: `try (Connection cnx = Database.getConnection();
+     PreparedStatement ps = cnx.prepareStatement(
+         "SELECT id, nom FROM etudiant WHERE nom LIKE ?")) {
+    ps.{{0}}(1, "%" + motif + "%");
+    try (ResultSet rs = ps.{{1}}()) {
+        while (rs.{{2}}()) {
+            System.out.println(rs.getString("nom"));
+        }
+    }
+}`,
+  trous: [ { reponse: 'setString' }, { reponse: 'executeQuery' }, { reponse: 'next' } ],
+  explication: `Trois gestes : <code>setString</code> renseigne le premier <code>?</code>, <code>executeQuery</code> exécute le <code>SELECT</code> et renvoie le curseur, <code>next</code> avance d'une ligne et renvoie <code>false</code> à la fin.`,
+  reference: `PDF p. 84-85`
+},
+
+{
+  id: 'c3b', type: 'lecture-code', niveau: 3, points: 2,
+  codeFichier: 'Extrait C',
+  code: `try (Connection cnx = Database.getConnection()) {
+    boolean autoCommitInitial = cnx.getAutoCommit();
+    cnx.setAutoCommit(false);
+    try (PreparedStatement debit = cnx.prepareStatement(
+            "UPDATE compte SET solde = solde - ? WHERE numero = ?")) {
+        debit.setBigDecimal(1, montant);
+        debit.setString(2, source);
+        if (debit.executeUpdate() != 1) throw new SQLException("Compte source introuvable");
+        cnx.commit();
+    } catch (SQLException e) {
+        cnx.rollback();
+        throw e;
+    } finally {
+        cnx.setAutoCommit(autoCommitInitial);
+    }
+}`,
+  enonce: `Que fait la ligne <code>if (debit.executeUpdate() != 1)</code> ?`,
+  choix: [
+    { texte: `Elle transforme un échec silencieux (0 ligne touchée) en exception, afin de déclencher le <code>rollback</code>.`, correcte: true },
+    { texte: `Elle vérifie que le montant est positif.`, correcte: false },
+    { texte: `Elle compte les lignes de la table <code>compte</code>.`, correcte: false },
+    { texte: `Elle est inutile : <code>executeUpdate()</code> lève déjà une exception si aucune ligne ne correspond.`, correcte: false }
+  ],
+  explication: `<code>executeUpdate()</code> ne lève rien quand aucune ligne ne correspond : il renvoie <code>0</code>. Sans ce test, le <code>commit()</code> validerait une transaction vide et le code prétendrait avoir viré l'argent.`,
+  reference: `PDF p. 86`
+},
+
+{
+  id: 'c3c', type: 'detection-erreur', niveau: 3, points: 2,
+  codeFichier: 'Extrait D — deux ordres, une seule transaction ?',
+  code: `try (Connection cnx = Database.getConnection();
+     PreparedStatement debit = cnx.prepareStatement(
+         "UPDATE compte SET solde = solde - ? WHERE numero = ?");
+     PreparedStatement credit = cnx.prepareStatement(
+         "UPDATE compte SET solde = solde + ? WHERE numero = ?")) {
+
+    debit.setBigDecimal(1, montant);  debit.setString(2, source);
+    debit.executeUpdate();
+
+    credit.setBigDecimal(1, montant); credit.setString(2, destination);
+    credit.executeUpdate();
+}`,
+  enonce: `Quel est le défaut de ce virement ?`,
+  choix: [
+    { texte: `Il n'y a aucune transaction : si le crédit échoue, le débit reste enregistré.`, correcte: true },
+    { texte: `Il faut deux connexions différentes, une par ordre SQL.`, correcte: false },
+    { texte: `Les deux <code>PreparedStatement</code> ne peuvent pas être ouverts dans le même <code>try</code>.`, correcte: false },
+    { texte: `Il manque un <code>commit()</code> à la fin, donc rien n'est enregistré.`, correcte: false }
+  ],
+  explication: `En auto-commit (le mode par défaut), chaque <code>executeUpdate()</code> est validé immédiatement. Mesure du chapitre : le total des soldes passe de 70 000 à 65 000 F — 5 000 F ont disparu.`,
+  reference: `PDF p. 86`
+},
+
+{
+  id: 'c3d', type: 'qcm', niveau: 3, points: 2,
+  enonce: `Vous devez insérer un étudiant et récupérer l'identifiant attribué par <code>AUTO_INCREMENT</code>. Quelle est la bonne façon de faire ?`,
+  choix: [
+    { texte: `Créer le <code>PreparedStatement</code> avec <code>Statement.RETURN_GENERATED_KEYS</code>, puis lire <code>getGeneratedKeys()</code>.`, correcte: true },
+    { texte: `Exécuter un second <code>SELECT MAX(id) FROM etudiant</code>.`, correcte: false },
+    { texte: `Lire <code>rs.getInt("id")</code> sur le <code>ResultSet</code> renvoyé par <code>executeUpdate()</code>.`, correcte: false },
+    { texte: `Utiliser <code>LAST_INSERT_ID()</code> dans la clause <code>VALUES</code> du <code>INSERT</code>.`, correcte: false }
+  ],
+  explication: `C'est la technique du support (p. 85-86). <code>SELECT MAX(id)</code> est faux dès que deux insertions sont concurrentes, et <code>executeUpdate()</code> ne renvoie pas de <code>ResultSet</code>.`,
+  reference: `PDF p. 85-86`
+},
+
+{
+  id: 'c3e', type: 'completer-programme', niveau: 3, points: 2,
+  codeFichier: 'Appel de procédure stockée — compléter',
+  code: `try (CallableStatement cs = cnx.prepareCall("{call moyenne_filiere(?, ?)}")) {
+    cs.setInt(1, idFiliere);
+    cs.{{0}}(2, Types.DECIMAL);
+    cs.execute();
+    BigDecimal moyenne = cs.{{1}}(2);
+}`,
+  trous: [ { reponse: 'registerOutParameter' }, { reponse: 'getBigDecimal' } ],
+  explication: `Le paramètre de sortie doit être <strong>déclaré</strong> avant l'exécution avec <code>registerOutParameter</code>, puis lu après avec la méthode du bon type : <code>getBigDecimal</code>. Mesuré sur la procédure <code>moyenne_filiere(1)</code> : 15.38.`,
+  reference: `PDF p. 90`
+},
+
+{
+  id: 'c3f', type: 'lecture-code', niveau: 3, points: 2,
+  codeFichier: 'Extrait E — dans un écouteur Swing',
+  code: `boutonRafraichir.addActionListener(e -> {
+    modele.setDonnees(dao.trouverTous());   // requête JDBC
+});`,
+  enonce: `Que se passe-t-il si la base met deux secondes à répondre ?`,
+  choix: [
+    { texte: `L'interface est figée pendant deux secondes : la requête s'exécute dans l'EDT.`, correcte: true },
+    { texte: `La requête est automatiquement déplacée dans un thread de fond par Swing.`, correcte: false },
+    { texte: `Une <code>SQLException</code> est levée, car une requête ne peut pas s'exécuter dans l'EDT.`, correcte: false },
+    { texte: `Rien de particulier : seule la <code>JTable</code> est repeinte plus tard.`, correcte: false }
+  ],
+  explication: `C'est la bonne pratique n°1 du chapitre 2, que le support rappelle en 3.9.2 (p. 89) : la requête va dans <code>doInBackground()</code>, l'affichage dans <code>done()</code>. Mesure du chapitre : 2009 ms de gel dans l'écouteur, 108 ms hors EDT.`,
+  reference: `PDF p. 89`
+},
+
+{
+  id: 'c3g', type: 'reponse-courte', niveau: 3, points: 2,
+  enonce: `Quel <code>SQLState</code> obtiendrez-vous en insérant un matricule qui viole la contrainte <code>UNIQUE</code> ? (Donnez les cinq caractères.)`,
+  accepte: ['23000', '23 000', 'SQLState 23000'],
+  explication: `Les violations de contrainte sont dans la famille <code>23</code> ; MySQL renvoie exactement <code>23000</code> (mesuré lors du test de doublon). Le message, lui, nomme la contrainte : <code>Duplicate entry...</code>.`,
+  reference: `Hors support (mesure du chapitre), mais cohérent avec la contrainte UNIQUE du script p. 81`
+},
+
+{
+  id: 'c3h', type: 'qcm-multiple', niveau: 3, points: 2,
+  enonce: `Que faut-il faire pour qu'un virement soit vraiment atomique ? (Plusieurs réponses.)`,
+  choix: [
+    { texte: `Appeler <code>setAutoCommit(false)</code> avant les deux <code>UPDATE</code>.`, correcte: true },
+    { texte: `Vérifier le nombre de lignes renvoyé par chaque <code>executeUpdate()</code>.`, correcte: true },
+    { texte: `Appeler <code>rollback()</code> dans le bloc <code>catch</code>.`, correcte: true },
+    { texte: `Utiliser une table du moteur <code>InnoDB</code>.`, correcte: true },
+    { texte: `Ouvrir une nouvelle connexion pour chaque <code>UPDATE</code>.`, correcte: false },
+    { texte: `Appeler <code>commit()</code> après le premier <code>UPDATE</code>, puis après le second.`, correcte: false }
+  ],
+  explication: `Une transaction appartient à <strong>une</strong> connexion : ouvrir deux connexions crée deux transactions indépendantes. Et un <code>commit</code> après le premier ordre rend le second non annulable.`,
+  reference: `PDF p. 86`
+},
+
+/* ======================================================================
+   NIVEAU 4 — ANALYSE  (9 questions × 1,67 pt ≈ 15 points, arrondi 6,0/20)
+   ====================================================================== */
+
+{
+  id: 'c4a', type: 'qcm', niveau: 4, points: 2,
+  enonce: `Une application utilise correctement des <code>PreparedStatement</code> partout, mais construit le nom de la colonne de tri par concaténation : <code>ORDER BY " + colonne</code>. Que peut-on dire ?`,
+  choix: [
+    { texte: `La faille reste possible : un nom de colonne ne peut pas être un <code>?</code>, il faut une liste blanche.`, correcte: true },
+    { texte: `C'est sans risque : la colonne vient du programme, pas de l'utilisateur.`, correcte: false },
+    { texte: `C'est sans risque : <code>ORDER BY</code> n'accepte que des entiers.`, correcte: false },
+    { texte: `Le pilote transforme automatiquement le nom en paramètre.`, correcte: false }
+  ],
+  explication: `Les <code>?</code> ne remplacent que des <strong>valeurs</strong>. Un nom de colonne ou de table doit être choisi dans une liste fermée, écrite dans le code. Hors support : le support ne traite pas ce cas, mais c'est la conséquence directe de sa règle.`,
+  reference: `Hors support — conséquence du §3.6`
+},
+
+{
+  id: 'c4b', type: 'detection-erreur', niveau: 4, points: 2,
+  codeFichier: 'Extrait F — dans done()',
+  code: `@Override
+protected void done() {
+    try {
+        modele.setDonnees(get());
+    } catch (Exception ex) {
+        JOptionPane.showMessageDialog(null, "Erreur : " + ex.getMessage());
+    }
+}`,
+  enonce: `Quel défaut présente le message d'erreur affiché ?`,
+  choix: [
+    { texte: `Il affiche l'<code>ExecutionException</code> qui emballe la vraie cause : il faut <code>ex.getCause().getMessage()</code>.`, correcte: true },
+    { texte: `Il ne devrait pas y avoir de <code>try</code> dans <code>done()</code>.`, correcte: false },
+    { texte: `<code>get()</code> ne peut pas être appelé dans <code>done()</code>.`, correcte: false },
+    { texte: `Il faut appeler <code>getCause()</code> sur la <code>SQLException</code> et non sur l'exception attrapée.`, correcte: false }
+  ],
+  explication: `<code>SwingWorker.get()</code> relance l'échec de <code>doInBackground()</code> sous forme d'<code>ExecutionException</code>. Afficher <code>getMessage()</code> produit donc <code>java.lang.RuntimeException: …</code> au lieu du message métier.`,
+  reference: `PDF p. 89-90`
+},
+
+{
+  id: 'c4c', type: 'qcm', niveau: 4, points: 2,
+  enonce: `Quel est l'effet du <code>try-with-resources</code> sur trois ressources ouvertes dans l'ordre Connection, PreparedStatement, ResultSet ?`,
+  choix: [
+    { texte: `Elles sont fermées dans l'ordre inverse : ResultSet, puis PreparedStatement, puis Connection.`, correcte: true },
+    { texte: `Elles sont fermées dans l'ordre d'ouverture : Connection d'abord.`, correcte: false },
+    { texte: `Seule la dernière est fermée ; les deux autres sont libérées par le ramasse-miettes.`, correcte: false },
+    { texte: `Elles sont fermées uniquement si aucune exception n'est levée.`, correcte: false }
+  ],
+  explication: `Le <code>try-with-resources</code> ferme dans l'ordre <strong>inverse</strong> de la déclaration, et <strong>même en cas d'exception</strong>. Une exception de fermeture est ajoutée en <em>suppressed</em>, elle ne masque pas la cause réelle.`,
+  reference: `PDF p. 82 et 91`
+},
+
+{
+  id: 'c4d', type: 'qcm-multiple', niveau: 4, points: 2,
+  enonce: `Quels éléments du code changent si l'on passe de MySQL à PostgreSQL ? (Plusieurs réponses.)`,
+  choix: [
+    { texte: `L'URL JDBC.`, correcte: true },
+    { texte: `Le JAR du pilote placé dans le classpath.`, correcte: true },
+    { texte: `Les instructions de création des tables (types, auto-incrément).`, correcte: true },
+    { texte: `La signature des méthodes du DAO.`, correcte: false },
+    { texte: `Le code de l'interface Swing.`, correcte: false },
+    { texte: `L'utilisation de <code>PreparedStatement</code> avec des <code>?</code>.`, correcte: false }
+  ],
+  explication: `C'est le bénéfice annoncé par le support : « on peut changer de base de données sans toucher à l'interface » (p. 87). Ce qui change est l'URL, le pilote et le dialecte SQL ; l'API JDBC et le DAO restent identiques.`,
+  reference: `PDF p. 87 et 90`
+},
+
+{
+  id: 'c4e', type: 'ordre', niveau: 4, points: 2,
+  enonce: `Remettez dans l'ordre les opérations d'une insertion sécurisée qui renvoie la clé générée.`,
+  elements: [
+    `Ouvrir la connexion avec <code>Database.getConnection()</code>.`,
+    `Préparer l'ordre avec <code>cnx.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)</code>.`,
+    `Renseigner chaque <code>?</code> avec <code>setString</code>, <code>setBigDecimal</code>…`,
+    `Appeler <code>ps.executeUpdate()</code>.`,
+    `Lire la clé avec <code>ps.getGeneratedKeys()</code>.`,
+    `Fermer les ressources (automatiquement par le <code>try-with-resources</code>).`
+  ],
+  explication: `L'ordre suit les six étapes du support, avec la particularité de l'insertion : <code>RETURN_GENERATED_KEYS</code> se déclare <em>à la préparation</em>, et <code>getGeneratedKeys()</code> se lit <em>après</em> l'exécution.`,
+  reference: `PDF p. 82 et 85-86`
+},
+
+{
+  id: 'c4f', type: 'ouverte', niveau: 4, points: 0,
+  enonce: `Un camarade affirme : « puisque j'utilise des <code>PreparedStatement</code> partout, ma requête de connexion est sûre, même si je concatène le nom de la table ». Rédigez une réponse argumentée.`,
+  criteres: [
+    `Vous rappelez que <code>?</code> ne remplace qu'une valeur, jamais un identifiant de table ou de colonne.`,
+    `Vous expliquez qu'une liste blanche écrite dans le code est la seule parade pour un nom d'objet.`,
+    `Vous distinguez « données » (paramétrables) et « structure » (non paramétrable).`,
+    `Vous précisez la conséquence : une injection par nom de table peut viser une autre table que celle prévue.`,
+    `Votre réponse est structurée : affirmation, contre-argument, solution.`
+  ],
+  reponseModele: `<p>L'affirmation est fausse, mais la nuance est importante. Les <code>?</code> ne peuvent remplacer que des <strong>valeurs</strong> : le pilote envoie la structure de la requête une fois pour toutes, avant de connaître les valeurs. Un nom de table fait partie de la structure ; il ne peut donc pas être un paramètre.</p>
+<p>Conséquence : si le nom de table est concaténé depuis une saisie, l'attaquant peut viser une autre table — par exemple <code>etudiant UNION SELECT … FROM utilisateur</code>, ou simplement une table dont il devine le nom.</p>
+<p>La solution n'est pas un filtrage de caractères, mais une <strong>liste blanche</strong> : <code>Set.of("etudiant", "filiere")</code>, et on refuse tout ce qui n'y figure pas. C'est peu de code et cela ferme la porte.</p>`,
+  explication: `Le support énonce la règle des <code>?</code> mais ne traite pas le cas des identifiants. La réponse attendue est donc une application de sa règle, pas une citation.`,
+  reference: `Hors support — application du §3.6`
+},
+
+{
+  id: 'c4g', type: 'ouverte', niveau: 4, points: 0,
+  enonce: `Expliquez pourquoi le patron DAO améliore aussi la testabilité du code, et non seulement la portabilité entre bases.`,
+  criteres: [
+    `Vous rappelez que le DAO est défini par une interface.`,
+    `Vous montrez qu'une seconde implémentation (en mémoire) peut remplacer la première sans base ni pilote.`,
+    `Vous reliez cela à la possibilité de tester l'interface Swing hors ligne.`,
+    `Vous citez la conséquence : les tests deviennent rapides et reproductibles.`,
+    `Vous restez cohérent avec la définition du support (le SQL n'est que dans le DAO).`
+  ],
+  reponseModele: `<p>Le DAO est une <strong>interface</strong> plus une implémentation. L'interface est le point de substitution : on peut écrire une implémentation qui stocke les étudiants dans une <code>ArrayList</code>, sans pilote ni serveur.</p>
+<p>L'interface Swing reçoit alors un objet qui respecte le contrat et ne voit aucune différence. On peut donc tester les boutons, la validation et le modèle de tableau <strong>sans base de données</strong> : les tests sont rapides, reproductibles, et ne dépendent pas d'un serveur démarré.</p>
+<p>Le support met en avant la portabilité entre SGBD ; la testabilité est un bénéfice du même mécanisme, simplement moins souvent cité.</p>`,
+  explication: `Le support ne parle que du changement de base (p. 87). L'argument de testabilité est un complément, à présenter comme tel.`,
+  reference: `Hors support — conséquence du §3.8`
+},
+
+{
+  id: 'c4h', type: 'ouverte', niveau: 4, points: 0,
+  enonce: `On vous demande de rendre une application de bureau « plus robuste face aux coupures réseau ». Décrivez trois mesures concrètes, en justifiant chacune.`,
+  criteres: [
+    `Vous proposez un pool de connexions et vous justifiez par le coût d'ouverture mesuré (1,82 à 12,30 ms).`,
+    `Vous proposez de traiter les écritures hors de l'EDT (<code>SwingWorker</code>) et vous expliquez pourquoi le gel rend le diagnostic difficile.`,
+    `Vous proposez de gérer explicitement les erreurs de connexion (SQLState 08xxx) et d'afficher un message actionnable.`,
+    `Vous mentionnez la vérification du nombre de lignes affectées et l'usage de transactions pour les opérations multiples.`,
+    `Vous distinguez les mesures qui évitent la panne de celles qui la rendent visible et réparable.`
+  ],
+  reponseModele: `<p><strong>1. Pool de connexions.</strong> Ouvrir une connexion coûte 1,82 à 12,30 ms en local, davantage sur un réseau : un pool supprime ces ouvertures répétées et évite d'épuiser <code>max_connections</code>.</p>
+<p><strong>2. Écritures hors de l'EDT.</strong> Un accès réseau lent fige l'interface ; l'utilisateur clique plusieurs fois et déclenche des opérations en double. Un <code>SwingWorker</code> avec bouton désactivé règle les deux problèmes.</p>
+<p><strong>3. Erreurs de connexion explicites.</strong> Un <code>SQLState</code> en <code>08</code> signifie « problème de communication » et non « données invalides ». L'écran doit proposer « réessayer » plutôt qu'afficher une pile d'appels.</p>
+<p>À quoi s'ajoutent la vérification du nombre de lignes affectées (<code>0</code> = rien n'a été fait, sans erreur) et l'usage de transactions pour toute opération en plusieurs ordres.</p>`,
+  explication: `Réponse de synthèse : elle mobilise 3.7 (transactions), 3.9 (Swing) et 3.10.3 (pool). Les mesures citées sont celles du chapitre.`,
+  reference: `PDF p. 86-90`
+}
+,
+{
+  id: 'c4i', type: 'ouverte', niveau: 4, points: 0,
+  enonce: `Le ZIP fourni par le professeur ne contient pas le connecteur dans <code>lib/</code> et lit un <code>config.properties</code> par chemin relatif. Expliquez les conséquences de chacun de ces deux défauts, et comment les corriger.`,
+  criteres: [
+    `Vous expliquez que sans le JAR, la compilation échoue ou l'exécution lève <code>No suitable driver</code>.`,
+    `Vous rappelez que le pilote doit être présent à la compilation et à l'exécution.`,
+    `Vous expliquez qu'un chemin relatif dépend du répertoire de lancement du programme.`,
+    `Vous proposez une correction concrète : JAR dans <code>lib/</code> et option <code>-cp</code>, plus chemin résolu par rapport au fichier ou variable d'environnement.`,
+    `Vous reliez le second défaut à la nécessité de ne pas mettre le mot de passe dans le code.`
+  ],
+  reponseModele: `<p><strong>Défaut 1 — connecteur absent.</strong> Sans le JAR <code>mysql-connector-j</code>, <code>javac</code> ne trouve pas les classes… en réalité il les trouve, puisque le code n'utilise que <code>java.sql</code> : la compilation passe, et c'est à l'<strong>exécution</strong> que <code>DriverManager</code> échoue avec <code>No suitable driver found for jdbc:mysql://…</code>. Il faut placer le JAR dans <code>lib/</code> et l'ajouter au <code>classpath</code>.</p>
+<p><strong>Défaut 2 — chemin relatif.</strong> Un chemin relatif est résolu depuis le répertoire courant : lancer le programme depuis un autre dossier et le fichier n'est plus trouvé (<code>FileNotFoundException</code>). Il faut résoudre le chemin par rapport à l'emplacement du programme, ou passer un chemin absolu par une variable d'environnement.</p>
+<p>Corriger ces deux points ne dispense pas de garder le mot de passe hors du code : le fichier de configuration est là pour cela, mais il ne doit pas être versionné.</p>`,
+  explication: `Ces trois défauts ont été relevés en inspectant le ZIP du professeur. Le support ne les signale pas : ils sont présentés comme des constats, pas comme des affirmations du cours.`,
+  reference: `Hors support — constat sur le ZIP fourni`
+}
+,
+{
+  id: 'c4j', type: 'detection-erreur', niveau: 4, points: 2,
+  codeFichier: "Extrait G — lecture d'une moyenne facultative",
+  code: `double moyenne = rs.getDouble("moyenne");
+String mention = moyenne >= 16 ? "Très bien"
+               : moyenne >= 14 ? "Bien" : "Passable";`,
+  enonce: `La colonne <code>moyenne</code> est nullable en base. Quel défaut présente cet extrait ?`,
+  choix: [
+    { texte: `Sur une valeur NULL, <code>getDouble</code> renvoie <code>0.0</code> : l'étudiant non noté obtient « Passable ».`, correcte: true },
+    { texte: `Il faut entourer chaque <code>getDouble</code> d'un <code>try</code>.`, correcte: false },
+    { texte: `Un <code>ResultSet</code> ne peut pas être lu deux fois dans la même boucle.`, correcte: false },
+    { texte: `<code>getDouble</code> renvoie <code>Double</code>, la comparaison est donc impossible.`, correcte: false }
+  ],
+  explication: `Les méthodes primitives (<code>getDouble</code>, <code>getInt</code>) ne peuvent pas renvoyer <code>null</code> : le pilote renvoie la valeur par défaut du type. Mesure du chapitre : <code>getDouble</code> sur NULL renvoie bien <code>0.0</code>, tandis que <code>getString</code> renvoie <code>null</code> et <code>getObject</code> renvoie <code>null</code>. Il faut appeler <code>wasNull()</code> juste après la lecture.`,
+  reference: `Mesure du chapitre (§3.6), cohérente avec PDF p. 88`
+}
+
+];
+
+</script>
+
+<script src="../assets/js/navigation.js"></script>
+<script src="../assets/js/quiz.js"></script>
+<script src="../assets/js/progression.js"></script>
+</body>
+</html>

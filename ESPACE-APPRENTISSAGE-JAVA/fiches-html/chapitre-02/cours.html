@@ -1,0 +1,3246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapitre 2 — Cours : événements | Espace d'apprentissage Java</title>
+<meta name="description" content="Cours complet du chapitre 2 : modèle événementiel par délégation, ActionListener, adapters, souris, clavier, Key Bindings, ItemEvent, ListSelectionEvent, DocumentEvent, ChangeEvent, Actions, Timer et SwingWorker.">
+<link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body data-page="ch2-cours" data-chapitre="2">
+
+<div class="barre-lecture" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="wrap">
+    <span class="badge-chapitre">Chapitre 2 · Événements</span>
+    <p class="fil">Gestion des événements Java</p>
+    <h1>Cours</h1>
+    <p class="sous-titre">
+      Les 23 notions du chapitre, reprises une par une.
+      Chaque notion indique sa page source et propose trois niveaux de lecture.
+    </p>
+  </div>
+</header>
+
+<nav class="nav-chapitre" aria-label="Pages du chapitre 2">
+  <div class="wrap">
+    <a href="cours.html" aria-current="page">① Cours</a>
+    <a href="applications.html">② Applications</a>
+    <a href="programme-integrateur.html">③ Programme</a>
+    <a href="revision.html">④ Révision</a>
+    <a href="evaluation.html">⑤ Évaluation</a>
+  </div>
+</nav>
+
+<main>
+
+<details class="sommaire" id="sommaire">
+  <summary>Sommaire du chapitre</summary>
+  <ol>
+    <li><a href="#s2-1">2.1 — Le modèle événementiel de Java</a></li>
+    <li><a href="#s2-2">2.2 — Traiter un clic : ActionListener</a>
+      <div class="sous">
+        <a href="#s2-2-1">2.2.1 Première façon : la fenêtre implémente l'interface</a>
+        <a href="#s2-2-2">2.2.2 Deuxième façon : classe interne</a>
+        <a href="#s2-2-3">2.2.3 Troisième façon : classe anonyme</a>
+        <a href="#s2-2-4">2.2.4 Quatrième façon : expression lambda</a>
+      </div>
+    </li>
+    <li><a href="#s2-3">2.3 — Les principaux événements et écouteurs</a>
+      <div class="sous"><a href="#s2-3-1">2.3.1 Les informations contenues dans un événement</a></div>
+    </li>
+    <li><a href="#s2-4">2.4 — Les adapters</a></li>
+    <li><a href="#s2-5">2.5 — Événements de la souris</a></li>
+    <li><a href="#s2-6">2.6 — Événements du clavier</a>
+      <div class="sous"><a href="#s2-6-1">2.6.1 Key Bindings : l'alternative moderne</a></div>
+    </li>
+    <li><a href="#s2-7">2.7 — Autres événements fréquents</a>
+      <div class="sous">
+        <a href="#s2-7-1">2.7.1 ItemEvent</a>
+        <a href="#s2-7-2">2.7.2 ListSelectionEvent</a>
+        <a href="#s2-7-3">2.7.3 DocumentEvent</a>
+        <a href="#s2-7-4">2.7.4 ChangeEvent</a>
+      </div>
+    </li>
+    <li><a href="#s2-8">2.8 — Actions : factoriser le comportement</a></li>
+    <li><a href="#s2-9">2.9 — Tâches longues et concurrence</a>
+      <div class="sous">
+        <a href="#s2-9-1">2.9.1 javax.swing.Timer</a>
+        <a href="#s2-9-2">2.9.2 SwingWorker</a>
+      </div>
+    </li>
+    <li><a href="#s2-10">2.10 — Bonnes pratiques</a></li>
+    <li><a href="#s2-11">2.11 — Résumé du chapitre</a></li>
+    <li><a href="#s2-12">2.12 — Travaux pratiques</a></li>
+  </ol>
+</details>
+
+<div class="encadre encadre--remarque">
+  <span class="titre-encadre">Comment lire cette page</span>
+  <p>Chaque notion comporte jusqu'à trois blocs dépliables :</p>
+  <ul>
+    <li><span class="pastille-niveau" style="background:var(--bleu-600);color:#fff;padding:.1em .5em;border-radius:10px;font-size:.75rem;font-weight:600">Essentiel</span>
+      — ce qu'il faut savoir restituer. <strong>Ouvert par défaut.</strong></li>
+    <li><strong>Approfondir</strong> — pourquoi ça fonctionne, ce qui se passe en dessous.</li>
+    <li><strong>Complément</strong> — au-delà du support, pour aller plus loin.
+      <em>Toujours signalé comme tel.</em></li>
+  </ul>
+  <p class="texte-petit">
+    Les étiquettes sous chaque titre indiquent la page du <code>Cours Partie 1.pdf</code>.
+    <strong>Ce chapitre n'a aucune diapositive</strong> : le support de présentation
+    <code>Java_Avancee_IFRI P1.pptx</code> ne couvre que le chapitre 1 (49 diapositives).
+    Les renvois au PDF sont donc seuls, et la numérotation est celle de la page PDF
+    (page imprimée + 1).
+  </p>
+</div>
+
+
+<section id="s2-1">
+  <h2><span class="num-section">2.1</span> Le modèle événementiel de Java</h2>
+<p class="ref-source"><span>PDF p. 66</span></p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Définition du support</span>
+    <p>
+      « Un <strong>événement</strong> est un objet qui décrit quelque chose qui vient de se produire :
+      un clic, l'appui sur une touche, le déplacement de la souris, la fermeture d'une fenêtre.
+      Tous les événements AWT héritent de <code>java.util.EventObject</code> puis de
+      <code>java.awt.AWTEvent</code>. »
+    </p>
+  </div>
+
+  <p>
+    Java utilise le <strong>modèle par délégation</strong> (<em>Delegation Event Model</em>), fondé sur
+    trois acteurs. C'est la notion la plus importante du chapitre : tout le reste en découle.
+  </p>
+<div class="tableau-defilant">
+<table>
+  <caption>Les trois acteurs du modèle par délégation (PDF p. 66)</caption>
+  <thead>
+    <tr>
+      <th>Acteur</th>
+      <th>Rôle</th>
+      <th>Exemple</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Source</strong></td>
+      <td>Composant qui produit l'événement</td>
+      <td><code>JButton</code></td>
+    </tr>
+    <tr>
+      <td><strong>Événement</strong></td>
+      <td>Objet décrivant ce qui s'est passé</td>
+      <td><code>ActionEvent</code></td>
+    </tr>
+    <tr>
+      <td><strong>Écouteur</strong> (<em>listener</em>)</td>
+      <td>Objet qui implémente une interface et réagit</td>
+      <td><code>ActionListener</code></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  <p>
+    Le principe : on <strong>enregistre</strong> un écouteur auprès de la source
+    (<code>addXxxListener</code>). Lorsque l'événement se produit, la source appelle la méthode
+    correspondante de l'écouteur en lui passant l'objet événement.
+  </p>
+
+  <figure class="diagramme">
+    <div class="schema-defilant"><svg viewBox="0 0 640 250" role="img" aria-label="Chaîne du modèle par délégation : l'utilisateur clique, le bouton source crée un ActionEvent, l'ActionListener est appelé, il met à jour le libellé">
+      <defs>
+        <marker id="f2a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#2578c4"/>
+        </marker>
+      </defs>
+      <g font-family="sans-serif" font-size="12" text-anchor="middle">
+        <rect x="10" y="70" width="130" height="66" rx="8" fill="#eef4fb" stroke="#9cc4ea" stroke-width="1.5"/>
+        <text x="75" y="98" font-weight="700" fill="#14304d">UTILISATEUR</text>
+        <text x="75" y="116" font-size="10" fill="#38434f">clic sur le bouton</text>
+
+        <rect x="175" y="70" width="150" height="66" rx="8" fill="#dbeafb" stroke="#2578c4" stroke-width="1.8"/>
+        <text x="250" y="94" font-weight="700" fill="#14304d">JButton</text>
+        <text x="250" y="110" font-size="10" fill="#38434f">SOURCE</text>
+        <text x="250" y="125" font-size="9" fill="#5a6776">crée un ActionEvent</text>
+
+        <rect x="360" y="70" width="150" height="66" rx="8" fill="#e6f6ef" stroke="#127a52" stroke-width="1.8"/>
+        <text x="435" y="94" font-weight="700" fill="#0d4d33">ActionEvent</text>
+        <text x="435" y="110" font-size="10" fill="#38434f">ÉVÉNEMENT</text>
+        <text x="435" y="125" font-size="9" fill="#5a6776">source, commande, when…</text>
+
+        <rect x="475" y="170" width="155" height="66" rx="8" fill="#fdf2e0" stroke="#b8791a" stroke-width="1.8"/>
+        <text x="552" y="194" font-weight="700" fill="#6b4410">ActionListener</text>
+        <text x="552" y="210" font-size="10" fill="#38434f">ÉCOUTEUR</text>
+        <text x="552" y="225" font-size="9" fill="#5a6776">actionPerformed(e)</text>
+
+        <line x1="140" y1="103" x2="172" y2="103" stroke="#2578c4" stroke-width="1.8" marker-end="url(#f2a)"/>
+        <line x1="325" y1="103" x2="357" y2="103" stroke="#2578c4" stroke-width="1.8" marker-end="url(#f2a)"/>
+        <path d="M435,136 L435,150 L552,150 L552,167" fill="none" stroke="#127a52" stroke-width="1.8" marker-end="url(#f2a)"/>
+        <text x="492" y="145" font-size="9" fill="#127a52">appelle la méthode</text>
+
+        <path d="M475,203 L250,203 L250,139" fill="none" stroke="#b8791a" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#f2a)"/>
+        <text x="360" y="196" font-size="9" fill="#b8791a">addActionListener() a enregistré l'écouteur au préalable</text>
+      </g>
+    </svg></div>
+    <figcaption>
+      Le trajet d'un clic. La flèche en pointillé rappelle que <strong>l'enregistrement
+      précède toujours</strong> l'événement : sans <code>addActionListener</code>, rien ne se produit.
+    </figcaption>
+  </figure>
+
+<details class="niveau niveau--1" id="n-2-1-1" open>
+  <summary><span class="pastille-niveau">Essentiel</span> Les trois acteurs, et qui appelle qui</summary>
+  <div class="contenu">
+
+      <p>
+        Le mot important est <strong>délégation</strong> : la source ne sait pas quoi faire du clic.
+        Elle ne fait que <em>transmettre</em> l'information à l'objet qui s'est déclaré intéressé.
+        Le comportement est donc écrit <strong>en dehors</strong> du composant.
+      </p>
+      <p>Trois conséquences pratiques, toutes utiles à l'examen :</p>
+      <ul>
+        <li><strong>Un composant peut avoir plusieurs écouteurs.</strong> Tous sont appelés, dans
+          l'ordre d'enregistrement.</li>
+        <li><strong>Un écouteur peut servir plusieurs sources.</strong> C'est ce qui permet d'écrire
+          un seul écouteur pour les 16 boutons d'une calculatrice (TP 2.1).</li>
+        <li><strong>Sans enregistrement, aucun comportement.</strong> Le piège n°1 du chapitre :
+          un bouton parfaitement dessiné qui ne fait rien, sans aucune erreur affichée.</li>
+      </ul>
+      
+  </div>
+</details>
+
+<details class="niveau niveau--2" id="n-2-1-2">
+  <summary><span class="pastille-niveau">Approfondir</span> La hiérarchie réelle des objets</summary>
+  <div class="contenu">
+
+      <p>
+        Le support donne deux maillons : <code>EventObject</code> puis <code>AWTEvent</code>.
+        Voici la chaîne complète, pour situer les classes que vous manipulerez :
+      </p>
+<div class="bloc-code" data-lang="sql" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">Hiérarchie simplifiée des événements AWT</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>java.lang.Object
+  └── java.util.EventObject                 // getSource()
+        └── java.awt.AWTEvent                // getID(), consume()
+              ├── java.awt.event.ActionEvent        // getActionCommand(), getWhen(), getModifiers()
+              ├── java.awt.event.ItemEvent          // getItem(), getStateChange()
+              ├── java.awt.event.MouseEvent         // getX(), getY(), getClickCount()
+              ├── java.awt.event.KeyEvent           // getKeyChar(), getKeyCode()
+              ├── java.awt.event.WindowEvent        // getWindow()
+              ├── java.awt.event.FocusEvent         // isTemporary()
+              └── java.awt.event.InputEvent            // modificateurs, boutons
+                    ├── java.awt.event.MouseEvent
+                    └── java.awt.event.KeyEvent</code></pre>
+  <div class="legende-code"><span class="n">Retenez la racine</span> : tout objet passé à un écouteur est un <code>EventObject</code>, donc tout écouteur peut appeler <code>e.getSource()</code>.</div>
+</div>
+      <p>
+        Deux événements du chapitre ne sont <strong>pas</strong> des <code>AWTEvent</code> :
+        <code>javax.swing.event.ListSelectionEvent</code> et
+        <code>javax.swing.event.ChangeEvent</code> héritent directement de
+        <code>java.util.EventObject</code>. C'est pourquoi ils demandent l'import
+        <code>javax.swing.event.*</code> et non <code>java.awt.event.*</code>.
+      </p>
+      
+  </div>
+</details>
+
+<details class="niveau niveau--3" id="n-2-1-3">
+  <summary><span class="pastille-niveau">Complément</span> Pourquoi un modèle « par délégation » et pas « par héritage »</summary>
+  <div class="contenu">
+
+      <p>
+        Complément hors support. En Java 1.0, la réaction à un clic passait par l'héritage :
+        on redéfinissait <code>action(Event, Object)</code> dans une sous-classe du composant.
+        Ce modèle obligeait à créer une classe par comportement et rendait la réutilisation
+        impossible.
+      </p>
+      <p>Le modèle par délégation, adopté en Java 1.1, apporte trois gains :</p>
+      <ul>
+        <li>le comportement est <strong>séparé</strong> du composant : on réutilise le même bouton
+          dans deux contextes avec deux écouteurs différents ;</li>
+        <li>un composant accepte <strong>plusieurs</strong> écouteurs, donc plusieurs réactions
+          indépendantes au même clic ;</li>
+        <li>l'écouteur peut être une <strong>lambda</strong> (Java 8+), d'où la concision des
+          exemples modernes.</li>
+      </ul>
+      <p class="texte-petit">
+        C'est aussi ce qui rend possible le chapitre 3 : un écouteur peut appeler un DAO sans que
+        le composant graphique en sache quoi que ce soit.
+      </p>
+      
+  </div>
+</details>
+</section>
+
+
+<section id="s2-2">
+  <h2><span class="num-section">2.2</span> Traiter un clic : ActionListener</h2>
+<p class="ref-source"><span>PDF p. 66-70</span></p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Une interface à une seule méthode</span>
+    <p>
+      « L'interface <code>ActionListener</code> ne possède qu'une méthode :
+      <code>void actionPerformed(ActionEvent e)</code>. Il existe <strong>quatre façons</strong>
+      de l'implémenter. »
+    </p>
+  </div>
+
+  <p>
+    Cette unicité de méthode a une conséquence décisive : <code>ActionListener</code> est une
+    <strong>interface fonctionnelle</strong>, donc une lambda suffit. Les quatre formes ci-dessous
+    font exactement la même chose — elles diffèrent par la lisibilité et par la portée des
+    variables auxquelles elles accèdent.
+  </p>
+
+  <h3 id="s2-2-1">2.2.1 Première façon : la fenêtre implémente l'interface</h3>
+<p class="ref-source"><span>PDF p. 66-67</span></p>
+  <p>
+    La fenêtre elle-même implémente <code>ActionListener</code> et s'enregistre comme écouteur
+    avec <code>this</code>. Exemple du support : un compteur de clics.
+  </p>
+<div class="bloc-code" data-hl="6,15,16,17" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">Fenetre1.java — code du support (PDF p. 66-67)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>public class Fenetre1 extends JFrame implements ActionListener {
+    private final JButton bouton = new JButton("Cliquez-moi");
+    private final JLabel label = new JLabel("En attente...");
+    private int compteur = 0;
+
+    public Fenetre1() {
+        super("Fenêtre écouteur");
+        setLayout(new FlowLayout());
+        add(bouton); add(label);
+        bouton.addActionListener(this);           // la fenêtre EST l'écouteur
+        setSize(280, 120); setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        label.setText("Clics : " + (++compteur));
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -&gt; new Fenetre1().setVisible(true));
+    }
+}</code></pre>
+  <div class="legende-code"><span class="n">Ligne 6</span> — <code>this</code> est passé à <code>addActionListener</code> : la fenêtre est son propre écouteur. <span class="n">Lignes 15-17</span> — la méthode imposée par l'interface, marquée <code>@Override</code>.</div>
+</div>
+  <p>
+    « Avec plusieurs boutons, on distingue la source par <code>e.getSource()</code> ou
+    <code>e.getActionCommand()</code>. »
+  </p>
+
+<details class="niveau niveau--1" id="n-2-2-1" open>
+  <summary><span class="pastille-niveau">Essentiel</span> Ce que cette forme apporte, et ce qu'elle coûte</summary>
+  <div class="contenu">
+
+      <p><strong>Avantage :</strong> aucun objet supplémentaire, l'écouteur accède directement à tous
+        les champs de la fenêtre (ici <code>compteur</code> et <code>label</code>).</p>
+      <p><strong>Coût :</strong> la classe <code>Fenetre1</code> devient publique et implémente une
+        interface d'écoute ; sa signature expose un détail d'implémentation. Avec huit boutons,
+        la méthode <code>actionPerformed</code> devient un <code>if / else if</code> de quarante
+        lignes, où chaque branche teste <code>e.getSource() == boutonX</code>.</p>
+      <p>
+        C'est la forme que le support présente <strong>en premier</strong> parce qu'elle est la plus
+        directe à comprendre, pas parce qu'elle est la meilleure. Les bonnes pratiques du §2.10
+        conduisent plutôt vers la lambda.
+      </p>
+      
+  </div>
+</details>
+
+<details class="niveau niveau--2" id="n-2-2-2">
+  <summary><span class="pastille-niveau">Approfondir</span> Distinguer plusieurs boutons : getSource ou getActionCommand ?</summary>
+  <div class="contenu">
+
+      <p>Deux méthodes, deux logiques — et deux pièges différents.</p>
+<div class="tableau-defilant">
+<table>
+  <caption>Comparaison des deux méthodes d'identification de la source</caption>
+  <thead>
+    <tr>
+      <th>Méthode</th>
+      <th>Renvoie</th>
+      <th>Avantage</th>
+      <th>Piège</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>e.getSource()</code></td>
+      <td>l'<strong>objet</strong> source (<code>Object</code>)</td>
+      <td>comparaison d'identité, fiable</td>
+      <td>nécessite un transtypage ; casse si le bouton est recréé</td>
+    </tr>
+    <tr>
+      <td><code>e.getActionCommand()</code></td>
+      <td>une <strong>chaîne</strong></td>
+      <td>lisible, utilisable dans un <code>switch</code>, survit à la recréation</td>
+      <td>vaut le texte du bouton par défaut : un libellé traduit casse la logique</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      <p>
+        Le TP 2.1 impose la seconde : « un seul <code>ActionListener</code> partagé par tous les
+        boutons, qui utilise <code>e.getActionCommand()</code> ». La raison est visible dans la
+        solution du support : <code>cmd.matches("[0-9]")</code> et <code>cmd.equals("C")</code>
+        traitent seize boutons en six lignes.
+      </p>
+      <p>
+        Le piège est réel : si vous changez le libellé « C » en « Effacer » sans appeler
+        <code>setActionCommand("C")</code>, la touche cesse silencieusement de fonctionner.
+        La parade consiste à fixer explicitement les commandes :
+      </p>
+<div class="bloc-code" data-lang="text">
+  <div class="entete-code">
+    <span class="nom-fichier">Découpler le libellé de la commande</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>JButton effacer = new JButton("Effacer");     // libellé visible par l'utilisateur
+effacer.setActionCommand("C");               // commande stable, découplée du libellé
+// dès lors, e.getActionCommand() renvoie "C" quel que soit le texte affiché</code></pre>
+  <div class="legende-code"><span class="n">Règle</span> : toute interface destinée à être traduite doit fixer ses commandes explicitement.</div>
+</div>
+      
+  </div>
+</details>
+
+  <h3 id="s2-2-2">2.2.2 Deuxième façon : classe interne</h3>
+<p class="ref-source"><span>PDF p. 67</span></p>
+  <p>
+    « Une classe interne peut accéder directement aux membres de la fenêtre. » Exemple du support :
+    un formulaire qui enregistre un nom saisi.
+  </p>
+<div class="bloc-code" data-hl="5,6,7,8,17" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">Fenetre2.java — code du support (PDF p. 67)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>public class Fenetre2 extends JFrame {
+    private final JTextField champNom = new JTextField(12);
+    private final JLabel message = new JLabel(" ");
+
+    private class EcouteurEnregistrer implements ActionListener {
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            enregistrer();           // accès direct aux membres de la fenêtre
+        }
+    }
+
+    public Fenetre2() {
+        super("Classe interne");
+        setLayout(new FlowLayout());
+        JButton btnEnregistrer = new JButton("Enregistrer");
+        btnEnregistrer.addActionListener(new EcouteurEnregistrer());
+        add(new JLabel("Nom :")); add(champNom); add(btnEnregistrer); add(message);
+        setSize(320, 120); setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+    }
+
+    private void enregistrer() {
+        message.setText(champNom.getText().isBlank() ? "Nom requis" : "Enregistré : " + champNom.getText());
+    }
+}</code></pre>
+  <div class="legende-code"><span class="n">Lignes 5-8</span> — la classe interne nommée, réutilisable. <span class="n">Ligne 17</span> — instanciée comme n'importe quel objet.</div>
+</div>
+<details class="niveau niveau--1" id="n-2-2-3" open>
+  <summary><span class="pastille-niveau">Essentiel</span> Pourquoi une classe interne et pas une classe séparée</summary>
+  <div class="contenu">
+
+      <p>
+        Une classe <strong>interne</strong> (non <code>static</code>) possède un lien implicite vers
+        l'instance de la classe englobante : elle peut donc appeler <code>enregistrer()</code> et
+        lire <code>champNom</code> <strong>sans référence explicite</strong>. Une classe séparée
+        devrait recevoir la fenêtre en paramètre de constructeur.
+      </p>
+      <p>
+        L'intérêt apparaît dès que le même écouteur doit servir <strong>plusieurs</strong> sources :
+        on l'instancie plusieurs fois, contrairement à la classe anonyme.
+      </p>
+      
+  </div>
+</details>
+
+<details class="niveau niveau--2" id="n-2-2-4">
+  <summary><span class="pastille-niveau">Approfondir</span> Accès aux variables : ce qui est vraiment capturé</summary>
+  <div class="contenu">
+
+      <p>Trois niveaux de portée coexistent dans ce chapitre, et il faut les distinguer :</p>
+<div class="tableau-defilant">
+<table>
+  <caption>Portée des variables selon la forme d'écouteur</caption>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>Classe interne</th>
+      <th>Classe anonyme</th>
+      <th>Lambda</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>champ d'instance de la fenêtre</td>
+      <td>accès direct</td>
+      <td>accès direct</td>
+      <td>accès direct</td>
+    </tr>
+    <tr>
+      <td>variable locale <code>final</code> ou « effectivement finale »</td>
+      <td>accès</td>
+      <td>accès</td>
+      <td>accès</td>
+    </tr>
+    <tr>
+      <td>variable locale réaffectée</td>
+      <td>refus à la compilation</td>
+      <td>refus à la compilation</td>
+      <td>refus à la compilation</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      <p>
+        C'est la règle de la <em>variable effectivement finale</em> (Java 8+) : une lambda ne peut
+        capturer une locale que si sa valeur ne change plus après l'affectation. Le support
+        l'illustre avec <code>final JComboBox&lt;String&gt; sens</code> dans le convertisseur
+        (PDF p. 70) : sans <code>final</code>, la compilation échouerait si la variable était
+        réaffectée.
+      </p>
+<div class="bloc-code" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">Variables capturées : la règle qui fait échouer la compilation</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>// Ce qui compile
+int seuil = 10;                                  // jamais réaffectée
+bouton.addActionListener(e -&gt; verifier(seuil));
+
+// Ce qui NE compile PAS : "local variables referenced from a lambda
+// expression must be final or effectively final"
+int compteur = 0;
+bouton.addActionListener(e -&gt; compteur++);       // compteur est modifiée
+
+// La correction : passer par un champ d'instance
+private int compteur = 0;                        // champ : aucune restriction
+bouton.addActionListener(e -&gt; compteur++);</code></pre>
+  <div class="legende-code"><span class="n">C'est la raison</span> pour laquelle le compteur de <code>Fenetre1</code> est un <strong>champ</strong> et non une variable locale.</div>
+</div>
+      
+  </div>
+</details>
+
+  <h3 id="s2-2-3">2.2.3 Troisième façon : classe anonyme</h3>
+<p class="ref-source"><span>PDF p. 68</span></p>
+  <p>
+    « Une classe anonyme évite de créer une classe nommée pour un écouteur utilisé une seule fois. »
+  </p>
+<div class="bloc-code" data-hl="4,5,6,11,12,13" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">Fenetre3.java — extrait du support (PDF p. 68)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>JButton btnSalut = new JButton("Saluer");
+JButton btnQuitter = new JButton("Quitter");
+
+btnSalut.addActionListener(new ActionListener() {
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        label.setText("Bonjour !");
+    }
+});
+btnQuitter.addActionListener(new ActionListener() {
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        System.exit(0);
+    }
+});</code></pre>
+  <div class="legende-code"><span class="n">Anatomie</span> : <code>new Interface() { … }</code> — on instancie l'interface et on fournit le corps dans la foulée.</div>
+</div>
+<details class="niveau niveau--1" id="n-2-2-5" open>
+  <summary><span class="pastille-niveau">Essentiel</span> Ce que la classe anonyme résout</summary>
+  <div class="contenu">
+
+      <p>
+        Un écouteur utilisé <strong>une seule fois</strong> n'a pas besoin d'un nom : le nommer
+        encombrerait le fichier pour rien. La classe anonyme garde le code <strong>à côté</strong>
+        du <code>addActionListener</code> qui l'enregistre, ce qui rend la lecture locale possible.
+      </p>
+      <p>
+        Elle reste indispensable quand l'interface d'écoute a <strong>plusieurs méthodes</strong>
+        et qu'on ne veut pas d'adapter, ou quand on a besoin des deux : par exemple une classe
+        anonyme de <code>MouseListener</code> réutilisant un champ de la fenêtre.
+      </p>
+      
+  </div>
+</details>
+
+<details class="niveau niveau--2" id="n-2-2-6">
+  <summary><span class="pastille-niveau">Approfondir</span> Le prix caché : une classe de plus dans le .class</summary>
+  <div class="contenu">
+
+      <p>
+        Une classe anonyme <strong>existe réellement</strong> à l'exécution : le compilateur crée
+        un fichier <code>Fenetre3$1.class</code>, puis <code>Fenetre3$2.class</code>, etc. Le numéro
+        suit l'ordre d'apparition dans le source. Vérifiable sur le programme intégrateur du
+        chapitre 1, qui produit bien 16 fichiers <code>.class</code> pour un seul <code>.java</code>.
+      </p>
+      <p>
+        Conséquence pratique : dans une trace de pile d'exception, une ligne
+        <code>Fenetre3$2.actionPerformed</code> désigne la <strong>deuxième</strong> classe anonyme
+        du fichier. Sans le source sous les yeux, l'information est difficile à exploiter — c'est
+        un des arguments en faveur de la lambda, qui n'a pas de nom mais s'affiche mieux.
+      </p>
+      
+  </div>
+</details>
+
+  <h3 id="s2-2-4">2.2.4 Quatrième façon : expression lambda</h3>
+<p class="ref-source"><span>PDF p. 68-69</span></p>
+  <p>
+    « <code>ActionListener</code> est une interface fonctionnelle : une lambda ou une référence de
+    méthode suffit. » Le support le formule ainsi : « la forme lambda est la plus concise et la
+    plus lisible ».
+  </p>
+<div class="bloc-code" data-hl="1,2,3,7,8" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">Fenetre4.java — extrait du support (PDF p. 69)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>btnQuitter.addActionListener(e -&gt; System.exit(0));
+btnEnregistrer.addActionListener(e -&gt; enregistrer());
+btnEffacer.addActionListener(this::effacerChamps);   // référence de méthode
+
+// ...
+
+private void enregistrer() { statut.setText("Enregistré : " + champ.getText()); }
+private void effacerChamps(ActionEvent e) { champ.setText(""); statut.setText(" "); }</code></pre>
+  <div class="legende-code"><span class="n">Ligne 3</span> — <code>this::effacerChamps</code> est une <strong>référence de méthode</strong> : la méthode reçoit l'<code>ActionEvent</code> en paramètre, comme <code>actionPerformed</code>.</div>
+</div>
+
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">La règle du support, mot pour mot</span>
+    <p>
+      « La forme lambda est la plus concise et la plus lisible. <strong>Pour une interface à
+      plusieurs méthodes (<code>MouseListener</code>, <code>WindowListener</code>), on utilise un
+      adapter</strong> (voir plus loin). »
+    </p>
+  </div>
+
+<details class="niveau niveau--1" id="n-2-2-7" open>
+  <summary><span class="pastille-niveau">Essentiel</span> Lambda ou référence de méthode : comment choisir</summary>
+  <div class="contenu">
+
+      <p>Les deux formes sont équivalentes quand l'écouteur ne fait qu'appeler une méthode existante.</p>
+<div class="tableau-defilant">
+<table>
+  <caption>Les deux formes concises</caption>
+  <thead>
+    <tr>
+      <th>Forme</th>
+      <th>Écriture</th>
+      <th>Quand l'utiliser</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>lambda</td>
+      <td><code>e -&gt; enregistrer()</code></td>
+      <td>il y a quelque chose à ajouter, ou le paramètre <code>e</code> est utilisé</td>
+    </tr>
+    <tr>
+      <td>référence de méthode</td>
+      <td><code>this::enregistrer</code></td>
+      <td>la méthode a exactement la signature attendue et rien d'autre ne se passe</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      <p>
+        Une nuance de style : <code>e -&gt; enregistrer()</code> ignore le paramètre, alors que
+        <code>this::enregistrer</code> le transmet à la méthode cible. Les deux compilent, mais la
+        seconde est plus courte <strong>si</strong> la méthode accepte un <code>ActionEvent</code>.
+        Sinon il faut la lambda.
+      </p>
+      
+  </div>
+</details>
+
+<details class="niveau niveau--3" id="n-2-2-8">
+  <summary><span class="pastille-niveau">Complément</span> Le convertisseur FCFA / Euro, exemple complet du support</summary>
+  <div class="contenu">
+
+      <p>
+        Complément : le support donne un exemple complet à la page 70, qui rassemble lambda, gestion
+        d'erreur et touche Entrée. Il vaut la peine d'être lu en entier, car il montre un détail
+        souvent manqué : <code>montant.addActionListener(e -&gt; convertir())</code> fait réagir un
+        <code>JTextField</code> à la touche <strong>Entrée</strong>.
+      </p>
+<div class="bloc-code" data-hl="4,5,8,9" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">Convertisseur.java — extrait du support (PDF p. 70)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>private static final double TAUX = 655.957;      // 1 EUR = 655,957 FCFA
+
+JButton convertir = new JButton("Convertir");
+convertir.addActionListener(e -&gt; convertir());
+montant.addActionListener(e -&gt; convertir());        // touche Entrée dans le champ
+
+private void convertir() {
+    try {
+        double v = Double.parseDouble(montant.getText().trim().replace(',', '.'));
+        double r = sens.getSelectedIndex() == 0 ? v / TAUX : v * TAUX;
+        resultat.setText(String.format("Résultat : %.2f", r));
+    } catch (NumberFormatException ex) {
+        JOptionPane.showMessageDialog(this, "Montant invalide", "Erreur",
+            JOptionPane.ERROR_MESSAGE);
+    }
+}</code></pre>
+  <div class="legende-code"><span class="n">Ligne 8</span> — <code>replace(',', '.')</code> accepte la virgule décimale française. <span class="n">Ligne 9</span> — le ternaire traduit le sens choisi dans la liste déroulante.</div>
+</div>
+      <p class="texte-petit">
+        Remarquez que <code>Double.parseDouble</code> sur une chaîne vide lève bien une
+        <code>NumberFormatException</code>, capturée ici : c'est le comportement attendu, pas un
+        oubli.
+      </p>
+      
+  </div>
+</details>
+</section>
+
+<section id="s2-3">
+  <h2><span class="num-section">2.3</span> Les principaux événements et écouteurs</h2>
+<p class="ref-source"><span>PDF p. 70-71</span></p>
+
+  <p>
+    Voici le tableau du support, à connaître par c&oelig;ur : il donne, pour chaque événement,
+    l'interface d'écoute, les méthodes à implémenter et les composants qui le produisent.
+  </p>
+<div class="tableau-defilant">
+<table>
+  <caption>Les dix événements du cours (PDF p. 70-71)</caption>
+  <thead>
+    <tr>
+      <th>Événement</th>
+      <th>Interface écouteur</th>
+      <th>Méthodes principales</th>
+      <th>Source typique</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>ActionEvent</code></td>
+      <td><code>ActionListener</code></td>
+      <td><code>actionPerformed</code></td>
+      <td><code>JButton</code>, <code>JTextField</code>, <code>JMenuItem</code></td>
+    </tr>
+    <tr>
+      <td><code>ItemEvent</code></td>
+      <td><code>ItemListener</code></td>
+      <td><code>itemStateChanged</code></td>
+      <td><code>JCheckBox</code>, <code>JComboBox</code></td>
+    </tr>
+    <tr>
+      <td><code>MouseEvent</code></td>
+      <td><code>MouseListener</code></td>
+      <td><code>mouseClicked</code>, <code>mousePressed</code>, <code>mouseReleased</code>, <code>mouseEntered</code>, <code>mouseExited</code></td>
+      <td>tout composant</td>
+    </tr>
+    <tr>
+      <td><code>MouseEvent</code></td>
+      <td><code>MouseMotionListener</code></td>
+      <td><code>mouseMoved</code>, <code>mouseDragged</code></td>
+      <td>tout composant</td>
+    </tr>
+    <tr>
+      <td><code>KeyEvent</code></td>
+      <td><code>KeyListener</code></td>
+      <td><code>keyPressed</code>, <code>keyReleased</code>, <code>keyTyped</code></td>
+      <td>tout composant</td>
+    </tr>
+    <tr>
+      <td><code>WindowEvent</code></td>
+      <td><code>WindowListener</code></td>
+      <td><code>windowOpened</code>, <code>windowClosing</code>, <code>windowClosed</code>…</td>
+      <td><code>JFrame</code>, <code>JDialog</code></td>
+    </tr>
+    <tr>
+      <td><code>FocusEvent</code></td>
+      <td><code>FocusListener</code></td>
+      <td><code>focusGained</code>, <code>focusLost</code></td>
+      <td>tout composant</td>
+    </tr>
+    <tr>
+      <td><code>ListSelectionEvent</code></td>
+      <td><code>ListSelectionListener</code></td>
+      <td><code>valueChanged</code></td>
+      <td><code>JList</code>, <code>JTable</code></td>
+    </tr>
+    <tr>
+      <td><code>ChangeEvent</code></td>
+      <td><code>ChangeListener</code></td>
+      <td><code>stateChanged</code></td>
+      <td><code>JSlider</code>, <code>JTabbedPane</code>, <code>JSpinner</code></td>
+    </tr>
+    <tr>
+      <td><code>DocumentEvent</code></td>
+      <td><code>DocumentListener</code></td>
+      <td><code>insertUpdate</code>, <code>removeUpdate</code>, <code>changedUpdate</code></td>
+      <td><code>JTextField</code> (via <code>getDocument()</code>)</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<details class="niveau niveau--1" id="n-2-3-1" open>
+  <summary><span class="pastille-niveau">Essentiel</span> Comment retrouver ce tableau sans l'apprendre par c&oelig;ur</summary>
+  <div class="contenu">
+
+      <p>
+        Le nom de l'interface d'écoute se déduit presque toujours du nom de l'événement, par une
+        règle simple et fiable :
+      </p>
+      <ul>
+        <li><code>XxxEvent</code> → <code>XxxListener</code> ;</li>
+        <li>la méthode principale commence souvent par le nom de la famille :
+          <code>mouse…</code>, <code>key…</code>, <code>window…</code>, <code>focus…</code> ;</li>
+        <li>deux exceptions à mémoriser vraiment : <code>ActionEvent</code> →
+          <strong><code>actionPerformed</code></strong> (pas d'<code>action…</code> en préfixe de
+          méthode), et <code>ItemEvent</code> → <strong><code>itemStateChanged</code></strong>.</li>
+      </ul>
+      <p>
+        Et une règle d'enregistrement : <code>composant.addXxxListener(ecouteur)</code>.
+        Le nom de la méthode d'ajout suit exactement celui de l'interface.
+      </p>
+      
+  </div>
+</details>
+
+<details class="niveau niveau--2" id="n-2-3-2" open>
+  <summary><span class="pastille-niveau">Approfondir</span> Le nombre de méthodes impose la forme d'écriture</summary>
+  <div class="contenu">
+
+      <p>
+        Le tableau ci-dessus contient une information décisive que le support n'explicite pas :
+        <strong>le nombre de méthodes de chaque interface</strong>. C'est lui qui décide entre
+        lambda et adapter.
+      </p>
+<div class="tableau-defilant">
+<table>
+  <caption>Nombre de méthodes par interface — et conséquence sur l'écriture</caption>
+  <thead>
+    <tr>
+      <th>Interface</th>
+      <th>Méthodes</th>
+      <th>Lambda possible ?</th>
+      <th>Adapter disponible ?</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>ActionListener</code></td>
+      <td><strong>1</strong></td>
+      <td>oui</td>
+      <td>non (inutile)</td>
+    </tr>
+    <tr>
+      <td><code>ItemListener</code></td>
+      <td><strong>1</strong></td>
+      <td>oui</td>
+      <td>non (inutile)</td>
+    </tr>
+    <tr>
+      <td><code>ListSelectionListener</code></td>
+      <td><strong>1</strong></td>
+      <td>oui</td>
+      <td>non (inutile)</td>
+    </tr>
+    <tr>
+      <td><code>ChangeListener</code></td>
+      <td><strong>1</strong></td>
+      <td>oui</td>
+      <td>non (inutile)</td>
+    </tr>
+    <tr>
+      <td><code>DocumentListener</code></td>
+      <td><strong>3</strong></td>
+      <td><strong>non</strong></td>
+      <td>aucun</td>
+    </tr>
+    <tr>
+      <td><code>MouseListener</code></td>
+      <td><strong>5</strong></td>
+      <td><strong>non</strong></td>
+      <td><code>MouseAdapter</code></td>
+    </tr>
+    <tr>
+      <td><code>MouseMotionListener</code></td>
+      <td><strong>2</strong></td>
+      <td><strong>non</strong></td>
+      <td><code>MouseMotionAdapter</code></td>
+    </tr>
+    <tr>
+      <td><code>KeyListener</code></td>
+      <td><strong>3</strong></td>
+      <td><strong>non</strong></td>
+      <td><code>KeyAdapter</code></td>
+    </tr>
+    <tr>
+      <td><code>FocusListener</code></td>
+      <td><strong>2</strong></td>
+      <td><strong>non</strong></td>
+      <td><code>FocusAdapter</code></td>
+    </tr>
+    <tr>
+      <td><code>WindowListener</code></td>
+      <td><strong>7</strong></td>
+      <td><strong>non</strong></td>
+      <td><code>WindowAdapter</code></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      <p>
+        Deux cas méritent l'attention : <code>DocumentListener</code> a <strong>trois</strong>
+        méthodes et <strong>aucun adapter</strong> dans le JDK — il faut donc une classe anonyme
+        (ou interne), jamais une lambda. C'est exactement ce que fait le support page 75, et ce que
+        fait le programme intégrateur.
+      </p>
+      
+  </div>
+</details>
+
+  <h3 id="s2-3-1">2.3.1 Les informations contenues dans un événement</h3>
+<p class="ref-source"><span>PDF p. 71</span></p>
+  <p>
+    « L'objet <code>ActionEvent</code> transmis à l'écouteur renseigne sur la source, la commande,
+    l'instant et les touches enfoncées. »
+  </p>
+<div class="tableau-defilant">
+<table>
+  <caption>Les quatre informations d'un ActionEvent (PDF p. 71)</caption>
+  <thead>
+    <tr>
+      <th>Méthode</th>
+      <th>Renvoie</th>
+      <th>Usage typique</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>e.getSource()</code></td>
+      <td>l'<code>Object</code> à l'origine</td>
+      <td>identifier le composant cliqué</td>
+    </tr>
+    <tr>
+      <td><code>e.getActionCommand()</code></td>
+      <td>une <code>String</code></td>
+      <td>identifier la commande, indépendamment du composant</td>
+    </tr>
+    <tr>
+      <td><code>e.getWhen()</code></td>
+      <td>un <code>long</code> (millisecondes)</td>
+      <td>horodater, mesurer un délai</td>
+    </tr>
+    <tr>
+      <td><code>e.getModifiers()</code></td>
+      <td>un <code>int</code> (masque de bits)</td>
+      <td>savoir si Maj ou Ctrl était enfoncée</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="bloc-code" data-hl="5,9,10" data-lang="text">
+  <div class="entete-code">
+    <span class="nom-fichier">InfosEvenement.java — extrait du support (PDF p. 71)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>btn.addActionListener(e -&gt; {
+    Object source = e.getSource();            // composant à l'origine
+    String commande = e.getActionCommand();   // texte ou commande du bouton
+    long instant = e.getWhen();               // horodatage
+    int modifs = e.getModifiers();            // touches enfoncées (Shift, Ctrl)
+    sortie.append("Source : " + source.getClass().getSimpleName() + "\n");
+    sortie.append("Commande : " + commande + "\n");
+    sortie.append("Instant : " + instant + "\n");
+    sortie.append("Shift : " + ((modifs &amp; ActionEvent.SHIFT_MASK) != 0)
+        + ", Ctrl : " + ((modifs &amp; ActionEvent.CTRL_MASK) != 0) + "\n\n");
+});</code></pre>
+  <div class="legende-code"><span class="n">Ligne 5</span> — <code>getClass().getSimpleName()</code> affiche <code>JButton</code> sans le nom de paquet. <span class="n">Lignes 9-10</span> — lecture du masque de bits : <code>&amp;</code> puis comparaison à zéro.</div>
+</div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">Lire un masque de bits : le piège de la comparaison</span>
+    <p>
+      <code>e.getModifiers()</code> ne renvoie pas un booléen mais un <strong>entier dont chaque bit
+      est un indicateur</strong>. On ne compare donc <strong>jamais</strong> le résultat à
+      <code>1</code> ou à <code>Shift</code> :
+    </p>
+<div class="bloc-code" data-lang="text">
+  <div class="entete-code">
+    <span class="nom-fichier">Masque de bits : la seule écriture correcte</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>// FAUX : échoue dès que DEUX touches sont enfoncées
+if (e.getModifiers() == ActionEvent.SHIFT_MASK) { ... }
+
+// JUSTE : on isole le bit qui nous intéresse
+if ((e.getModifiers() &amp; ActionEvent.SHIFT_MASK) != 0) { ... }</code></pre>
+  <div class="legende-code"><span class="n">Pourquoi</span> : avec Maj+Ctrl enfoncées, la valeur vaut <code>SHIFT_MASK | CTRL_MASK</code>, donc elle n'est plus égale à <code>SHIFT_MASK</code>.</div>
+</div>
+  </div>
+
+  <div class="encadre encadre--remarque">
+    <span class="titre-encadre">Note de vérification : &lt;code&gt;getModifiers()&lt;/code&gt; est déprécié</span>
+    <p>
+      <strong>Vérifié sur cet espace</strong> : avec
+      <code>javac -encoding UTF-8 -Xlint:all</code> et <code>--release 11</code>, le code du support
+      (masque de bits compris) compile <strong>sans aucun avertissement de dépréciation</strong>.
+      La dépréciation de <code>getModifiers()</code>, documentée pour les JDK plus récents, ne se
+      manifeste donc pas ici.
+    </p>
+    <p class="texte-petit">
+      Aucune correction n'est nécessaire pour le TP. En revanche, sur un JDK où l'avertissement
+      apparaîtrait, l'écriture moderne équivalente serait
+      <code>e.isShiftDown()</code> et <code>e.isControlDown()</code> — plus lisible, et sans
+      manipulation de bits.
+    </p>
+  </div>
+</section>
+
+
+<section id="s2-4">
+  <h2><span class="num-section">2.4</span> Les adapters</h2>
+<p class="ref-source"><span>PDF p. 71-72</span></p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Définition du support</span>
+    <p>
+      « Les interfaces comme <code>MouseListener</code> imposent d'implémenter cinq méthodes.
+      Les classes adapters (<code>MouseAdapter</code>, <code>KeyAdapter</code>,
+      <code>WindowAdapter</code>, <code>FocusAdapter</code>) fournissent des implémentations vides :
+      on ne redéfinit que ce qui est utile. »
+    </p>
+  </div>
+
+  <p>
+    C'est une réponse à une contrainte du langage : une classe qui implémente une interface doit
+    écrire <strong>toutes</strong> ses méthodes, même celles dont elle n'a rien à faire. Avec
+    <code>WindowListener</code>, cela impose sept méthodes vides sur sept.
+  </p>
+<div class="bloc-code" data-hl="2,3,4,5,6,7,8,12,13" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">Adapter : le même comportement, 13 lignes de moins</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>// Sans adapter : 7 méthodes, dont 6 vides et inutiles
+addWindowListener(new WindowListener() {
+    @Override public void windowOpened(WindowEvent e) { }
+    @Override public void windowClosing(WindowEvent e) { demanderFermeture(); }   // la seule utile
+    @Override public void windowClosed(WindowEvent e) { }
+    @Override public void windowIconified(WindowEvent e) { }
+    @Override public void windowDeiconified(WindowEvent e) { }
+    @Override public void windowActivated(WindowEvent e) { }
+    @Override public void windowDeactivated(WindowEvent e) { }
+});
+
+// Avec WindowAdapter : 1 méthode
+addWindowListener(new WindowAdapter() {
+    @Override public void windowClosing(WindowEvent e) { demanderFermeture(); }
+});</code></pre>
+  <div class="legende-code"><span class="n">Lignes 2-8</span> — l'interface complète. <span class="n">Lignes 12-13</span> — l'adapter, qui n'exige que la méthode utile.</div>
+</div>
+
+  <p>
+    Le support illustre l'usage par le cas le plus fréquent : demander une confirmation avant de
+    fermer la fenêtre.
+  </p>
+<div class="bloc-code" data-hl="5,6,7,11,12,13" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">FermetureConfirmee.java — code du support (PDF p. 72)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>public class FermetureConfirmee extends JFrame {
+    public FermetureConfirmee() {
+        super("Fermeture avec confirmation");
+        add(new JLabel("Fermez la fenêtre pour tester", SwingConstants.CENTER));
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                int rep = JOptionPane.showConfirmDialog(FermetureConfirmee.this,
+                    "Voulez-vous vraiment quitter ?", "Quitter",
+                    JOptionPane.YES_NO_OPTION);
+                if (rep == JOptionPane.YES_OPTION) {
+                    dispose();
+                    System.exit(0);
+                }
+            }
+        });
+        setSize(320, 140);
+        setLocationRelativeTo(null);
+    }
+}</code></pre>
+  <div class="legende-code"><span class="n">Ligne 5</span> — <code>DO_NOTHING_ON_CLOSE</code> rend la main au programme. <span class="n">Lignes 11-13</span> — confirmation puis fermeture effective.</div>
+</div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">Erreur n°6 du support : le commentaire est faux</span>
+    <p>
+      Dans le code du support, la ligne
+      <code>setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);</code> est suivie du commentaire
+      <code>// Quitte l'application à la fermeture</code>.
+    </p>
+    <p>
+      <strong>Ce commentaire est faux.</strong> <code>DO_NOTHING_ON_CLOSE</code> signifie exactement
+      le contraire : <em>ne rien faire</em>, ne pas fermer. Le commentaire a été recopié d'un exemple
+      précédent qui utilisait <code>EXIT_ON_CLOSE</code>. Comme le montre bien le comportement du
+      programme, c'est <code>System.exit(0)</code> qui termine réellement l'application.
+    </p>
+    <p class="texte-petit">
+      Le code fonctionne, seul le commentaire trompe. C'est le type d'erreur le plus dangereux
+      pendant une révision : on apprend une contrepèterie par c&oelig;ur.
+    </p>
+  </div>
+
+<details class="niveau niveau--1" id="n-2-4-1" open>
+  <summary><span class="pastille-niveau">Essentiel</span> Les quatre adapters à connaître, et le cinquième oublié</summary>
+  <div class="contenu">
+
+      <p>Le support en cite quatre. Il en existe un cinquième, très utilisé, que voici pour être complet :</p>
+<div class="tableau-defilant">
+<table>
+  <caption>Les adapters du JDK et l'interface qu'ils simplifient</caption>
+  <thead>
+    <tr>
+      <th>Adapter</th>
+      <th>Interface</th>
+      <th>Méthodes dans l'interface</th>
+      <th>Usage typique</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>MouseAdapter</code></td>
+      <td><code>MouseListener</code></td>
+      <td>5</td>
+      <td>clic, survol, menu contextuel</td>
+    </tr>
+    <tr>
+      <td><code>MouseMotionAdapter</code></td>
+      <td><code>MouseMotionListener</code></td>
+      <td>2</td>
+      <td>glisser, survol</td>
+    </tr>
+    <tr>
+      <td><code>KeyAdapter</code></td>
+      <td><code>KeyListener</code></td>
+      <td>3</td>
+      <td>filtrage de saisie</td>
+    </tr>
+    <tr>
+      <td><code>WindowAdapter</code></td>
+      <td><code>WindowListener</code></td>
+      <td>7</td>
+      <td>confirmation de fermeture</td>
+    </tr>
+    <tr>
+      <td><code>FocusAdapter</code></td>
+      <td><code>FocusListener</code></td>
+      <td>2</td>
+      <td>majuscules à la perte du focus</td>
+    </tr>
+    <tr>
+      <td><strong><code>ComponentAdapter</code></strong></td>
+      <td><code>ComponentListener</code></td>
+      <td>4</td>
+      <td><strong>redimensionnement</strong> d'un panneau</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      <p class="texte-petit">
+        <code>MouseMotionAdapter</code> est bien celui utilisé par le support page 73 — il n'est
+        cité dans la phrase de définition, mais présent dans le code. Le cinquième,
+        <code>ComponentAdapter</code>, sert dès qu'on veut réagir à
+        <code>componentResized</code>.
+      </p>
+      
+  </div>
+</details>
+
+<details class="niveau niveau--2" id="n-2-4-2" open>
+  <summary><span class="pastille-niveau">Approfondir</span> Adapter ou lambda : pourquoi pas les deux ?</summary>
+  <div class="contenu">
+
+      <p>
+        Une lambda exige une <strong>interface fonctionnelle</strong>, c'est-à-dire une interface à
+        une seule méthode abstraite. <code>MouseListener</code> en a cinq : ce n'est pas une
+        interface fonctionnelle, donc <code>addMouseListener(e -&gt; …)</code>
+        <strong>ne compile pas</strong>.
+      </p>
+<div class="bloc-code" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">Pourquoi l'adapter reste indispensable</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>// ERREUR DE COMPILATION — MouseListener n'est pas une interface fonctionnelle
+// error: incompatible types: MouseListener is not a functional interface
+//        multiple non-overriding abstract methods found in interface MouseListener
+composant.addMouseListener(e -&gt; System.out.println("clic"));
+
+// JUSTE : passer par l'adapter
+composant.addMouseListener(new MouseAdapter() {
+    @Override
+    public void mouseClicked(MouseEvent e) {
+        System.out.println("clic");
+    }
+});</code></pre>
+  <div class="legende-code"><span class="n">À retenir</span> : c'est le <strong>nombre de méthodes</strong> qui décide, pas le type d'événement.</div>
+</div>
+      <p>
+        Inversement, écrire un adapter pour un <code>ActionListener</code> n'aurait pas de sens :
+        il n'en existe pas, et la lambda fait mieux.
+      </p>
+      
+  </div>
+</details>
+
+<details class="niveau niveau--3" id="n-2-4-3">
+  <summary><span class="pastille-niveau">Complément</span> La classe adapter n'est pas magique : voici son code</summary>
+  <div class="contenu">
+
+      <p>
+        Complément hors support. Un adapter est une classe <strong>abstraite</strong> dont toutes les
+        méthodes sont vides. Voici <code>WindowAdapter</code> reconstitué, tel que le JDK le fournit :
+      </p>
+<div class="bloc-code" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">WindowAdapter : du Java pur, sans rien de mystérieux</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>public abstract class WindowAdapter implements WindowListener,
+                                         WindowStateListener, WindowFocusListener {
+    @Override public void windowOpened(WindowEvent e) { }
+    @Override public void windowClosing(WindowEvent e) { }
+    @Override public void windowClosed(WindowEvent e) { }
+    @Override public void windowIconified(WindowEvent e) { }
+    @Override public void windowDeiconified(WindowEvent e) { }
+    @Override public void windowActivated(WindowEvent e) { }
+    @Override public void windowDeactivated(WindowEvent e) { }
+}</code></pre>
+  <div class="legende-code"><span class="n">Conséquence</span> : hériter de l'adapter et redéfinir une méthode suffit à satisfaire l'interface.</div>
+</div>
+      <p>
+        Comprendre cela évite deux erreurs de raisonnement : croire qu'un adapter « écoute mieux »
+        (il écoute à l'identique), et croire qu'on peut hériter de deux adapters à la fois (Java
+        n'autorise qu'un seul héritage de classe).
+      </p>
+      
+  </div>
+</details>
+</section>
+
+<section id="s2-5">
+  <h2><span class="num-section">2.5</span> Événements de la souris</h2>
+<p class="ref-source"><span>PDF p. 72-73</span></p>
+
+  <p>
+    Deux interfaces se partagent la souris, et les confondre est l'erreur la plus fréquente :
+  </p>
+<div class="tableau-defilant">
+<table>
+  <caption>Les deux interfaces de la souris</caption>
+  <thead>
+    <tr>
+      <th>Interface</th>
+      <th>Méthodes</th>
+      <th>Déclencheurs</th>
+      <th>Adapter</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>MouseListener</code></td>
+      <td><code>mouseClicked</code>, <code>mousePressed</code>, <code>mouseReleased</code>, <code>mouseEntered</code>, <code>mouseExited</code></td>
+      <td>bouton appuyé / relâché / cliqué, entrée et sortie du pointeur</td>
+      <td><code>MouseAdapter</code></td>
+    </tr>
+    <tr>
+      <td><code>MouseMotionListener</code></td>
+      <td><code>mouseMoved</code>, <code>mouseDragged</code></td>
+      <td>pointeur déplacé <strong>sans</strong> ou <strong>avec</strong> bouton enfoncé</td>
+      <td><code>MouseMotionAdapter</code></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  <p>
+    L'exemple du support combine les deux sur un <code>JPanel</code> : il réagit aux clics, aux
+    entrées et sorties du pointeur, et aux déplacements.
+  </p>
+<div class="bloc-code" data-hl="8,11,14,15,26,27,29" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">SourisDemo.java — code du support (PDF p. 72-73)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>public class SourisDemo extends JPanel {
+    private final JLabel info = new JLabel("Bougez la souris");
+
+    public SourisDemo() {
+        setLayout(new BorderLayout());
+        add(info, BorderLayout.SOUTH);
+        setBackground(Color.WHITE);
+
+        addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (SwingUtilities.isRightMouseButton(e)) {
+                    info.setText("Clic droit en (" + e.getX() + ", " + e.getY() + ")");
+                } else if (e.getClickCount() == 2) {
+                    info.setText("Double-clic !");
+                } else {
+                    info.setText("Clic gauche en (" + e.getX() + ", " + e.getY() + ")");
+                }
+            }
+            @Override
+            public void mouseEntered(MouseEvent e) { setBackground(Color.LIGHT_GRAY); }
+            @Override
+            public void mouseExited(MouseEvent e) { setBackground(Color.WHITE); }
+        });
+
+        addMouseMotionListener(new MouseMotionAdapter() {
+            @Override
+            public void mouseMoved(MouseEvent e) {
+                info.setText("Position : " + e.getX() + ", " + e.getY());
+            }
+        });
+    }
+}</code></pre>
+  <div class="legende-code"><span class="n">Ligne 8</span> — <code>SwingUtilities.isRightMouseButton</code> gère la différence entre systèmes. <span class="n">Ligne 14</span> — <code>getClickCount()</code> vaut 2 au double-clic. <span class="n">Lignes 26-29</span> — l'écouteur de mouvement est <strong>séparé</strong>.</div>
+</div>
+
+  <div class="encadre encadre--remarque">
+    <span class="titre-encadre">Un enregistrement, un écouteur — mais deux interfaces</span>
+    <p>
+      <code>addMouseListener</code> et <code>addMouseMotionListener</code> sont
+      <strong>deux méthodes distinctes</strong>. Un <code>MouseAdapter</code> ne reçoit pas les
+      déplacements : il faudrait <code>MouseMotionListener</code>. Le support appelle donc bien les
+      deux, sur le même composant.
+    </p>
+  </div>
+
+<details class="niveau niveau--1" id="n-2-5-1" open>
+  <summary><span class="pastille-niveau">Essentiel</span> L'ordre réel des événements pendant un clic</summary>
+  <div class="contenu">
+
+      <p>
+        Un clic de souris produit <strong>plusieurs</strong> événements, dans un ordre précis.
+        Le savoir évite bien des surprises :
+      </p>
+<div class="tableau-defilant">
+<table>
+  <caption>Chronologie d'un clic gauche</caption>
+  <thead>
+    <tr>
+      <th>Ordre</th>
+      <th>Événement</th>
+      <th>Méthode appelée</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td><code>mousePressed</code></td>
+      <td><code>MouseListener</code></td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td><code>mouseReleased</code></td>
+      <td><code>MouseListener</code></td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td><code>mouseClicked</code></td>
+      <td><code>MouseListener</code></td>
+    </tr>
+    <tr>
+      <td>—</td>
+      <td><code>mouseEntered</code> / <code>mouseExited</code></td>
+      <td>uniquement à l'entrée ou à la sortie du composant</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      <p>
+        Conséquence pratique : <code>mouseClicked</code> n'arrive <strong>qu'après</strong> le
+        relâchement. Pour dessiner à main levée, on n'utilise donc pas <code>mouseClicked</code>
+        mais <code>mouseDragged</code>. Pour détecter l'appui d'un bouton, on préfère
+        <code>mousePressed</code>.
+      </p>
+      
+  </div>
+</details>
+
+<details class="niveau niveau--2" id="n-2-5-2" open>
+  <summary><span class="pastille-niveau">Approfondir</span> mouseMoved contre mouseDragged : le critère exact</summary>
+  <div class="contenu">
+
+      <p>
+        La distinction ne porte pas sur le bouton mais sur <strong>l'état du bouton au moment du
+        déplacement</strong> :
+      </p>
+      <ul>
+        <li><code>mouseMoved</code> : le pointeur se déplace, <strong>aucun bouton</strong> n'est
+          enfoncé ;</li>
+        <li><code>mouseDragged</code> : le pointeur se déplace <strong>avec</strong> un bouton
+          maintenu.</li>
+      </ul>
+      <p>
+        C'est ce qui rend <code>mouseDragged</code> naturel pour le dessin : chaque déplacement
+        produit un segment, et la répétition donne un trait continu. Le TP 2.2 s'appuie entièrement
+        sur ce mécanisme.
+      </p>
+<div class="bloc-code" data-hl="6,11,12,13,18" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">Le squelette du dessin à main levée</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>// Dessin à main levée : on mémorise le point précédent
+private Point precedent;
+
+@Override
+public void mousePressed(MouseEvent e) {
+    precedent = e.getPoint();          // le trait commence ici
+}
+
+@Override
+public void mouseDragged(MouseEvent e) {
+    if (precedent == null) return;
+    segments.add(new Segment(precedent, e.getPoint()));   // nouveau segment
+    precedent = e.getPoint();          // on avance
+    repaint();                         // indispensable
+}
+
+@Override
+public void mouseReleased(MouseEvent e) {
+    precedent = null;                  // fin du trait
+}</code></pre>
+  <div class="legende-code"><span class="n">Lignes 11-13</span> — dessiner puis avancer, sinon le trait repart du point d'origine. <span class="n">Ligne 18</span> — réinitialiser, sinon deux traits successifs se rejoignent.</div>
+</div>
+      
+  </div>
+</details>
+
+<details class="niveau niveau--2" id="n-2-5-3" open>
+  <summary><span class="pastille-niveau">Approfondir</span> Clic droit et menu contextuel : le vrai critère portable</summary>
+  <div class="contenu">
+
+      <p>
+        <code>MouseEvent</code> fournit plusieurs façons de reconnaître un bouton. Elles ne se
+        valent pas :
+      </p>
+<div class="tableau-defilant">
+<table>
+  <caption>Reconnaître le bouton de la souris</caption>
+  <thead>
+    <tr>
+      <th>Écriture</th>
+      <th>Fiabilité</th>
+      <th>Remarque</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>SwingUtilities.isRightMouseButton(e)</code></td>
+      <td><strong>haute</strong></td>
+      <td>tient compte du système ; à préférer</td>
+    </tr>
+    <tr>
+      <td><code>e.getButton() == MouseEvent.BUTTON3</code></td>
+      <td>haute</td>
+      <td>valide dans <code>mousePressed</code> / <code>mouseReleased</code></td>
+    </tr>
+    <tr>
+      <td><code>(e.getModifiers() &amp; InputEvent.BUTTON3_MASK) != 0</code></td>
+      <td>moyenne</td>
+      <td>ancienne écriture, à éviter en code neuf</td>
+    </tr>
+    <tr>
+      <td><code>e.isPopupTrigger()</code></td>
+      <td>variable selon le système</td>
+      <td>à tester dans <code>mousePressed</code> <strong>et</strong> <code>mouseReleased</code></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      <p>
+        Le dernier point surprend : sous Windows, le déclencheur de menu contextuel arrive au
+        <strong>relâchement</strong> ; sous d'autres systèmes, à l'<strong>appui</strong>.
+        Une implémentation correcte teste donc les deux, comme le fait le programme intégrateur :
+      </p>
+<div class="bloc-code" data-hl="2,3,6,7,9,10" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">Extrait réel — AtelierEvenementsSwing.java (FenetrePrincipale)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>table.addMouseListener(new MouseAdapter() {
+    @Override public void mousePressed(MouseEvent e)  { peutEtreMenu(e); }
+    @Override public void mouseReleased(MouseEvent e) { peutEtreMenu(e); }
+
+    private void peutEtreMenu(MouseEvent e) {
+        if (!e.isPopupTrigger()) return;
+        int vue = table.rowAtPoint(e.getPoint());
+        if (vue &gt;= 0) {
+            table.setRowSelectionInterval(vue, vue);
+            construireMenuContextuel().show(table, e.getX(), e.getY());
+        }
+    }
+});</code></pre>
+  <div class="legende-code"><span class="n">Lignes 2-3</span> — la même méthode branchée sur les deux moments. <span class="n">Ligne 7</span> — sélectionner la ligne avant d'afficher le menu, sinon la commande n'a pas de cible.</div>
+</div>
+      
+  </div>
+</details>
+</section>
+
+
+<section id="s2-6">
+  <h2><span class="num-section">2.6</span> Événements du clavier</h2>
+<p class="ref-source"><span>PDF p. 73</span></p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Les trois méthodes du support</span>
+    <ul style="margin:.3rem 0 0">
+      <li><code>keyTyped</code> : un <strong>caractère</strong> a été saisi — on le lit avec
+        <code>getKeyChar()</code> ;</li>
+      <li><code>keyPressed</code> : une <strong>touche physique</strong> a été enfoncée — on la lit
+        avec <code>getKeyCode()</code> ;</li>
+      <li><code>keyReleased</code> : la même touche a été relâchée —
+        <code>getKeyCode()</code> également.</li>
+    </ul>
+  </div>
+
+  <p>
+    La distinction entre « caractère » et « touche physique » est capitale. Les constantes
+    <code>KeyEvent.VK_ENTER</code>, <code>VK_ESCAPE</code>, <code>VK_UP</code>… sont des
+    <strong>codes de touches</strong>, donc du domaine de <code>keyPressed</code>.
+  </p>
+
+<div class="bloc-code" data-hl="5,6,7,8" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">SaisieNumerique.java — code du support (PDF p. 73)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>JTextField champ = new JTextField(12);
+champ.addKeyListener(new KeyAdapter() {
+    @Override
+    public void keyTyped(KeyEvent e) {
+        char c = e.getKeyChar();
+        if (!Character.isDigit(c) &amp;&amp; c != KeyEvent.VK_BACK_SPACE) {
+            e.consume();                       // refuse les caractères non numériques
+        }
+    }
+});</code></pre>
+  <div class="legende-code"><span class="n">Ligne 8</span> — <code>e.consume()</code> annule la frappe : le caractère n'atteint jamais le champ. <span class="n">Ligne 7</span> — compare un <code>char</code> à une constante de <strong>code</strong> : c'est l'erreur n°5 du support, analysée ci-dessous.</div>
+</div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">Erreur n°5 du support : pourquoi le « Suppr » ne fonctionne pas</span>
+    <p>
+      Le test <code>c != KeyEvent.VK_BACK_SPACE</code> compare un <code>char</code> à un
+      <code>int</code>. Java élargit alors le <code>char</code> en <code>int</code>, et la
+      comparaison devient <code>c != 8</code> — car <code>VK_BACK_SPACE</code> vaut 8.
+    </p>
+    <p>
+      Cela « fonctionne » pour la <strong>retouche</strong>, parce que le code 8 coïncide avec le
+      caractère de contrôle <code></code>. Mais :
+    </p>
+    <ul>
+      <li>la constante <strong>n'a pas été conçue</strong> pour keyTyped : elle décrit une touche
+        physique ;</li>
+      <li>la touche <strong>Suppr</strong> (<code>VK_DELETE</code>, code 127) n'est pas autorisée et
+        se trouve donc <strong>refusée</strong> ;</li>
+      <li>le champ « Âge » du support ne peut pas corriger une faute au milieu d'un nombre avec
+        Suppr.</li>
+    </ul>
+<div class="bloc-code" data-hl="2,9,10,11,14" data-lang="text">
+  <div class="entete-code">
+    <span class="nom-fichier">Le défaut réel et sa correction</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>// Ce que fait réellement le code du support
+if (!Character.isDigit(c) &amp;&amp; c != KeyEvent.VK_BACK_SPACE) {
+    e.consume();
+}
+
+// Comportement observable :
+//   "25" + Retouche  -&gt; "2"      fonctionne (8 coïncide avec '\b')
+//   "25" + Suppr     -&gt; "25"     REFUSÉ : VK_DELETE vaut 127, pas 8
+//   "25" + flèche gauche -&gt; REFUSÉE également (VK_LEFT = 37)
+
+// Correction : traiter les caractères de contrôle à part
+if (!Character.isDigit(c) &amp;&amp; !Character.isISOControl(c)) {
+    e.consume();          // accepte chiffres ET caractères de contrôle
+}</code></pre>
+  <div class="legende-code"><span class="n">Ligne 14</span> — <code>Character.isISOControl</code> couvre Retouche, Suppr et les flèches, sans dépendre d'une coïncidence numérique.</div>
+</div>
+  </div>
+
+<details class="niveau niveau--1" id="n-2-6-1" open>
+  <summary><span class="pastille-niveau">Essentiel</span> Le défaut majeur de KeyListener : le focus</summary>
+  <div class="contenu">
+
+      <p>
+        <strong><code>KeyListener</code> ne reçoit des événements que si le composant possède le
+        focus.</strong> Un <code>JPanel</code> n'a pas le focus par défaut : les touches ne lui
+        arrivent pas. Un <code>JTextField</code> l'a dès qu'on clique dedans.
+      </p>
+      <p>
+        C'est cette limite qui explique l'existence des Key Bindings : un raccourci clavier doit
+        fonctionner <strong>quelle que soit</strong> la zone active de la fenêtre.
+      </p>
+      
+  </div>
+</details>
+
+  <h3 id="s2-6-1">2.6.1 Key Bindings : l'alternative moderne</h3>
+<p class="ref-source"><span>PDF p. 73-74</span></p>
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Définition du support</span>
+    <p>
+      « <code>KeyListener</code> exige que le composant ait le focus. Les Key Bindings associent un
+      raccourci à une action <strong>indépendamment du focus</strong>. »
+    </p>
+  </div>
+<div class="bloc-code" data-hl="6,7,8,9,10" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">FermetureEchap.java — code du support (PDF p. 74)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>public class FermetureEchap extends JFrame {
+    public FermetureEchap() {
+        super("Appuyez sur Échap pour fermer");
+        add(new JLabel("Appuyez sur Échap", SwingConstants.CENTER));
+        JRootPane racine = getRootPane();
+        racine.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+            .put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "fermer");
+        racine.getActionMap().put("fermer", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) { dispose(); }
+        });
+        setSize(300, 120); setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+    }
+}</code></pre>
+  <div class="legende-code"><span class="n">Lignes 6-8</span> — l'<strong>InputMap</strong> associe la touche à un <em>nom</em> d'action. <span class="n">Lignes 9-11</span> — l'<strong>ActionMap</strong> associe ce nom à un objet <code>Action</code>.</div>
+</div>
+
+<details class="niveau niveau--1" id="n-2-6-2" open>
+  <summary><span class="pastille-niveau">Essentiel</span> La mécanique en trois temps</summary>
+  <div class="contenu">
+
+      <p>Un Key Binding se construit toujours de la même façon :</p>
+      <ol>
+        <li>on décrit la touche avec <code>KeyStroke.getKeyStroke(...)</code> ;</li>
+        <li>on l'associe à un <strong>nom</strong> de commande dans l'<code>InputMap</code> ;</li>
+        <li>on associe ce nom à une <code>Action</code> dans l'<code>ActionMap</code>.</li>
+      </ol>
+      <p>
+        Pourquoi deux tables ? Parce qu'elles peuvent être fournies séparément : un
+        <em>Look and Feel</em> peut redéfinir les touches sans toucher au code de l'application,
+        et deux touches peuvent pointer vers la même action.
+      </p>
+      
+  </div>
+</details>
+
+<details class="niveau niveau--2" id="n-2-6-3" open>
+  <summary><span class="pastille-niveau">Approfondir</span> Les trois conditions de portée, et laquelle choisir</summary>
+  <div class="contenu">
+
+      <p>
+        Le premier argument de <code>getInputMap</code> décide <strong>où</strong> le raccourci est
+        actif. C'est le point que l'on oublie le plus souvent.
+      </p>
+<div class="tableau-defilant">
+<table>
+  <caption>Les trois portées d'un Key Binding</caption>
+  <thead>
+    <tr>
+      <th>Constante</th>
+      <th>Le raccourci réagit quand…</th>
+      <th>Usage typique</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>WHEN_FOCUSED</code></td>
+      <td>le composant a le focus</td>
+      <td>touche propre à un champ</td>
+    </tr>
+    <tr>
+      <td><code>WHEN_ANCESTOR_OF_FOCUSED_COMPONENT</code></td>
+      <td>le focus est sur le composant <strong>ou l'un de ses enfants</strong></td>
+      <td>raccourci d'un formulaire entier</td>
+    </tr>
+    <tr>
+      <td><code>WHEN_IN_FOCUSED_WINDOW</code></td>
+      <td>la fenêtre a le focus, <strong>peu importe le composant actif</strong></td>
+      <td>raccourci global : Ctrl+S, Échap</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      <p>
+        Le support choisit <code>WHEN_IN_FOCUSED_WINDOW</code> sur le <code>JRootPane</code> :
+        c'est la seule combinaison qui garantisse qu'Échap fonctionne même si l'utilisateur est en
+        train de taper dans un champ.
+      </p>
+      
+  </div>
+</details>
+
+<details class="niveau niveau--2" id="n-2-6-4" open>
+  <summary><span class="pastille-niveau">Approfondir</span> Écrire un raccourci avec modificateur</summary>
+  <div class="contenu">
+
+      <p>
+        <code>KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0)</code> prend en second argument les
+        <strong>modificateurs</strong>. Le second paramètre ne doit jamais être omis.</p>
+<div class="bloc-code" data-hl="5,8" data-lang="text">
+  <div class="entete-code">
+    <span class="nom-fichier">Trois écritures d'un KeyStroke</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>// Touche seule
+KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0);
+
+// Ctrl+S : la constante est InputEvent.CTRL_DOWN_MASK, pas ActionEvent.CTRL_MASK
+KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK);
+
+// Écriture textuelle équivalente, utile pour un accélérateur de menu
+KeyStroke.getKeyStroke("control S");
+
+// Erreur fréquente : un 0 oublié change complètement le sens
+KeyStroke.getKeyStroke(KeyEvent.VK_S);      // il n'existe pas d'équivalent à un argument</code></pre>
+  <div class="legende-code"><span class="n">Ligne 5</span> — <code>InputEvent.*_DOWN_MASK</code> pour les raccourcis ; <code>ActionEvent.*_MASK</code> ne sert qu'aux masques dépréciés.</div>
+</div>
+      
+  </div>
+</details>
+
+<details class="niveau niveau--3" id="n-2-6-5">
+  <summary><span class="pastille-niveau">Complément</span> Le lien avec les accélérateurs de menu</summary>
+  <div class="contenu">
+
+      <p>
+        Complément hors support. Un <code>JMenuItem</code> possède déjà un mécanisme de raccourci
+        global : <code>setAccelerator</code>. Il ne faut pas l'installer à la main en Key Binding,
+        sous peine de déclencher l'action <strong>deux fois</strong>.
+      </p>
+<div class="bloc-code" data-lang="text">
+  <div class="entete-code">
+    <span class="nom-fichier">Ne pas doubler un accélérateur de menu</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>// Correct : le menu gère lui-même le raccourci Ctrl+Q
+JMenuItem quitter = new JMenuItem("Quitter");
+quitter.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.CTRL_DOWN_MASK));
+quitter.addActionListener(e -&gt; demanderFermeture());
+
+// À NE PAS FAIRE en plus : la même touche en Key Binding
+// rootPane.getInputMap(...).put(KeyStroke.getKeyStroke("control Q"), "quitter");
+// → la boîte de dialogue de confirmation s'ouvrirait deux fois</code></pre>
+  <div class="legende-code"><span class="n">Indice observable</span> : une confirmation qui apparaît deux fois pour un seul appui signale un raccourci installé en double.</div>
+</div>
+      
+  </div>
+</details>
+</section>
+
+<section id="s2-7">
+  <h2><span class="num-section">2.7</span> Autres événements fréquents</h2>
+<p class="ref-source"><span>PDF p. 74-76</span></p>
+
+  <p>
+    Quatre familles d'événements restent, toutes très présentes dans les applications de gestion.
+    Elles ont un point commun pédagogique : chacune illustre un piège différent.
+  </p>
+
+  <h3 id="s2-7-1">2.7.1 ItemEvent : cases à cocher et listes déroulantes</h3>
+  <p>
+    « <code>ItemEvent</code> signale un changement d'état d'une case à cocher ou d'une liste
+    déroulante. »
+  </p>
+<div class="bloc-code" data-hl="5,6,7" data-lang="text">
+  <div class="entete-code">
+    <span class="nom-fichier">ChoixFiliereEvent.java — extrait du support (PDF p. 74)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>JComboBox&lt;String&gt; comboFiliere = new JComboBox&lt;&gt;(
+    new String[]{"Informatique", "Gestion", "Droit"});
+JLabel label = new JLabel("Filière choisie : Informatique");
+
+comboFiliere.addItemListener(e -&gt; {
+    if (e.getStateChange() == ItemEvent.SELECTED) {
+        label.setText("Filière choisie : " + e.getItem());
+    }
+});</code></pre>
+  <div class="legende-code"><span class="n">Ligne 6</span> — le test sur <code>getStateChange()</code> est <strong>indispensable</strong> : sans lui, chaque choix déclenche deux mises à jour.</div>
+</div>
+
+<details class="niveau niveau--1" id="n-2-7-1" open>
+  <summary><span class="pastille-niveau">Essentiel</span> SELECTED et DESELECTED : deux événements pour un choix</summary>
+  <div class="contenu">
+
+      <p>
+        Choisir une nouvelle valeur dans une liste déroulante produit <strong>deux</strong>
+        <code>ItemEvent</code> : un <code>DESELECTED</code> pour l'ancienne valeur, un
+        <code>SELECTED</code> pour la nouvelle. Sans le test, le libellé afficherait brièvement
+        l'ancienne valeur, ou pire, la dernière notification reçue pourrait ne pas être celle qu'on
+        croit.
+      </p>
+<div class="tableau-defilant">
+<table>
+  <caption>Les deux états d'un ItemEvent</caption>
+  <thead>
+    <tr>
+      <th>Constante</th>
+      <th>Signification</th>
+      <th>Que faire</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>ItemEvent.SELECTED</code></td>
+      <td>l'élément vient d'être choisi</td>
+      <td>c'est ici qu'on lit <code>getItem()</code></td>
+    </tr>
+    <tr>
+      <td><code>ItemEvent.DESELECTED</code></td>
+      <td>l'élément précédent est abandonné</td>
+      <td>en général on ignore</td>
+    </tr>
+    <tr>
+      <td><code>e.getItem()</code></td>
+      <td>l'objet concerné (<code>Object</code>)</td>
+      <td>à transtyper ou à convertir en texte</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      <p class="texte-petit">
+        Cas particulier : décocher une case à cocher produit un <code>DESELECTED</code> et
+        <strong>seulement</strong> celui-là. Un test qui n'accepte que <code>SELECTED</code> ne
+        verra donc jamais la case se décocher — d'où l'écriture du programme intégrateur, qui teste
+        les deux états.
+      </p>
+      
+  </div>
+</details>
+
+  <h3 id="s2-7-2">2.7.2 ListSelectionEvent : sélection dans une JTable</h3>
+  <p>
+    « <code>ListSelectionListener</code> réagit à la sélection d'une ligne de <code>JTable</code>. »
+    L'exemple du support recopie le nom et le prénom de la ligne choisie dans deux champs.
+  </p>
+<div class="bloc-code" data-hl="2,3" data-lang="text">
+  <div class="entete-code">
+    <span class="nom-fichier">SelectionTable.java — extrait du support (PDF p. 75)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>table.getSelectionModel().addListSelectionListener(e -&gt; {
+    if (!e.getValueIsAdjusting() &amp;&amp; table.getSelectedRow() &gt;= 0) {
+        int ligne = table.convertRowIndexToModel(table.getSelectedRow());
+        champNom.setText((String) modele.getValueAt(ligne, 0));
+        champPrenom.setText((String) modele.getValueAt(ligne, 1));
+    }
+});</code></pre>
+  <div class="legende-code"><span class="n">Ligne 2</span> — deux garde-fous : pas de glissement en cours, et une ligne réellement sélectionnée. <span class="n">Ligne 3</span> — conversion <strong>vue → modèle</strong>, nécessaire dès que le tri est actif.</div>
+</div>
+
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">Le support fait tout juste ici — les deux pièges sont évités</span>
+    <p>
+      L'exemple de la page 75 contient <code>table.setAutoCreateRowSorter(true)</code>
+      <strong>et</strong> <code>convertRowIndexToModel</code>, <strong>et</strong>
+      <code>!e.getValueIsAdjusting()</code>. C'est exactement l'écriture correcte, et c'est
+      suffisamment rare pour être souligné : les trois quarts des exemples trouvés en ligne
+      oublient l'un des trois.
+    </p>
+  </div>
+
+<details class="niveau niveau--1" id="n-2-7-2" open>
+  <summary><span class="pastille-niveau">Essentiel</span> Les deux pièges du ListSelectionEvent</summary>
+  <div class="contenu">
+
+      <p><strong>Piège n°9 — <code>getValueIsAdjusting()</code>.</strong> Pendant un glissement de
+        souris dans la table, l'écouteur est appelé pour <strong>chaque</strong> ligne survolée.
+        Sans le test, un calcul coûteux serait lancé vingt fois par seconde. Le test dit :
+        « ignore tant que l'utilisateur n'a pas relâché ».</p>
+      <p><strong>Piège n°10 — <code>convertRowIndexToModel()</code>.</strong>
+        <code>getSelectedRow()</code> renvoie un indice de <strong>vue</strong>. Après un tri, la
+        ligne 0 de la vue n'est plus la ligne 0 du modèle. Sans conversion, on lit les données d'un
+        <strong>autre</strong> étudiant.</p>
+<div class="tableau-defilant">
+<table>
+  <caption>Vue triée contre modèle : un exemple chiffré</caption>
+  <thead>
+    <tr>
+      <th>Ligne de la vue</th>
+      <th>Contenu affiché</th>
+      <th>Indice du modèle</th>
+      <th>Ce que lit une lecture sans conversion</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0</td>
+      <td>ADJOVI (11,00)</td>
+      <td>3</td>
+      <td>AGBO (14,50) — <strong>faux</strong></td>
+    </tr>
+    <tr>
+      <td>1</td>
+      <td>AGBO (14,50)</td>
+      <td>0</td>
+      <td>DOSSOU (9,75) — <strong>faux</strong></td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>DOSSOU (9,75)</td>
+      <td>1</td>
+      <td>HOUNKPATIN (16,25) — <strong>faux</strong></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      <p class="texte-petit">
+        Le tableau est trié par moyenne croissante. La moitié des lignes affiche donc les données
+        d'un autre étudiant si l'on oublie la conversion — et <strong>aucune erreur n'est
+        signalée</strong>.
+      </p>
+      
+  </div>
+</details>
+
+  <h3 id="s2-7-3">2.7.3 DocumentEvent : réagir à la saisie en temps réel</h3>
+  <p>
+    « <code>DocumentListener</code> signale chaque modification du texte d'un champ. » L'exemple du
+    support est une recherche en temps réel dans une liste de villes.
+  </p>
+<div class="bloc-code" data-hl="1,2,3,4,5" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">RechercheTempsReel.java — extrait du support (PDF p. 75-76)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>champRecherche.getDocument().addDocumentListener(new DocumentListener() {
+    @Override public void insertUpdate(DocumentEvent e) { filtrer(); }
+    @Override public void removeUpdate(DocumentEvent e) { filtrer(); }
+    @Override public void changedUpdate(DocumentEvent e) { filtrer(); }
+});
+
+private void filtrer() {
+    String t = champRecherche.getText().toLowerCase();
+    affichage.clear();
+    for (String v : villes) if (v.toLowerCase().contains(t)) affichage.addElement(v);
+}</code></pre>
+  <div class="legende-code"><span class="n">Anatomie</span> : trois méthodes obligatoires, toutes branchées sur la même fonction <code>filtrer()</code>. <strong>Aucun adapter n'existe</strong> pour <code>DocumentListener</code> : la classe anonyme est donc la seule forme possible.</div>
+</div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">Pourquoi <code>getDocument()</code> et non le champ directement ?</span>
+    <p>
+      Le texte d'un <code>JTextField</code> n'est pas stocké dans le champ : il vit dans un
+      <strong>objet <code>Document</code></strong>, qui est le modèle MVC du composant (§1.3.3 du
+      chapitre 1). L'écouteur s'enregistre donc sur le <strong>Document</strong>, pas sur le champ :
+      <code>champ.getDocument().addDocumentListener(...)</code>.
+    </p>
+    <p class="texte-petit">
+      Conséquence : un <code>setText("")</code> déclenche aussi <code>removeUpdate</code> — la
+      surveillance réagit donc aux modifications <strong>programmées</strong> autant qu'aux frappes.
+      C'est parfois une surprise, et parfois exactement ce qu'on veut.
+    </p>
+  </div>
+
+<details class="niveau niveau--2" id="n-2-7-3" open>
+  <summary><span class="pastille-niveau">Approfondir</span> Les trois méthodes, et celle qu'on peut laisser vide</summary>
+  <div class="contenu">
+
+      <p>Les trois méthodes ne se déclenchent pas dans les mêmes cas :</p>
+<div class="tableau-defilant">
+<table>
+  <caption>Les trois méthodes de DocumentListener</caption>
+  <thead>
+    <tr>
+      <th>Méthode</th>
+      <th>Déclenchée par</th>
+      <th>Fréquence</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>insertUpdate</code></td>
+      <td>ajout de texte, y compris coller</td>
+      <td>à chaque frappe</td>
+    </tr>
+    <tr>
+      <td><code>removeUpdate</code></td>
+      <td>suppression de texte, y compris Retouche</td>
+      <td>à chaque frappe</td>
+    </tr>
+    <tr>
+      <td><code>changedUpdate</code></td>
+      <td>changement d'<strong>attributs</strong> (gras, couleur)</td>
+      <td>jamais pour un <code>JTextField</code> simple ; utile pour un <code>JTextPane</code></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      <p>
+        Pour un <code>JTextField</code>, <code>changedUpdate</code> ne se déclenche
+        <strong>jamais</strong> : on peut la laisser vide. Le support choisit de l'appeler comme les
+        deux autres, ce qui est plus robuste si le composant devient un jour un
+        <code>JTextPane</code>.
+      </p>
+      
+  </div>
+</details>
+
+<details class="niveau niveau--2" id="n-2-7-4" open>
+  <summary><span class="pastille-niveau">Approfondir</span> Le risque de boucle infinie dans un DocumentListener</summary>
+  <div class="contenu">
+
+      <p>
+        Un <code>DocumentListener</code> qui modifie <strong>le même document</strong> qu'il observe
+        provoque un appel récursif immédiat. C'est une source classique de plantage :
+      </p>
+<div class="bloc-code" data-hl="1,5,6" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">Ce qu'il ne faut pas faire</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>// DANGER : boucle infinie (StackOverflowError)
+champ.getDocument().addDocumentListener(new DocumentListener() {
+    @Override public void insertUpdate(DocumentEvent e) {
+        String t = champ.getText();
+        if (!t.isEmpty() &amp;&amp; !t.matches("[a-zA-Z ]*")) {
+            champ.setText(t.replaceAll("[^a-zA-Z ]", ""));   // setText → removeUpdate → ...
+        }
+    }
+    @Override public void removeUpdate(DocumentEvent e) { insertUpdate(e); }
+    @Override public void changedUpdate(DocumentEvent e) { }
+});</code></pre>
+  <div class="legende-code"><span class="n">Ligne 6</span> — <code>setText</code> déclenche <code>removeUpdate</code>, qui rappelle <code>insertUpdate</code>… jusqu'à l'épuisement de la pile.</div>
+</div>
+      <p>
+        Trois parades, de la plus simple à la plus propre :
+      </p>
+      <ul>
+        <li>ne <strong>jamais</strong> modifier le document observé depuis son écouteur ; valider
+          par un indicateur, comme le fait le programme intégrateur ;</li>
+        <li>utiliser un <code>DocumentFilter</code>, prévu exactement pour filtrer les
+          insertions ;</li>
+        <li>protéger par un booléen « en cours de correction », remis à faux dans un
+          <code>finally</code>.</li>
+      </ul>
+      
+  </div>
+</details>
+
+  <h3 id="s2-7-4">2.7.4 ChangeEvent : curseur et onglets</h3>
+  <p>
+    « <code>ChangeEvent</code> est émis quand la valeur d'un curseur ou l'onglet sélectionné
+    change. »
+  </p>
+<div class="bloc-code" data-hl="3,7" data-lang="text">
+  <div class="entete-code">
+    <span class="nom-fichier">ChangementsEtat.java — extrait du support (PDF p. 76)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>JSlider curseur = new JSlider(0, 100, 50);
+JLabel valeur = new JLabel("50");
+curseur.addChangeListener(e -&gt; valeur.setText(String.valueOf(curseur.getValue())));
+
+JTabbedPane onglets = new JTabbedPane();
+onglets.addChangeListener(e -&gt; setTitle("Onglet : " + onglets.getSelectedIndex()));</code></pre>
+  <div class="legende-code"><span class="n">Ligne 3</span> — l'écouteur lit la valeur sur le <strong>composant</strong>, pas sur l'événement : <code>ChangeEvent</code> ne porte aucune donnée métier.</div>
+</div>
+
+<details class="niveau niveau--1" id="n-2-7-5" open>
+  <summary><span class="pastille-niveau">Essentiel</span> Un événement sans information : le cas ChangeEvent</summary>
+  <div class="contenu">
+
+      <p>
+        Différence majeure avec les événements précédents : <code>ChangeEvent</code> ne transporte
+        <strong>aucune valeur</strong>. Il dit seulement « quelque chose a changé ».
+      </p>
+      <p>
+        La valeur se lit donc sur la source : <code>curseur.getValue()</code>,
+        <code>onglets.getSelectedIndex()</code>. C'est une conséquence directe du modèle par
+        délégation : l'événement n'est qu'une <strong>notification</strong>, la donnée reste dans le
+        composant.
+      </p>
+      <p class="texte-petit">
+        C'est aussi ce qui rend <code>ChangeListener</code> si polyvalent : la même interface sert
+        pour <code>JSlider</code>, <code>JTabbedPane</code>, <code>JSpinner</code>,
+        <code>JProgressBar</code> et même <code>Timer</code>.
+      </p>
+      
+  </div>
+</details>
+
+<details class="niveau niveau--2" id="n-2-7-6" open>
+  <summary><span class="pastille-niveau">Approfondir</span> Le glissement d'un JSlider pose le même problème que la table</summary>
+  <div class="contenu">
+
+      <p>
+        <code>ChangeEvent</code> est émis <strong>pendant</strong> le glissement, plusieurs fois par
+        seconde. Pour ne réagir qu'au relâchement, deux solutions :
+      </p>
+<div class="bloc-code" data-hl="3,4" data-lang="text">
+  <div class="entete-code">
+    <span class="nom-fichier">Éviter les mises à jour continues</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>// Solution 1 : le test explicite, comme pour ListSelectionEvent
+curseur.addChangeListener(e -&gt; {
+    if (!curseur.getValueIsAdjusting()) {
+        appliquer(curseur.getValue());     // une seule fois, au relâchement
+    }
+});
+
+// Solution 2 : propriété du composant (plus élégant, mais non standard)
+curseur.addChangeListener(e -&gt; appliquer(curseur.getValue()));
+curseur.setPaintTicks(true);</code></pre>
+  <div class="legende-code"><span class="n">Ligne 3</span> — <code>getValueIsAdjusting()</code> existe aussi sur <code>JSlider</code> : c'est le même mécanisme que sur la table.</div>
+</div>
+      
+  </div>
+</details>
+</section>
+
+<section id="s2-8">
+  <h2><span class="num-section">2.8</span> Actions : factoriser le comportement</h2>
+<p class="ref-source"><span>PDF p. 76-77</span></p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Le problème que résout une Action</span>
+    <p>
+      « Un menu, un bouton de barre d'outils et un raccourci clavier déclenchent souvent la même
+      commande. La classe <code>AbstractAction</code> permet de définir l'action
+      <strong>une seule fois</strong> et de l'associer à plusieurs composants. »
+    </p>
+  </div>
+
+  <p>
+    Une <code>Action</code> regroupe dans un seul objet le <strong>libellé</strong>,
+    l'<strong>infobulle</strong>, le <strong>raccourci</strong> et le <strong>code</strong> de la
+    commande. Le composant qui l'utilise lit tout cela automatiquement.
+  </p>
+
+<div class="bloc-code" data-hl="1,2,3,4,7,12,13,16" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">ActionsPartagees.java — extrait du support (PDF p. 77)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>Action actionEnregistrer = new AbstractAction("Enregistrer") {
+    {
+        putValue(Action.SHORT_DESCRIPTION, "Enregistrer l'étudiant");
+        putValue(Action.ACCELERATOR_KEY, KeyStroke.getKeyStroke("control S"));
+    }
+    @Override
+    public void actionPerformed(ActionEvent e) { statut.setText(" Enregistré"); }
+};
+
+JMenuItem itemMenu = new JMenuItem(actionEnregistrer);   // dans le menu Fichier
+JToolBar barreOutils = new JToolBar();
+barreOutils.add(new JButton(actionEnregistrer));         // dans la barre d'outils
+
+// un seul appel désactive les DEUX composants
+actionEnregistrer.setEnabled(false);</code></pre>
+  <div class="legende-code"><span class="n">Lignes 2-4</span> — bloc d'initialisation d'instance : les propriétés sont posées à la construction. <span class="n">Ligne 16</span> — c'est le gain décisif : un état, plusieurs composants.</div>
+</div>
+
+<details class="niveau niveau--1" id="n-2-8-1" open>
+  <summary><span class="pastille-niveau">Essentiel</span> Les cinq propriétés qu'une Action transporte</summary>
+  <div class="contenu">
+
+      <p>Le cours n'en cite que trois. Voici les propriétés réellement lues par les composants :</p>
+<div class="tableau-defilant">
+<table>
+  <caption>Les propriétés d'une Action</caption>
+  <thead>
+    <tr>
+      <th>Constante</th>
+      <th>Contenu</th>
+      <th>Lue par</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>Action.NAME</code></td>
+      <td>le libellé</td>
+      <td>le texte du menu et du bouton (premier argument du constructeur)</td>
+    </tr>
+    <tr>
+      <td><code>Action.SHORT_DESCRIPTION</code></td>
+      <td>l'infobulle</td>
+      <td>le <code>ToolTipManager</code></td>
+    </tr>
+    <tr>
+      <td><code>Action.ACCELERATOR_KEY</code></td>
+      <td>le raccourci affiché</td>
+      <td>le <code>JMenuItem</code> uniquement</td>
+    </tr>
+    <tr>
+      <td><code>Action.MNEMONIC_KEY</code></td>
+      <td>la lettre de mnémonique</td>
+      <td>le menu (accès clavier par Alt)</td>
+    </tr>
+    <tr>
+      <td><code>Action.SMALL_ICON</code> / <code>LARGE_ICON_KEY</code></td>
+      <td>l'icône</td>
+      <td>le bouton de barre d'outils</td>
+    </tr>
+    <tr>
+      <td><code>Action.ENABLED</code></td>
+      <td>l'état actif</td>
+      <td>tous les composants liés</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      <p class="texte-petit">
+        <strong>Point souvent ignoré</strong> : <code>ACCELERATOR_KEY</code> n'est pris en compte
+        que par <code>JMenuItem</code>. Un <code>JButton</code> de barre d'outils n'installe pas
+        le raccourci à lui seul. C'est pourquoi le programme intégrateur installe
+        <strong>aussi</strong> un Key Binding sur la racine de la fenêtre.
+      </p>
+      
+  </div>
+</details>
+
+<details class="niveau niveau--2" id="n-2-8-2" open>
+  <summary><span class="pastille-niveau">Approfondir</span> Le bloc d'initialisation d'instance, cette curiosité</summary>
+  <div class="contenu">
+
+      <p>
+        Le code du support contient un bloc <code>{ … }</code> sans nom, juste après
+        <code>new AbstractAction("Enregistrer")</code>. Ce n'est ni un constructeur, ni une méthode :
+        c'est un <strong>bloc d'initialisation d'instance</strong>.
+      </p>
+      <p>
+        Il s'exécute à la construction de l'objet anonyme, <strong>avant</strong> le constructeur.
+        Il évite d'écrire un constructeur explicite dans une classe anonyme, ce qui est impossible
+        avec la syntaxe <code>new X() { … }</code>.
+      </p>
+<div class="bloc-code" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">Bloc d'initialisation ou constructeur : deux écritures du même fait</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>// Écriture du support : bloc d'initialisation d'instance
+Action a = new AbstractAction("Enregistrer") {
+    {
+        putValue(Action.SHORT_DESCRIPTION, "…");
+    }
+    @Override public void actionPerformed(ActionEvent e) { }
+};
+
+// Écriture équivalente, plus explicite : une classe interne nommée
+static class ActionEnregistrer extends AbstractAction {
+    ActionEnregistrer() {                       // constructeur : plus lisible
+        super("Enregistrer");
+        putValue(Action.SHORT_DESCRIPTION, "…");
+    }
+    @Override public void actionPerformed(ActionEvent e) { }
+}</code></pre>
+  <div class="legende-code"><span class="n">Choix du programme intégrateur</span> : la classe nommée, parce qu'elle est réutilisable et que son constructeur se lit mieux.</div>
+</div>
+      
+  </div>
+</details>
+
+<details class="niveau niveau--3" id="n-2-8-3" open>
+  <summary><span class="pastille-niveau">Complément</span> Action, AbstractAction, ActionListener : trois rôles distincts</summary>
+  <div class="contenu">
+
+      <p>
+        Complément hors support, utile pour ne pas confondre les trois noms :
+      </p>
+<div class="tableau-defilant">
+<table>
+  <caption>Ne pas confondre Action et ActionListener</caption>
+  <thead>
+    <tr>
+      <th>Élément</th>
+      <th>Nature</th>
+      <th>Rôle</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>ActionListener</code></td>
+      <td>interface à une méthode</td>
+      <td>recevoir un événement</td>
+    </tr>
+    <tr>
+      <td><code>Action</code></td>
+      <td>interface (sous-type de <code>ActionListener</code>)</td>
+      <td>recevoir un événement <strong>et</strong> porter libellé, icône, raccourci, état</td>
+    </tr>
+    <tr>
+      <td><code>AbstractAction</code></td>
+      <td>classe abstraite</td>
+      <td>implémentation de base d'<code>Action</code> : il ne reste que <code>actionPerformed</code> à écrire</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      <p>
+        Une <code>Action</code> <strong>est</strong> donc un <code>ActionListener</code> : d'où le
+        fait qu'on puisse l'enregistrer aussi avec <code>bouton.addActionListener(action)</code>.
+        Mais <code>new JButton(action)</code> fait mieux : il récupère en plus le libellé, l'infobulle
+        et l'état activé.
+      </p>
+      
+  </div>
+</details>
+</section>
+
+
+<section id="s2-9">
+  <h2><span class="num-section">2.9</span> Tâches longues et concurrence dans Swing</h2>
+<p class="ref-source"><span>PDF p. 77-79</span></p>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">Le problème, énoncé par le support</span>
+    <p>
+      « <strong>Un écouteur s'exécute dans l'EDT.</strong> S'il dure plusieurs secondes, l'interface
+      cesse de répondre. Deux outils permettent d'éviter ce problème. »
+    </p>
+    <p class="texte-petit">
+      Repère donné plus loin par les bonnes pratiques (§2.10) : au-delà de
+      <strong>100 à 200 ms</strong>, il faut sortir de l'EDT.
+    </p>
+  </div>
+
+  <h3 id="s2-9-1">2.9.1 javax.swing.Timer : actions périodiques dans l'EDT</h3>
+  <p>
+    « <code>javax.swing.Timer</code> déclenche une action à intervalle régulier directement dans
+    l'EDT. » Exemple du support : une horloge avec boutons Démarrer et Arrêter.
+  </p>
+<div class="bloc-code" data-hl="2,3,6,7" data-lang="text">
+  <div class="entete-code">
+    <span class="nom-fichier">HorlogeTimer.java — extrait du support (PDF p. 78)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>JLabel labelHeure = new JLabel("--:--:--");
+Timer horloge = new Timer(1000, e -&gt;
+    labelHeure.setText(java.time.LocalTime.now().withNano(0).toString()));
+JButton demarrer = new JButton("Démarrer");
+JButton arreter = new JButton("Arrêter");
+demarrer.addActionListener(e -&gt; horloge.start());   // déclenche l'action chaque seconde
+arreter.addActionListener(e -&gt; horloge.stop());</code></pre>
+  <div class="legende-code"><span class="n">Ligne 2</span> — le constructeur reçoit le <strong>délai en millisecondes</strong> puis l'<code>ActionListener</code>, exactement comme une lambda d'action. <span class="n">Lignes 6-7</span> — <code>start()</code> et <code>stop()</code> ; le timer est <strong>arrêté par défaut</strong>.</div>
+</div>
+
+<details class="niveau niveau--1" id="n-2-9-1" open>
+  <summary><span class="pastille-niveau">Essentiel</span> Timer Swing ou Timer utilitaire : le piège des deux classes</summary>
+  <div class="contenu">
+
+      <p>
+        Le JDK contient <strong>deux</strong> classes nommées <code>Timer</code>, dans deux paquets
+        différents, avec des comportements opposés :
+      </p>
+<div class="tableau-defilant">
+<table>
+  <caption>Deux classes Timer à ne pas confondre</caption>
+  <thead>
+    <tr>
+      <th>Classe</th>
+      <th>Paquet</th>
+      <th>Où s'exécute l'action</th>
+      <th>Import à écrire</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong><code>Timer</code> Swing</strong></td>
+      <td><code>javax.swing</code></td>
+      <td><strong>dans l'EDT</strong> : on peut toucher aux composants</td>
+      <td><code>import javax.swing.*;</code></td>
+    </tr>
+    <tr>
+      <td><code>Timer</code> utilitaire</td>
+      <td><code>java.util</code></td>
+      <td><strong>dans son propre thread</strong> : interdiction de toucher aux composants</td>
+      <td><code>import java.util.Timer;</code></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      <p>
+        Le code du support importe <code>javax.swing.*</code> et <code>java.awt.*</code> mais
+        <strong>pas</strong> <code>java.util.*</code> : c'est donc bien le timer Swing. Si vous
+        ajoutez <code>import java.util.*;</code> par confort, le nom devient
+        <strong>ambigu</strong> et la compilation échoue avec
+        <em>reference to Timer is ambiguous</em>.
+      </p>
+      
+  </div>
+</details>
+
+<details class="niveau niveau--2" id="n-2-9-2" open>
+  <summary><span class="pastille-niveau">Approfondir</span> Ce que le Timer ne fait pas</summary>
+  <div class="contenu">
+
+      <p>
+        Le timer Swing est parfait pour une animation légère ou une horloge, mais il ne résout
+        <strong>pas</strong> le problème des traitements longs. Son action s'exécute dans l'EDT :
+        si elle dure, l'interface gèle de la même façon.
+      </p>
+<div class="tableau-defilant">
+<table>
+  <caption>Ce que chaque outil sait faire</caption>
+  <thead>
+    <tr>
+      <th>Besoin</th>
+      <th><code>javax.swing.Timer</code></th>
+      <th><code>SwingWorker</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>répéter une action courte (horloge, clignotement)</td>
+      <td><strong>oui</strong></td>
+      <td>possible mais détourné</td>
+    </tr>
+    <tr>
+      <td>exécuter un traitement long sans geler l'interface</td>
+      <td><strong>non</strong></td>
+      <td><strong>oui</strong></td>
+    </tr>
+    <tr>
+      <td>publier une progression</td>
+      <td>non</td>
+      <td><strong>oui</strong>, via <code>publish</code> / <code>process</code></td>
+    </tr>
+    <tr>
+      <td>annuler proprement</td>
+      <td>non (on peut seulement <code>stop()</code>)</td>
+      <td><strong>oui</strong>, via <code>cancel(true)</code></td>
+    </tr>
+    <tr>
+      <td>revenir dans l'EDT à la fin</td>
+      <td>inutile (on y est déjà)</td>
+      <td><strong>oui</strong>, via <code>done()</code></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      
+  </div>
+</details>
+
+  <h3 id="s2-9-2">2.9.2 SwingWorker : tâches longues en arrière-plan</h3>
+<p class="ref-source"><span>PDF p. 78-79</span></p>
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Définition du support</span>
+    <p>
+      « <code>SwingWorker&lt;T, V&gt;</code> exécute un traitement dans un <strong>thread de
+      fond</strong> (<code>doInBackground</code>), publie des résultats intermédiaires de type
+      <code>V</code> (<code>publish</code>, <code>process</code>) et fournit le résultat final de
+      type <code>T</code> dans l'EDT (<code>done</code>). »
+    </p>
+  </div>
+<div class="bloc-code" data-hl="4,9,13,14,18,22" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">ChargementDemo.java — code du support (PDF p. 78-79)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>private void lancer() {
+    demarrer.setEnabled(false);
+    new SwingWorker&lt;String, Integer&gt;() {
+        @Override
+        protected String doInBackground() throws Exception {
+            for (int i = 1; i &lt;= 100; i++) {
+                Thread.sleep(40);               // simulation d'un traitement
+                publish(i);
+            }
+            return "Traitement terminé";
+        }
+        @Override
+        protected void process(java.util.List&lt;Integer&gt; morceaux) {
+            barre.setValue(morceaux.get(morceaux.size() - 1));   // dans l'EDT
+        }
+        @Override
+        protected void done() {
+            try { statut.setText(get()); } catch (Exception ex) {
+                statut.setText("Erreur"); }
+            demarrer.setEnabled(true);
+        }
+    }.execute();
+}</code></pre>
+  <div class="legende-code"><span class="n">Ligne 4</span> — <code>doInBackground</code> : <strong>interdit</strong> de toucher aux composants. <span class="n">Ligne 9</span> — <code>publish</code> depuis le fond. <span class="n">Lignes 13-14</span> — <code>process</code>, exécuté dans l'EDT. <span class="n">Ligne 22</span> — <code>get()</code> récupère le résultat final.</div>
+</div>
+
+<details class="niveau niveau--1" id="n-2-9-3" open>
+  <summary><span class="pastille-niveau">Essentiel</span> Les quatre méthodes et le thread où chacune s'exécute</summary>
+  <div class="contenu">
+
+      <p>
+        Tout <code>SwingWorker</code> se comprend par ce tableau. <strong>C'est la question la plus
+        probable du contrôle sur ce chapitre.</strong>
+      </p>
+<div class="tableau-defilant">
+<table>
+  <caption>Les quatre méthodes de SwingWorker et leur thread</caption>
+  <thead>
+    <tr>
+      <th>Méthode</th>
+      <th>Thread d'exécution</th>
+      <th>Rôle</th>
+      <th>Peut toucher à l'interface ?</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>doInBackground()</code></td>
+      <td><strong>thread de fond</strong></td>
+      <td>le travail long ; renvoie le résultat final de type <code>T</code></td>
+      <td><strong>NON</strong></td>
+    </tr>
+    <tr>
+      <td><code>publish(V…)</code></td>
+      <td>thread de fond</td>
+      <td>envoie des résultats intermédiaires de type <code>V</code></td>
+      <td><strong>NON</strong></td>
+    </tr>
+    <tr>
+      <td><code>process(List&lt;V&gt;)</code></td>
+      <td><strong>EDT</strong></td>
+      <td>regroupe les valeurs publiées et met à jour l'affichage</td>
+      <td><strong>OUI</strong></td>
+    </tr>
+    <tr>
+      <td><code>done()</code></td>
+      <td><strong>EDT</strong></td>
+      <td>lit le résultat avec <code>get()</code>, réactive les boutons</td>
+      <td><strong>OUI</strong></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      <p class="texte-petit">
+        <strong>Pourquoi <code>process</code> reçoit une liste</strong> et non une valeur : plusieurs
+        <code>publish</code> peuvent survenir entre deux appels. Swing les regroupe pour ne pas
+        saturer l'EDT. Le support lit <code>morceaux.get(morceaux.size() - 1)</code> : il ne garde
+        que la dernière valeur, ce qui suffit pour une barre de progression.
+      </p>
+      
+  </div>
+</details>
+
+<details class="niveau niveau--2" id="n-2-9-4" open>
+  <summary><span class="pastille-niveau">Approfondir</span> Annuler un SwingWorker : cancel, isCancelled, InterruptedException</summary>
+  <div class="contenu">
+
+      <p>
+        L'annulation n'est pas automatique : <code>cancel(true)</code> <strong>interrompt</strong>
+        le thread de fond, mais c'est la boucle de <code>doInBackground</code> qui doit
+        <strong>vérifier</strong> et s'arrêter.
+      </p>
+<div class="bloc-code" data-hl="3,4,5" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">Extrait réel — doInBackground avec annulation (AtelierEvenementsSwing.java)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>protected String doInBackground() throws Exception {
+    for (int i = 0; i &lt; fichiers.length; i++) {
+        if (isCancelled()) {
+            return "Annulé après " + i + " fichier(s)";
+        }
+        Thread.sleep(180);                 // simulation d'un traitement
+        int pourcentage = (int) Math.round((i + 1) * 100.0 / fichiers.length);
+        publish(pourcentage);              // → process(), dans l'EDT
+        journal.noter("SwingWorker", "traité : " + fichiers[i]);   // fil du journal
+    }
+    return "Traitement terminé : " + fichiers.length + " fichiers";
+}
+
+/** Exécuté dans l'EDT : on peut toucher aux composants. */
+@Override
+protected void process(List&lt;Integer&gt; morceaux) {
+    int dernier = morceaux.get(morceaux.size() - 1);
+    barre.setValue(dernier);</code></pre>
+  <div class="legende-code"><span class="n">Lignes 3-5</span> — le test <code>isCancelled()</code> en tête de boucle est ce qui rend <code>cancel(true)</code> réellement efficace.</div>
+</div>
+      <p>Trois règles à retenir sur l'annulation :</p>
+      <ul>
+        <li><code>cancel(true)</code> interrompt le thread : un <code>Thread.sleep</code> en cours
+          lève <code>InterruptedException</code> ;</li>
+        <li><code>cancel(false)</code> se contente de marquer l'état : la tâche continue jusqu'au
+          prochain test <code>isCancelled()</code> ;</li>
+        <li>après annulation, <code>done()</code> est <strong>quand même appelé</strong>, et
+          <code>get()</code> lève alors <code>CancellationException</code>.</li>
+      </ul>
+<div class="bloc-code" data-hl="4,8,11,12" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">Extrait réel — done() avec les trois cas d'échec (AtelierEvenementsSwing.java)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>@Override
+protected void done() {
+    try {
+        statut.setText(get());
+    } catch (InterruptedException ex) {
+        Thread.currentThread().interrupt();      // on rétablit le drapeau d'interruption
+        statut.setText("Interrompu");
+    } catch (ExecutionException ex) {
+        statut.setText("Erreur : " + ex.getCause().getMessage());
+    } catch (CancellationException ex) {
+        statut.setText("Traitement annulé");     // cas de l'annulation
+    }
+    lancer.setEnabled(true);
+    annuler.setEnabled(false);
+}</code></pre>
+  <div class="legende-code"><span class="n">Ligne 4</span> — <code>get()</code> peut lever trois exceptions différentes, à traiter séparément. <span class="n">Ligne 11</span> — <code>CancellationException</code> est une <code>RuntimeException</code> : elle doit être capturée spécifiquement.</div>
+</div>
+      
+  </div>
+</details>
+
+<details class="niveau niveau--3" id="n-2-9-5" open>
+  <summary><span class="pastille-niveau">Complément</span> Pourquoi l'interface ne gèle pas : ce qui se passe vraiment</summary>
+  <div class="contenu">
+
+      <p>
+        Complément hors support. Comprendre le mécanisme aide à diagnostiquer les vrais bugs.
+      </p>
+      <ol>
+        <li><code>execute()</code> place la tâche dans une <strong>réserve de threads</strong>
+          (<em>pool</em>) gérée par SwingWorker ;</li>
+        <li><code>doInBackground</code> s'exécute dans l'un de ces threads, distinct de l'EDT ;</li>
+        <li>l'EDT, lui, est <strong>libre</strong> : il continue de traiter les clics, les
+          redessins, les déplacements de fenêtre ;</li>
+        <li><code>publish</code> poste un travail sur la file de l'EDT ; <code>process</code> y
+          sera exécuté quand l'EDT sera disponible ;</li>
+        <li><code>done</code> est posté de la même façon, à la fin de la tâche.</li>
+      </ol>
+      <p>
+        Le point 4 explique un comportement parfois déroutant : si l'EDT est déjà occupé par
+        ailleurs, la barre de progression se met à jour <strong>en retard</strong>, par paquets. Ce
+        n'est pas un bug du worker, c'est la preuve qu'il fait son travail.
+      </p>
+      <p class="texte-petit">
+        Corollaire : <strong>une seule</strong> mise à jour d'interface par <code>publish</code>
+        reste une mise à jour dans l'EDT. Publier mille fois par seconde saturerait la file et
+        ramènerait le gel.
+      </p>
+      
+  </div>
+</details>
+
+  <div class="encadre encadre--remarque">
+    <span class="titre-encadre">Vérifié sur cet espace</span>
+    <p>
+      Le programme intégrateur du chapitre 2 reprend ce mécanisme avec
+      <strong>dix fichiers simulés</strong> et une pause de 180 ms, un bouton « Annuler » et un
+      journal en <code>JTextArea</code>. Il compile avec
+      <code>javac -encoding UTF-8 -Xlint:all</code> : <strong>0 erreur, 0 avertissement</strong>.
+    </p>
+    <p class="texte-petit">
+      <strong>Aucune fenêtre n'a pu être affichée</strong> dans cet environnement (pas de serveur
+      graphique) : le comportement visuel du worker n'a donc pas été observé, seulement compilé et
+      vérifié structurellement. La logique métier, elle, est testée par
+      <code>TestLogique2</code> (22 vérifications).
+    </p>
+  </div>
+</section>
+
+
+<section id="s2-10">
+  <h2><span class="num-section">2.10</span> Bonnes pratiques</h2>
+<p class="ref-source"><span>PDF p. 79</span></p>
+
+  <p>Les cinq règles du support, à citer telles quelles :</p>
+<div class="tableau-defilant">
+<table>
+  <caption>Les cinq bonnes pratiques du support (PDF p. 79)</caption>
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Règle</th>
+      <th>Conséquence concrète</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td><strong>Ne jamais placer de logique métier ou d'accès aux données dans l'écouteur</strong> : appeler une méthode d'une classe de service ou un DAO.</td>
+      <td>l'écouteur reste court et testable ; le service est réutilisable</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td><strong>Éviter de bloquer l'EDT</strong> ; utiliser <code>SwingWorker</code> pour tout traitement de plus de 100 à 200 ms.</td>
+      <td>la fenêtre reste réactive, déplaçable, redessinée</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td><strong>Créer un écouteur par comportement</strong> et préférer les lambdas pour les actions courtes.</td>
+      <td>un écouteur = une responsabilité, donc lisible</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td><strong>Retirer les écouteurs devenus inutiles</strong> (<code>removeXxxListener</code>) pour éviter les fuites mémoire.</td>
+      <td>un écouteur retient sa cible : une fenêtre fermée peut rester en mémoire</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td><strong>Prévoir des raccourcis clavier et un ordre de tabulation cohérent</strong> (<code>setFocusTraversalPolicy</code>).</td>
+      <td>accessibilité et rapidité de saisie</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<details class="niveau niveau--1" id="n-2-10-1" open>
+  <summary><span class="pastille-niveau">Essentiel</span> La fuite mémoire, expliquée simplement</summary>
+  <div class="contenu">
+
+      <p>
+        Une source garde une référence vers chacun de ses écouteurs. Si la <strong>source</strong>
+        survit à la <strong>cible</strong>, la cible ne peut pas être libérée : c'est une fuite.
+      </p>
+      <p>
+        Exemple classique : une fenêtre secondaire crée un <code>Timer</code> qui référence la
+        fenêtre. L'utilisateur ferme la fenêtre avec <code>dispose()</code>, mais le timer continue
+        de tourner et retient l'objet. Le symptôme est une consommation mémoire qui monte, et
+        parfois des actions qui se déclenchent sur une fenêtre fermée.
+      </p>
+<div class="bloc-code" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">Arrêter ce qui retient la fenêtre</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>// Fuite : le timer retient la fenêtre après sa fermeture
+private final Timer rafraichissement = new Timer(1000, e -&gt; mettreAJour());
+
+// Correction : arrêter explicitement le timer à la fermeture
+addWindowListener(new WindowAdapter() {
+    @Override
+    public void windowClosed(WindowEvent e) {
+        rafraichissement.stop();      // libère la référence
+    }
+});</code></pre>
+  <div class="legende-code"><span class="n">Le réflexe</span> : tout composant qui « tourne » (timer, worker) doit être arrêté dans <code>windowClosed</code>.</div>
+</div>
+      
+  </div>
+</details>
+
+<details class="niveau niveau--2" id="n-2-10-2" open>
+  <summary><span class="pastille-niveau">Approfondir</span> Le seuil de 100 à 200 ms, et comment le mesurer</summary>
+  <div class="contenu">
+
+      <p>
+        Le support fixe un seuil : au-delà de 100 à 200 ms, sortir de l'EDT. Ce n'est pas une
+        convention arbitraire — c'est la limite perceptible pour une interaction.
+      </p>
+<div class="tableau-defilant">
+<table>
+  <caption>Ce que l'utilisateur perçoit selon la durée</caption>
+  <thead>
+    <tr>
+      <th>Durée du traitement</th>
+      <th>Perception</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>&lt; 100 ms</td>
+      <td>instantané</td>
+      <td>rester dans l'écouteur</td>
+    </tr>
+    <tr>
+      <td>100 à 200 ms</td>
+      <td>léger ralentissement perceptible</td>
+      <td>limite : envisager <code>SwingWorker</code></td>
+    </tr>
+    <tr>
+      <td>200 ms à 1 s</td>
+      <td>la fenêtre « accroche »</td>
+      <td><code>SwingWorker</code> obligatoire</td>
+    </tr>
+    <tr>
+      <td>&gt; 1 s</td>
+      <td>la fenêtre ne répond plus, le système propose de la fermer</td>
+      <td><code>SwingWorker</code> + barre de progression</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      <p>Mesurer est facile, et instructif :</p>
+<div class="bloc-code" data-lang="text">
+  <div class="entete-code">
+    <span class="nom-fichier">Instrumenter un écouteur pour vérifier le seuil</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>long debut = System.nanoTime();
+traitementSuspect();
+long dureeMs = (System.nanoTime() - debut) / 1_000_000;
+if (dureeMs &gt; 200) {
+    System.out.println("ALERTE EDT bloqué " + dureeMs + " ms");
+}</code></pre>
+  <div class="legende-code"><span class="n">Repère de comparaison</span> : un redessin complet d'une table de 200 lignes prend quelques millisecondes sur un poste courant. Un accès disque ou réseau, des dizaines à des centaines.</div>
+</div>
+      
+  </div>
+</details>
+
+<details class="niveau niveau--2" id="n-2-10-3" open>
+  <summary><span class="pastille-niveau">Approfondir</span> Séparer l'interface du métier : ce que cela change au chapitre 3</summary>
+  <div class="contenu">
+
+      <p>
+        La première règle du support (« ne jamais placer d'accès aux données dans l'écouteur »)
+        est celle qui prépare le chapitre suivant. Comparons :
+      </p>
+<div class="bloc-code" data-hl="2,3,4,5,6,7,13,14" data-lang="sql">
+  <div class="entete-code">
+    <span class="nom-fichier">Le même besoin, deux architectures</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>// À ÉVITER : l'écouteur fait tout, y compris le SQL (chapitre 3)
+boutonEnregistrer.addActionListener(e -&gt; {
+    try (Connection c = DriverManager.getConnection(url, login, mdp);
+         PreparedStatement ps = c.prepareStatement("INSERT INTO etudiants VALUES (?,?)")) {
+        ps.setString(1, champNom.getText());
+        ps.setString(2, champPrenom.getText());
+        ps.executeUpdate();
+    } catch (SQLException ex) { /* ... */ }
+});
+
+// À FAIRE : l'écouteur délègue à un service
+boutonEnregistrer.addActionListener(e -&gt; {
+    try {
+        service.enregistrer(champNom.getText(), champPrenom.getText());
+        statut.setText("Enregistré");
+    } catch (ServiceException ex) {
+        statut.setText("Erreur : " + ex.getMessage());
+    }
+});</code></pre>
+  <div class="legende-code"><span class="n">Différence décisive</span> : dans la seconde version, l'écouteur tient en six lignes indépendantes de la technologie de stockage.</div>
+</div>
+      <p>
+        Trois gains, tous vérifiables :
+      </p>
+      <ul>
+        <li><strong>testabilité</strong> : le service se teste sans interface graphique (c'est ce
+          que fait <code>TestLogique2</code> sur le programme du chapitre 2) ;</li>
+        <li><strong>remplaçabilité</strong> : passer de la mémoire à MySQL ne touche aucune ligne
+          d'interface ;</li>
+        <li><strong>lisibilité</strong> : un écouteur de six lignes se relit six mois plus tard.</li>
+      </ul>
+      
+  </div>
+</details>
+</section>
+
+<section id="s2-11">
+  <h2><span class="num-section">2.11</span> Résumé du chapitre</h2>
+<p class="ref-source"><span>PDF p. 79</span></p>
+
+  <p>Les cinq points du résumé officiel, qui constituent la réponse courte idéale :</p>
+
+  <ol>
+    <li><strong>Modèle par délégation</strong> : une source notifie un écouteur enregistré en lui
+      passant un événement.</li>
+    <li><strong>Quatre manières d'écrire un écouteur</strong> : classe dédiée, classe interne,
+      classe anonyme, lambda.</li>
+    <li>Les <strong>adapters</strong> simplifient les interfaces à plusieurs méthodes.</li>
+    <li>Les <strong>Actions</strong> factorisent une commande utilisée par plusieurs composants.</li>
+    <li>Les <strong>traitements longs</strong> s'exécutent hors de l'EDT (<code>SwingWorker</code>),
+      la mise à jour de l'IHM revient dans l'EDT.</li>
+  </ol>
+
+<details class="niveau niveau--1" id="n-2-11-1" open>
+  <summary><span class="pastille-niveau">Essentiel</span> Le résumé en une page, pour la veille du contrôle</summary>
+  <div class="contenu">
+
+<div class="tableau-defilant">
+<table>
+  <caption>L'essentiel du chapitre 2 en huit lignes</caption>
+  <thead>
+    <tr>
+      <th>Question</th>
+      <th>Réponse en une phrase</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Qui réagit à un clic ?</td>
+      <td>un écouteur enregistré auprès de la source avec <code>addActionListener</code></td>
+    </tr>
+    <tr>
+      <td>Quelle méthode un <code>ActionListener</code> impose-t-il ?</td>
+      <td><code>void actionPerformed(ActionEvent e)</code></td>
+    </tr>
+    <tr>
+      <td>Comment identifier la source ?</td>
+      <td><code>e.getSource()</code> (objet) ou <code>e.getActionCommand()</code> (chaîne)</td>
+    </tr>
+    <tr>
+      <td>Pourquoi un adapter ?</td>
+      <td>pour n'écrire que la méthode utile d'une interface qui en compte plusieurs</td>
+    </tr>
+    <tr>
+      <td>Quand une lambda est-elle impossible ?</td>
+      <td>dès que l'interface a plus d'une méthode, ou qu'aucun adapter n'existe (<code>DocumentListener</code>)</td>
+    </tr>
+    <tr>
+      <td>À quoi sert une <code>Action</code> ?</td>
+      <td>à partager libellé, infobulle, raccourci et état entre menu et barre d'outils</td>
+    </tr>
+    <tr>
+      <td>Pourquoi les Key Bindings plutôt que <code>KeyListener</code> ?</td>
+      <td>parce qu'ils fonctionnent sans que le composant ait le focus</td>
+    </tr>
+    <tr>
+      <td>Comment ne pas geler l'interface ?</td>
+      <td><code>SwingWorker</code> pour le travail, l'EDT pour l'affichage</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      
+  </div>
+</details>
+
+<details class="niveau niveau--2" id="n-2-11-2" open>
+  <summary><span class="pastille-niveau">Approfondir</span> La carte des erreurs du chapitre</summary>
+  <div class="contenu">
+
+      <p>Les confusions qui coûtent le plus de points, rassemblées :</p>
+<div class="tableau-defilant">
+<table>
+  <caption>Les huit confusions à ne pas commettre</caption>
+  <thead>
+    <tr>
+      <th>Confusion</th>
+      <th>Ce qu'il faut retenir</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>mouseClicked</code> / <code>mouseDragged</code></td>
+      <td>l'un arrive après relâchement, l'autre pendant le maintien</td>
+    </tr>
+    <tr>
+      <td><code>keyTyped</code> / <code>keyPressed</code></td>
+      <td>caractère (<code>getKeyChar</code>) contre touche physique (<code>getKeyCode</code>)</td>
+    </tr>
+    <tr>
+      <td><code>DO_NOTHING_ON_CLOSE</code> / <code>EXIT_ON_CLOSE</code></td>
+      <td>le premier ne ferme rien, il rend la main</td>
+    </tr>
+    <tr>
+      <td><code>dispose()</code> / <code>System.exit(0)</code></td>
+      <td>le premier libère une fenêtre, le second termine la JVM</td>
+    </tr>
+    <tr>
+      <td><code>getModifiers()</code> / <code>getModifiersEx()</code></td>
+      <td>masque déprécié contre modificateurs étendus</td>
+    </tr>
+    <tr>
+      <td>timer Swing / timer utilitaire</td>
+      <td><code>javax.swing</code> s'exécute dans l'EDT, <code>java.util</code> non</td>
+    </tr>
+    <tr>
+      <td><code>publish</code> / <code>process</code></td>
+      <td>l'un dans le thread de fond, l'autre dans l'EDT</td>
+    </tr>
+    <tr>
+      <td><code>cancel(true)</code> / <code>cancel(false)</code></td>
+      <td>interrompt le thread, ou se contente de marquer l'état</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      
+  </div>
+</details>
+</section>
+
+
+<section id="s2-12">
+  <h2><span class="num-section">2.12</span> Travaux pratiques</h2>
+<p class="ref-source"><span>PDF p. 80-81</span></p>
+
+  <p>
+    Le support propose cinq TP. Ils sont progressifs : les deux premiers portent sur les écouteurs
+    de base, les deux suivants sur les événements de données, le dernier sur la sélection.
+  </p>
+<div class="tableau-defilant">
+<table>
+  <caption>Les cinq TP du chapitre 2 et où les travailler</caption>
+  <thead>
+    <tr>
+      <th>TP</th>
+      <th>Titre</th>
+      <th>Compétences visées</th>
+      <th>Où le travailler dans cet espace</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2.1</td>
+      <td>Calculatrice fonctionnelle</td>
+      <td>un seul écouteur partagé, <code>getActionCommand</code>, Key Bindings</td>
+      <td><strong>Applications · Ex. 3</strong> (corrigé complet)</td>
+    </tr>
+    <tr>
+      <td>2.2</td>
+      <td>Tableau blanc (souris)</td>
+      <td><code>MouseListener</code>, <code>MouseMotionListener</code>, stockage, <code>paintComponent</code></td>
+      <td><strong>Applications · Ex. 5</strong> et onglet « Souris » du programme intégrateur</td>
+    </tr>
+    <tr>
+      <td>2.3</td>
+      <td>Chronomètre et téléchargement simulé</td>
+      <td><code>javax.swing.Timer</code>, <code>SwingWorker</code>, <code>cancel</code></td>
+      <td><strong>Applications · Ex. 8</strong> et onglet « Traitement long » du programme intégrateur</td>
+    </tr>
+    <tr>
+      <td>2.4</td>
+      <td>Formulaire avec validation en temps réel</td>
+      <td><code>DocumentListener</code>, <code>FocusListener</code>, <code>ItemListener</code></td>
+      <td><strong>Panneau formulaire du programme intégrateur</strong> (code complet et commenté)</td>
+    </tr>
+    <tr>
+      <td>2.5</td>
+      <td>Maître-détail avec <code>JTable</code></td>
+      <td><code>ListSelectionListener</code>, <code>convertRowIndexToModel</code></td>
+      <td><strong>Applications · Ex. 10</strong> et onglet « Étudiants » du programme intégrateur</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">Le seul élément de solution que le support donne</span>
+    <p>
+      Pour le TP 2.1, le support fournit trois champs et deux méthodes. Ils sont repris intégralement
+      dans l'exercice 3 de la page Applications, avec le reste du code.
+    </p>
+  </div>
+
+<div class="bloc-code" data-hl="5,6,7,8,13,17" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">TP 2.1 — élément de solution du support (PDF p. 80)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>private double accumulateur = 0;
+private String operateur = "";
+private boolean nouveauNombre = true;
+
+private void traiter(ActionEvent e) {
+    String cmd = e.getActionCommand();
+    if (cmd.matches("[0-9]")) {
+        ecran.setText(nouveauNombre ? cmd : ecran.getText() + cmd);
+        nouveauNombre = false;
+    } else if (cmd.equals("C")) {
+        accumulateur = 0; operateur = ""; ecran.setText("0"); nouveauNombre = true;
+    } else if (cmd.equals("=")) {
+        calculer();
+        operateur = "";
+        nouveauNombre = true;
+    } else {                                    // + - * /
+        calculer();
+        operateur = cmd;
+        nouveauNombre = true;
+    }
+}</code></pre>
+  <div class="legende-code"><span class="n">Ligne 6</span> — <code>nouveauNombre</code> distingue « chiffre ajouté » de « chiffre qui remplace ». <span class="n">Ligne 17</span> — tout ce qui n'est ni chiffre ni C ni = est une opération : c'est ce qui rend l'écouteur unique possible.</div>
+</div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">Erreur n°7 du support : la solution utilise du Java 14</span>
+    <p>
+      La méthode <code>calculer()</code> de la page 80 utilise un <code>switch</code> à flèches :
+    </p>
+<div class="bloc-code" data-hl="2,3,4,5,8" data-lang="text">
+  <div class="entete-code">
+    <span class="nom-fichier">Syntaxe utilisée par le support — Java 14+</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>switch (operateur) {
+    case "+" -&gt; accumulateur += valeur;
+    case "-" -&gt; accumulateur -= valeur;
+    case "*" -&gt; accumulateur *= valeur;
+    case "/" -&gt; {
+        if (valeur == 0) { ecran.setText("Erreur"); accumulateur = 0; return; }
+        accumulateur /= valeur;
+    }
+    default -&gt; accumulateur = valeur;
+}</code></pre>
+</div>
+    <p>
+      Le <code>switch</code> à flèches est apparu en <strong>Java 14</strong> (version finale), alors
+      que le cours annonce par ailleurs viser Java 8 ou 17 selon les pages. <strong>Sur le JDK 11 de
+      cet environnement, ce code ne compile pas.</strong>
+    </p>
+    <p>La version équivalente, valable depuis toujours, et utilisée dans cet espace :</p>
+<div class="bloc-code" data-lang="text">
+  <div class="entete-code">
+    <span class="nom-fichier">Version compatible JDK 11 — et depuis Java 1.0</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>switch (operateur) {
+    case "+":
+        accumulateur += valeur;
+        break;
+    case "-":
+        accumulateur -= valeur;
+        break;
+    case "*":
+        accumulateur *= valeur;
+        break;
+    case "/":
+        if (valeur == 0) { ecran.setText("Erreur"); accumulateur = 0; return; }
+        accumulateur /= valeur;
+        break;
+    default:
+        accumulateur = valeur;
+        break;
+}</code></pre>
+  <div class="legende-code"><span class="n">Vérifié</span> : cette forme compile avec <code>javac 11 -Xlint:all</code> sans avertissement.</div>
+</div>
+    <p class="texte-petit">
+      À l'oral, il est parfaitement légitime de signaler que la solution du support suppose Java 14+.
+      C'est même un bon point : cela montre que la version du langage a été vérifiée.
+    </p>
+  </div>
+
+<details class="niveau niveau--1" id="n-2-12-1" open>
+  <summary><span class="pastille-niveau">Essentiel</span> Comment aborder les cinq TP efficacement</summary>
+  <div class="contenu">
+
+      <p>Trois conseils tirés de l'observation des cinq énoncés :</p>
+      <ol>
+        <li><strong>Commencer par le TP 2.4</strong> (formulaire) même s'il porte le numéro 4 :
+          <code>DocumentListener</code>, <code>FocusListener</code> et <code>ItemListener</code>
+          sont les événements les plus fréquents en application de gestion, et le chapitre 3 les
+          réutilisera partout.</li>
+        <li><strong>Faire le TP 2.2 ensuite</strong> : c'est le seul qui oblige à stocker un état
+          (les segments) et à le rejouer dans <code>paintComponent</code>, ce qui consolide le
+          chapitre 1.</li>
+        <li><strong>Garder les TP 2.1 et 2.3 pour la fin</strong> : ils sont les plus « scolaires »
+          (calculatrice, chronomètre) mais aussi les plus susceptibles de figurer à l'examen.</li>
+      </ol>
+      
+  </div>
+</details>
+
+<details class="niveau niveau--2" id="n-2-12-2" open>
+  <summary><span class="pastille-niveau">Approfondir</span> Critères d'évaluation implicites d'un TP Swing</summary>
+  <div class="contenu">
+
+      <p>
+        Un TP Swing est presque toujours jugé sur cinq points, quel que soit l'énoncé. Les voici,
+        avec le piège associé :
+      </p>
+<div class="tableau-defilant">
+<table>
+  <caption>Ce qui est réellement regardé dans un TP d'événements</caption>
+  <thead>
+    <tr>
+      <th>Critère</th>
+      <th>Ce qu'on attend</th>
+      <th>Piège fréquent</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Écouteurs</td>
+      <td>un écouteur par comportement, lambda pour les actions courtes</td>
+      <td>un seul écouteur géant en <code>if / else if</code></td>
+    </tr>
+    <tr>
+      <td>Séparation</td>
+      <td>aucune logique métier dans l'écouteur</td>
+      <td>du calcul ou du SQL directement dans <code>actionPerformed</code></td>
+    </tr>
+    <tr>
+      <td>Réactivité</td>
+      <td>aucun gel de la fenêtre</td>
+      <td><code>Thread.sleep</code> dans un écouteur</td>
+    </tr>
+    <tr>
+      <td>Erreurs</td>
+      <td>aucune exception non traitée</td>
+      <td><code>NumberFormatException</code> laissée remonter</td>
+    </tr>
+    <tr>
+      <td>Lisibilité</td>
+      <td>des noms explicites, des méthodes courtes</td>
+      <td><code>e</code>, <code>x</code>, <code>temp</code> partout</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      
+  </div>
+</details>
+</section>
+
+<nav class="nav-bas" aria-label="Navigation dans le chapitre">
+  <div class="wrap">
+    <a href="../../index.html">
+      <span class="dir">Retour</span>
+      <span class="titre-lien">Retour</span>
+    </a>
+    <a href="applications.html" class="suivant">
+      <span class="dir">Page suivante</span>
+      <span class="titre-lien">② Applications et exercices corrigés</span>
+    </a>
+  </div>
+</nav>
+
+</main>
+
+<footer class="pied">
+  <div class="wrap">
+    <p>
+      Chapitre 2 — Cours · source unique : <code>Cours Partie 1.pdf</code>, pages 66 à 81.
+      <strong>Ce chapitre n'a aucune diapositive</strong> : le support de présentation ne couvre
+      que le chapitre 1. Les compléments sont explicitement signalés comme extérieurs au support.
+    </p>
+  </div>
+</footer>
+
+<button type="button" class="retour-haut" aria-label="Revenir en haut">▲</button>
+
+<script src="../assets/js/navigation.js"></script>
+<script src="../assets/js/progression.js"></script>
+</body>
+</html>

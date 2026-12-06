@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapitre 1 — Fiche de révision : Swing | Espace d'apprentissage Java</title>
+<meta name="description" content="Fiche de révision du chapitre 1 Swing en 9 rubriques : essentiel, définitions, vocabulaire, syntaxes, différences, pièges, réflexes, questions probables, checklist.">
+<link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body data-page="ch1-revision" data-chapitre="1">
+
+<div class="barre-lecture" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="wrap">
+    <span class="badge-chapitre">Chapitre 1 · Swing</span>
+    <p class="fil">Fiche de révision</p>
+    <h1>Révision du chapitre 1</h1>
+    <p class="sous-titre">
+      Neuf rubriques, dans un ordre pensé pour la veille et le jour de l'épreuve.
+      Tout ce qui suit vient du support ; les compléments sont signalés.
+    </p>
+  </div>
+</header>
+
+<nav class="nav-chapitre" aria-label="Pages du chapitre 1">
+  <div class="wrap">
+    <a href="cours.html">① Cours</a>
+    <a href="applications.html">② Applications</a>
+    <a href="programme-integrateur.html">③ Programme</a>
+    <a href="revision.html" aria-current="page">④ Révision</a>
+    <a href="evaluation.html">⑤ Évaluation</a>
+  </div>
+</nav>
+
+<main>
+
+<details class="sommaire" id="sommaire">
+  <summary>Les neuf rubriques</summary>
+  <ol>
+    <li><a href="#r1">① L'essentiel en une page</a></li>
+    <li><a href="#r2">② Définitions</a></li>
+    <li><a href="#r3">③ Vocabulaire anglais et technique</a></li>
+    <li><a href="#r4">④ Syntaxes à connaître par cœur</a></li>
+    <li><a href="#r5">⑤ Différences à ne pas confondre</a></li>
+    <li><a href="#r6">⑥ Les pièges</a></li>
+    <li><a href="#r7">⑦ Les réflexes</a></li>
+    <li><a href="#r8">⑧ Questions probables</a></li>
+    <li><a href="#r9">⑨ Checklist avant l'épreuve</a></li>
+  </ol>
+</details>
+
+<!-- ================================================================ -->
+<!-- ① ESSENTIEL                                                       -->
+<!-- ================================================================ -->
+<section id="r1">
+  <h2 class="mt-0"><span class="num-section">①</span> L'essentiel en une page</h2>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Si vous ne lisez qu'une chose</span>
+    <p>
+      Une interface Swing est un <strong>arbre de conteneurs</strong>, chacun avec <strong>son propre
+      layout</strong>, dont les données vivent dans des <strong>modèles séparés</strong> et dont tout le
+      rendu passe par <strong>un seul thread</strong>.
+    </p>
+  </div>
+
+  <h3>Les dix points du chapitre</h3>
+  <div class="tableau-defilant">
+    <table>
+      <thead><tr><th>#</th><th>Notion</th><th>À savoir</th><th>§</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>1</td><td><strong>Principes IHM</strong></td>
+          <td><strong>Visibilité · Cohérence · Retour · Prévention</strong> — et le cycle
+              <strong>Percevoir → Agir → Traiter → Informer</strong></td>
+          <td>1.1</td>
+        </tr>
+        <tr>
+          <td>2</td><td><strong>AWT contre Swing</strong></td>
+          <td>Un composant qui commence par <code>J</code> est en Swing. Les <strong>layouts</strong> et les
+              <strong>écouteurs</strong> viennent d'AWT.</td>
+          <td>1.2</td>
+        </tr>
+        <tr>
+          <td>3</td><td><strong>L'arbre</strong></td>
+          <td><code>JFrame</code> (racine) → conteneurs → composants feuilles. Chaque conteneur a
+              <strong>son</strong> layout.</td>
+          <td>1.3</td>
+        </tr>
+        <tr>
+          <td>4</td><td><strong>MVC de Swing</strong></td>
+          <td>Le modèle porte les données, la vue les affiche, la vue ne les modifie pas.
+              « Même modèle, plusieurs vues. »</td>
+          <td>1.3.3</td>
+        </tr>
+        <tr>
+          <td>5</td><td><strong>EDT</strong></td>
+          <td><code>invokeLater</code> pour démarrer. <strong>Une requête SQL sur l'EDT fige la
+              fenêtre.</strong></td>
+          <td>1.4.2</td>
+        </tr>
+        <tr>
+          <td>6</td><td><strong>Les six layouts</strong></td>
+          <td><code>FlowLayout</code> · <code>BorderLayout</code> · <code>GridLayout</code> ·
+              <code>BoxLayout</code> · <code>CardLayout</code> · <code>GridBagLayout</code></td>
+          <td>1.6</td>
+        </tr>
+        <tr>
+          <td>7</td><td><strong>Dessin</strong></td>
+          <td><code>paintComponent</code> + <code>super.paintComponent(g)</code> +
+              <code>repaint()</code>. Le <code>Graphics</code> est recréé à chaque cycle.</td>
+          <td>1.8</td>
+        </tr>
+        <tr>
+          <td>8</td><td><strong>Choix des composants</strong></td>
+          <td><code>JComboBox</code> / <code>JList</code>, <code>JSpinner</code> / <code>JSlider</code> :
+              ce n'est jamais interchangeable.</td>
+          <td>1.9-1.10</td>
+        </tr>
+        <tr>
+          <td>9</td><td><strong>JTable</strong></td>
+          <td>Modèle + vue. Après un tri : <strong><code>convertRowIndexToModel</code></strong> avant
+              toute opération.</td>
+          <td>1.11</td>
+        </tr>
+        <tr>
+          <td>10</td><td><strong>Validation</strong></td>
+          <td>Message <strong>précis</strong>, <code>requestFocusInWindow()</code>, bordure rouge
+              <strong>+ texte</strong>.</td>
+          <td>1.14</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Les chiffres à retenir</h3>
+  <div class="tableau-defilant">
+    <table>
+      <thead><tr><th>Nombre</th><th>Quoi</th></tr></thead>
+      <tbody>
+        <tr><td><strong>4</strong></td><td>principes ergonomiques · étapes du cycle IHM · constantes de fermeture</td></tr>
+        <tr><td><strong>5</strong></td><td>régions du <code>BorderLayout</code> · règles de l'EDT</td></tr>
+        <tr><td><strong>6</strong></td><td>gestionnaires de disposition · étapes de création d'un <code>JFrame</code></td></tr>
+        <tr><td><strong>3</strong></td><td>méthodes abstraites d'<code>AbstractTableModel</code> · obligations de <code>paintComponent</code> · règles de validation</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<!-- ② DÉFINITIONS                                                     -->
+<!-- ================================================================ -->
+<section id="r2">
+  <h2><span class="num-section">②</span> Définitions</h2>
+
+  <dl style="margin:0">
+    <div style="background:var(--blanc);border:1px solid var(--gris-200);border-radius:10px;padding:.9rem 1rem;margin-bottom:.7rem">
+      <dt style="font-weight:700;color:var(--bleu-800)">Interface homme-machine (IHM)</dt>
+      <dd style="margin:.3rem 0 0">
+        Dispositif qui relie <strong>perception</strong>, <strong>décision</strong> et <strong>retour
+        d'information</strong> entre une personne et une machine. <span class="texte-petit">(§1.1)</span>
+      </dd>
+    </div>
+
+    <div style="background:var(--blanc);border:1px solid var(--gris-200);border-radius:10px;padding:.9rem 1rem;margin-bottom:.7rem">
+      <dt style="font-weight:700;color:var(--bleu-800)">Composant « lourd » / « léger »</dt>
+      <dd style="margin:.3rem 0 0">
+        <strong>Lourd</strong> : le composant est dessiné par le système d'exploitation, via un
+        <em>pair natif</em> (AWT). <strong>Léger</strong> : le composant est dessiné par Java lui-même
+        (Swing). <span class="texte-petit">(§1.2.1)</span>
+      </dd>
+    </div>
+
+    <div style="background:var(--blanc);border:1px solid var(--gris-200);border-radius:10px;padding:.9rem 1rem;margin-bottom:.7rem">
+      <dt style="font-weight:700;color:var(--bleu-800)">Conteneur de haut niveau</dt>
+      <dd style="margin:.3rem 0 0">
+        Fenêtre du système, racine de l'arbre d'une interface : <code>JFrame</code>,
+        <code>JDialog</code>. Ne peut pas être ajouté dans un autre conteneur. <span class="texte-petit">(§1.3.2)</span>
+      </dd>
+    </div>
+
+    <div style="background:var(--blanc);border:1px solid var(--gris-200);border-radius:10px;padding:.9rem 1rem;margin-bottom:.7rem">
+      <dt style="font-weight:700;color:var(--bleu-800)">Conteneur intermédiaire</dt>
+      <dd style="margin:.3rem 0 0">
+        Composant qui en contient d'autres et <strong>peut être ajouté dans un autre conteneur</strong> :
+        <code>JPanel</code>, <code>JScrollPane</code>, <code>JTabbedPane</code>, <code>JSplitPane</code>.
+        <span class="texte-petit">(§1.3.2, §1.5)</span>
+      </dd>
+    </div>
+
+    <div style="background:var(--blanc);border:1px solid var(--gris-200);border-radius:10px;padding:.9rem 1rem;margin-bottom:.7rem">
+      <dt style="font-weight:700;color:var(--bleu-800)">contentPane</dt>
+      <dd style="margin:.3rem 0 0">
+        Zone d'un conteneur de haut niveau « qui reçoit le contenu de la fenêtre ». Quand vous écrivez
+        <code>f.add(...)</code> sur un <code>JFrame</code>, le composant y est en réalité ajouté.
+        <span class="texte-petit">(§1.3.2)</span>
+      </dd>
+    </div>
+
+    <div style="background:var(--blanc);border:1px solid var(--gris-200);border-radius:10px;padding:.9rem 1rem;margin-bottom:.7rem">
+      <dt style="font-weight:700;color:var(--bleu-800)">LayoutManager</dt>
+      <dd style="margin:.3rem 0 0">
+        Objet qui <strong>calcule automatiquement la position et la taille</strong> des composants d'un
+        conteneur. Un conteneur n'en a qu'<strong>un seul</strong> actif à la fois. <span class="texte-petit">(§1.6)</span>
+      </dd>
+    </div>
+
+    <div style="background:var(--blanc);border:1px solid var(--gris-200);border-radius:10px;padding:.9rem 1rem;margin-bottom:.7rem">
+      <dt style="font-weight:700;color:var(--bleu-800)">EDT — Event Dispatch Thread</dt>
+      <dd style="margin:.3rem 0 0">
+        Le <strong>thread graphique unique</strong> de Swing. Il traite les événements et effectue le
+        rendu. Swing n'étant pas thread-safe, tout composant doit être créé et modifié sur l'EDT.
+        <span class="texte-petit">(§1.4.2)</span>
+      </dd>
+    </div>
+
+    <div style="background:var(--blanc);border:1px solid var(--gris-200);border-radius:10px;padding:.9rem 1rem;margin-bottom:.7rem">
+      <dt style="font-weight:700;color:var(--bleu-800)">Modèle (au sens de Swing)</dt>
+      <dd style="margin:.3rem 0 0">
+        Objet qui porte les <strong>données</strong> d'un composant, indépendamment de son rendu :
+        <code>TableModel</code>, <code>ListModel</code>, <code>ComboBoxModel</code>,
+        <code>ButtonModel</code>. <span class="texte-petit">(§1.3.3)</span>
+      </dd>
+    </div>
+
+    <div style="background:var(--blanc);border:1px solid var(--gris-200);border-radius:10px;padding:.9rem 1rem;margin-bottom:.7rem">
+      <dt style="font-weight:700;color:var(--bleu-800)">UI delegate</dt>
+      <dd style="margin:.3rem 0 0">
+        Objet qui assure le <strong>rendu</strong> d'un composant, fourni par le Look and Feel. Le
+        composant délègue son apparence à ce dessinateur. <span class="texte-petit">(§1.3.3)</span>
+      </dd>
+    </div>
+
+    <div style="background:var(--blanc);border:1px solid var(--gris-200);border-radius:10px;padding:.9rem 1rem;margin-bottom:.7rem">
+      <dt style="font-weight:700;color:var(--bleu-800)">Look and Feel</dt>
+      <dd style="margin:.3rem 0 0">
+        Jeu complet d'apparences qui définit le dessin de tous les composants. Se choisit
+        <strong>avant</strong> de créer les composants. <span class="texte-petit">(§1.7.2)</span>
+      </dd>
+    </div>
+
+    <div style="background:var(--blanc);border:1px solid var(--gris-200);border-radius:10px;padding:.9rem 1rem;margin-bottom:.7rem">
+      <dt style="font-weight:700;color:var(--bleu-800)">Viewport</dt>
+      <dd style="margin:.3rem 0 0">
+        Partie d'un <code>JScrollPane</code> qui affiche « uniquement la portion visible » du composant
+        à faire défiler. <span class="texte-petit">(§1.5.2)</span>
+      </dd>
+    </div>
+
+    <div style="background:var(--blanc);border:1px solid var(--gris-200);border-radius:10px;padding:.9rem 1rem;margin-bottom:.7rem">
+      <dt style="font-weight:700;color:var(--bleu-800)">Renderer (de cellule)</dt>
+      <dd style="margin:.3rem 0 0">
+        Objet qui <strong>fournit un composant</strong> (souvent un <code>JLabel</code>) que la table
+        utilise pour peindre une cellule. Ce composant est <strong>réutilisé</strong> d'une cellule à
+        l'autre. <span class="texte-petit">(§1.11.3)</span>
+      </dd>
+    </div>
+
+    <div style="background:var(--blanc);border:1px solid var(--gris-200);border-radius:10px;padding:.9rem 1rem">
+      <dt style="font-weight:700;color:var(--bleu-800)">Anti-pattern du positionnement absolu</dt>
+      <dd style="margin:.3rem 0 0">
+        Fixer la position des composants en pixels avec <code>setLayout(null)</code> +
+        <code>setBounds</code>. Produit un « écran figé » que le changement de DPI, de police ou de
+        langue casse. <span class="texte-petit">(§1.6.7)</span>
+      </dd>
+    </div>
+  </dl>
+</section>
+
+<!-- ================================================================ -->
+<!-- ③ VOCABULAIRE                                                     -->
+<!-- ================================================================ -->
+<section id="r3">
+  <h2><span class="num-section">③</span> Vocabulaire anglais et technique</h2>
+
+  <p>
+    Les noms de l'API sont en anglais. Voici les termes qui reviennent le plus, avec leur sens précis
+    <strong>dans ce cours</strong>.
+  </p>
+
+  <div class="tableau-defilant">
+    <table>
+      <thead><tr><th>Terme</th><th>Traduction</th><th>Sens exact dans Swing</th></tr></thead>
+      <tbody>
+        <tr><td><code>frame</code></td><td>cadre, fenêtre</td><td>Fenêtre à part entière avec bordures et boutons du système</td></tr>
+        <tr><td><code>panel</code></td><td>panneau</td><td>Zone rectangulaire sans décoration, qui sert à regrouper</td></tr>
+        <tr><td><code>pane</code></td><td>volet</td><td>Composant qui en structure un autre : <code>contentPane</code>, <code>JScrollPane</code>, <code>JTabbedPane</code></td></tr>
+        <tr><td><code>layout</code></td><td>disposition</td><td>Répartition des composants dans un conteneur</td></tr>
+        <tr><td><code>constraint</code></td><td>contrainte</td><td>Règle imposée à un composant dans un layout (surtout <code>GridBagConstraints</code>)</td></tr>
+        <tr><td><code>gap</code></td><td>espacement</td><td>Pixels entre deux composants ou deux régions</td></tr>
+        <tr><td><code>insets</code></td><td>marges</td><td>Marges autour d'un composant : <code>new Insets(haut, gauche, bas, droite)</code></td></tr>
+        <tr><td><code>anchor</code></td><td>ancrage</td><td>Point d'attache d'un composant dans une cellule plus grande que lui</td></tr>
+        <tr><td><code>fill</code></td><td>remplissage</td><td>Comment un composant occupe sa cellule : <code>NONE</code>, <code>HORIZONTAL</code>, <code>VERTICAL</code>, <code>BOTH</code></td></tr>
+        <tr><td><code>weight</code></td><td>poids</td><td>Part de l'espace <em>supplémentaire</em> qu'un composant absorbe</td></tr>
+        <tr><td><code>preferred size</code></td><td>taille préférée</td><td>La taille « naturelle » d'un composant, calculée d'après son contenu</td></tr>
+        <tr><td><code>strut</code></td><td>étai</td><td>Espace <strong>fixe</strong> dans un <code>BoxLayout</code></td></tr>
+        <tr><td><code>glue</code></td><td>colle</td><td>Espace <strong>extensible</strong> qui absorbe le jeu disponible</td></tr>
+        <tr><td><code>viewport</code></td><td>fenêtre de visualisation</td><td>Zone visible d'un contenu défilant</td></tr>
+        <tr><td><code>renderer</code></td><td>moteur de rendu</td><td>Objet qui dessine une cellule (ou un élément de liste)</td></tr>
+        <tr><td><code>sorter</code></td><td>trieur</td><td>Objet qui trie et filtre les lignes d'une table</td></tr>
+        <tr><td><code>filter</code></td><td>filtre</td><td>Règle qui décide quelles lignes sont affichées</td></tr>
+        <tr><td><code>row index</code></td><td>indice de ligne</td><td>Numéro d'une ligne — <strong>de vue</strong> ou <strong>de modèle</strong>, à ne pas confondre</td></tr>
+        <tr><td><code>opaque</code></td><td>opaque</td><td>Propriété qui décide si le fond d'un composant est peint</td></tr>
+        <tr><td><code>border</code></td><td>bordure</td><td>Décoration du pourtour, qui sert aussi de marge (<code>EmptyBorder</code>)</td></tr>
+        <tr><td><code>titled border</code></td><td>bordure titrée</td><td>Cadre avec un libellé, qui matérialise une zone logique</td></tr>
+        <tr><td><code>tooltip</code></td><td>info-bulle</td><td>Texte affiché au survol</td></tr>
+        <tr><td><code>modal</code></td><td>modal</td><td>Une fenêtre modale bloque sa fenêtre parente tant qu'elle est ouverte</td></tr>
+        <tr><td><code>accelerator</code></td><td>raccourci</td><td>Combinaison clavier déclenchant une <code>Action</code> (ex. <code>Ctrl+S</code>)</td></tr>
+        <tr><td><code>dispatch</code></td><td>distribution</td><td>Le fait de remettre un événement à son destinataire — d'où « Event <strong>Dispatch</strong> Thread »</td></tr>
+        <tr><td><code>repaint / revalidate</code></td><td>redessiner / revalider</td><td><code>repaint</code> redemande le dessin ; <code>revalidate</code> redemande le calcul de la mise en page</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">Deux termes à ne pas traduire de travers</span>
+    <p>
+      <strong><code>weight</code> n'est pas un pourcentage.</strong> C'est un poids relatif : deux
+      colonnes à <code>weightx = 1.0</code> se partagent l'espace à parts égales, mais si l'une passe à
+      <code>2.0</code>, elle reçoit les deux tiers.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong><code>opaque</code> ne veut pas dire « visible »</strong>, mais « peint son propre fond ».
+      Un <code>JLabel</code> non opaque laisse voir le fond de son parent, même s'il est parfaitement
+      visible.
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<!-- ④ SYNTAXES                                                        -->
+<!-- ================================================================ -->
+<section id="r4">
+  <h2><span class="num-section">④</span> Syntaxes à connaître par cœur</h2>
+
+  <p>
+    Douze fragments. Ce ne sont pas des exemples : ce sont les formes exactes à savoir écrire sans
+    hésiter.
+  </p>
+
+  <h3>1. Le squelette d'une application Swing</h3>
+  <div class="bloc-code" data-lang="java" data-origine="page">
+    <div class="entete-code"><span class="nom-fichier">Structure minimale</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>public class MonAppli {
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -&gt; {
+            JFrame f = new JFrame("Titre");
+            f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            f.setSize(600, 400);
+            f.setLocationRelativeTo(null);
+            f.add(contenu, BorderLayout.CENTER);
+            f.setVisible(true);              // EN DERNIER
+        });
+    }
+}</code></pre>
+  </div>
+
+  <h3>2. Les six layouts</h3>
+  <div class="bloc-code" data-lang="text" data-origine="page">
+    <div class="entete-code"><span class="nom-fichier">Les six signatures</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>new FlowLayout(FlowLayout.LEFT, 8, 8)
+new BorderLayout(8, 8)
+new GridLayout(4, 4, 5, 5)
+new BoxLayout(conteneur, BoxLayout.Y_AXIS)     // le conteneur en 1er argument !
+new CardLayout()                                // puis cartes.show(contenu, "NOM")
+new GridBagLayout()                             // puis add(comp, contraintes)</code></pre>
+  </div>
+
+  <h3>3. Ajouter dans un BorderLayout</h3>
+  <div class="bloc-code" data-lang="text" data-origine="page">
+    <div class="entete-code"><span class="nom-fichier">Cinq régions</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>f.add(entete,  BorderLayout.NORTH);
+f.add(menu,    BorderLayout.WEST);
+f.add(tableau, BorderLayout.CENTER);   // prend TOUT l'espace restant
+f.add(statut,  BorderLayout.SOUTH);
+f.add(outils,  BorderLayout.EAST);</code></pre>
+  </div>
+
+  <h3>4. GridBagLayout avec une fabrique de contraintes</h3>
+  <div class="bloc-code" data-lang="java" data-origine="page">
+    <div class="entete-code"><span class="nom-fichier">La forme à retenir</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>private void ajouter(JPanel form, Component comp, int x, int y,
+                     double weightx, int fill, int anchor) {
+    GridBagConstraints c = new GridBagConstraints();   // NEUVE à chaque appel
+    c.gridx = x;  c.gridy = y;
+    c.weightx = weightx;
+    c.fill = fill;
+    c.anchor = anchor;
+    c.insets = new Insets(4, 4, 4, 4);
+    form.add(comp, c);
+}</code></pre>
+  </div>
+
+  <h3>5. BoxLayout : strut et glue</h3>
+  <div class="bloc-code" data-lang="text" data-origine="page">
+    <div class="entete-code"><span class="nom-fichier">Espaces fixe et extensible</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>colonne.add(Box.createVerticalStrut(8));   // FIXE : 8 px
+colonne.add(Box.createVerticalGlue());     // EXTENSIBLE : absorbe le reste
+
+// Pour un axe horizontal
+ligne.add(Box.createHorizontalStrut(8));
+ligne.add(Box.createHorizontalGlue());</code></pre>
+  </div>
+
+  <h3>6. CardLayout</h3>
+  <div class="bloc-code" data-lang="java" data-origine="page">
+    <div class="entete-code"><span class="nom-fichier">Trois lignes, dans l'ordre</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>private static final String ECRAN_A = "A";     // constante !
+CardLayout cartes = new CardLayout();
+JPanel contenu = new JPanel(cartes);
+contenu.add(panneauA, ECRAN_A);
+cartes.show(contenu, ECRAN_A);                  // le LAYOUT reçoit le CONTENEUR</code></pre>
+  </div>
+
+  <h3>7. JScrollPane</h3>
+  <div class="bloc-code" data-lang="text" data-origine="page">
+    <div class="entete-code"><span class="nom-fichier">Le composant au constructeur</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>JScrollPane sp = new JScrollPane(zone);
+// équivalent explicite :  sp.setViewportView(zone);
+// ❌ JAMAIS :            sp.add(zone);</code></pre>
+  </div>
+
+  <h3>8. paintComponent</h3>
+  <div class="bloc-code" data-lang="java" data-origine="page">
+    <div class="entete-code"><span class="nom-fichier">Les trois obligations</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>@Override
+protected void paintComponent(Graphics g) {
+    super.paintComponent(g);                  // OBLIGATOIRE en premier
+    Graphics2D g2 = (Graphics2D) g;
+    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON);
+    g2.setColor(couleur);
+    g2.fillRect(x, y, largeur, hauteur);
+    g2.drawString("texte", x, ligneDeBase);
+}
+
+// Après tout changement de donnée :
+repaint();</code></pre>
+  </div>
+
+  <h3>9. Un modèle de table sur mesure</h3>
+  <div class="bloc-code" data-lang="java" data-origine="page">
+    <div class="entete-code"><span class="nom-fichier">Les trois méthodes obligatoires + deux utiles</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>public class MonModele extends AbstractTableModel {
+    @Override public int getRowCount()          { return donnees.size(); }
+    @Override public int getColumnCount()       { return COLONNES.length; }
+    @Override public Object getValueAt(int l, int c) { /* ... */ }
+    @Override public String getColumnName(int c)     { return COLONNES[c]; }
+    @Override public Class&lt;?&gt; getColumnClass(int c)  { return Integer.class; }
+
+    public void recharger() { fireTableDataChanged(); }   // NE PAS OUBLIER
+}</code></pre>
+  </div>
+
+  <h3>10. Après un tri : la conversion</h3>
+  <div class="bloc-code" data-lang="text" data-origine="page">
+    <div class="entete-code"><span class="nom-fichier">Le réflexe indispensable</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>int ligneVue = table.getSelectedRow();
+if (ligneVue == -1) return;                       // TOUJOURS tester -1
+int ligneModele = table.convertRowIndexToModel(ligneVue);
+int id = (int) table.getModel().getValueAt(ligneModele, 0);</code></pre>
+  </div>
+
+  <h3>11. Une Action partagée</h3>
+  <div class="bloc-code" data-lang="java" data-origine="page">
+    <div class="entete-code"><span class="nom-fichier">Menu + barre d'outils + raccourci</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>Action a = new AbstractAction("Enregistrer") {
+    @Override public void actionPerformed(ActionEvent e) { enregistrer(); }
+};
+a.putValue(Action.ACCELERATOR_KEY,
+        KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK));
+a.setEnabled(false);           // désactive partout à la fois</code></pre>
+  </div>
+
+  <h3>12. La validation</h3>
+  <div class="bloc-code" data-lang="text" data-origine="page">
+    <div class="entete-code"><span class="nom-fichier">Les trois règles ensemble</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>if (nom.length() &lt; 2) {
+    champ.setBorder(BorderFactory.createLineBorder(Color.RED, 2));   // bordure
+    message.setText("Le nom doit contenir au moins 2 caractères.");  // + TEXTE
+    champ.requestFocusInWindow();                                    // + focus
+    return false;
+}
+champ.setBorder(BORDURE_NORMALE);      // et RESTAURER quand c'est corrigé</code></pre>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<!-- ⑤ DIFFÉRENCES                                                     -->
+<!-- ================================================================ -->
+<section id="r5">
+  <h2><span class="num-section">⑤</span> Différences à ne pas confondre</h2>
+
+  <p>
+    Ces distinctions sont les plus souvent demandées, parce qu'elles séparent ceux qui ont compris de
+    ceux qui ont mémorisé.
+  </p>
+
+  <div class="tableau-defilant">
+    <table>
+      <caption>Les six confusions les plus fréquentes</caption>
+      <thead><tr><th></th><th>Ce qui distingue</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>AWT</strong> / <strong>Swing</strong></td>
+          <td>AWT = composants <strong>natifs</strong> (« lourds »), rendu variable selon l'OS.
+              Swing = composants <strong>dessinés par Java</strong> (« légers »), rendu homogène.
+              Repère : <code>J</code> en tête = Swing. <em>Mais les layouts et les écouteurs restent en AWT.</em></td>
+        </tr>
+        <tr>
+          <td><strong><code>JFrame</code></strong> / <strong><code>JPanel</code></strong></td>
+          <td><code>JFrame</code> est une <strong>fenêtre du système</strong> (racine, non ajoutable).
+              <code>JPanel</code> est une <strong>zone</strong> ajoutable, sans décoration, avec son propre layout.</td>
+        </tr>
+        <tr>
+          <td><strong><code>GridLayout</code></strong> / <strong><code>GridBagLayout</code></strong></td>
+          <td><code>GridLayout</code> : cases <strong>toutes identiques</strong>, taille préférée ignorée.
+              <code>GridBagLayout</code> : grille <strong>flexible</strong>, colonnes de largeurs différentes,
+              composant sur plusieurs cellules, pilotée par des contraintes.</td>
+        </tr>
+        <tr>
+          <td><strong><code>BorderLayout</code></strong> / <strong><code>BoxLayout</code></strong></td>
+          <td><code>BorderLayout</code> : <strong>5 régions</strong> géographiques, <code>CENTER</code> absorbe
+              le reste. <code>BoxLayout</code> : <strong>un seul axe</strong>, empilement ou alignement, avec
+              Strut et Glue pour les espaces.</td>
+        </tr>
+        <tr>
+          <td><strong><code>JComboBox</code></strong> / <strong><code>JList</code></strong></td>
+          <td><code>JComboBox</code> : une ligne, déployable, <strong>un seul</strong> choix.
+              <code>JList</code> : tout visible, <strong>sélection multiple</strong> possible.</td>
+        </tr>
+        <tr>
+          <td><strong><code>JSpinner</code></strong> / <strong><code>JSlider</code></strong> / <strong><code>JProgressBar</code></strong></td>
+          <td>Les deux premiers <strong>saisissent</strong> (valeur exacte / valeur approximative).
+              Le troisième <strong>informe</strong> : il ne saisit rien.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Quatre distinctions plus fines</h3>
+  <div class="tableau-defilant">
+    <table>
+      <thead><tr><th></th><th>Différence</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>invokeLater</code> / <code>invokeAndWait</code></td>
+          <td><code>invokeLater</code> <strong>ne bloque pas</strong> l'appelant. <code>invokeAndWait</code>
+              <strong>attend la fin</strong> — et provoque un interblocage s'il est appelé depuis l'EDT.</td>
+        </tr>
+        <tr>
+          <td><code>setLayout(null)</code> / un <code>LayoutManager</code></td>
+          <td>Avec <code>null</code>, <strong>rien ne recalcule</strong> les positions : l'interface est figée.
+              Avec un layout, tout est recalculé à chaque redimensionnement.</td>
+        </tr>
+        <tr>
+          <td><code>repaint()</code> / <code>revalidate()</code></td>
+          <td><code>repaint</code> redemande le <strong>dessin</strong>. <code>revalidate</code> redemande le
+              <strong>calcul de la mise en page</strong>, nécessaire après tout ajout ou retrait de composant.</td>
+        </tr>
+        <tr>
+          <td><code>getPassword()</code> / <code>getText()</code></td>
+          <td><code>getPassword()</code> renvoie un <strong><code>char[]</code></strong>, effaçable.
+              <code>getText()</code> renvoie une <code>String</code> immuable et est <strong>dépréciée</strong>
+              sur <code>JPasswordField</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">La question qui tombe souvent</span>
+    <p>
+      « <strong>Différence entre <code>BorderLayout</code> et <code>GridLayout</code> ?</strong> »
+    </p>
+    <p style="margin-top:.5rem">
+      Réponse structurée : <strong>(1)</strong> BorderLayout a 5 régions nommées, GridLayout une grille
+      régulière. <strong>(2)</strong> BorderLayout respecte les tailles préférées (sauf CENTER qui
+      s'étire), GridLayout les ignore toutes. <strong>(3)</strong> BorderLayout n'accepte qu'un composant
+      par région, GridLayout autant que de cellules.
+    </p>
+    <p style="margin-top:.5rem">
+      Trois différences, dans cet ordre, c'est une réponse complète.
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<!-- ⑥ PIÈGES                                                          -->
+<!-- ================================================================ -->
+<section id="r6">
+  <h2><span class="num-section">⑥</span> Les pièges</h2>
+
+  <p>
+    Douze pièges, classés du plus fréquent au plus subtil. Chacun a été rencontré dans les exercices ou
+    dans le programme intégrateur.
+  </p>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">⚠️ Piège 1 — <code>CENTER</code> prend tout l'espace restant</span>
+    <p>
+      Dans un <code>BorderLayout</code>, un composant placé en <code>CENTER</code> s'étire dans les deux
+      directions. Un tableau dans <code>CENTER</code> grandit démesurément quand on agrandit la fenêtre.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Solution :</strong> le placer dans un <code>JPanel</code> intermédiaire si l'on veut
+      contrôler sa taille, ou accepter l'étirement (c'est souvent ce qu'on veut pour un tableau).
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">⚠️ Piège 2 — un seul composant par région</span>
+    <p>
+      Deux <code>add()</code> dans <code>BorderLayout.NORTH</code> : <strong>le second remplace le
+      premier</strong>, sans aucune erreur.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Solution :</strong> regrouper dans un <code>JPanel</code> (généralement en
+      <code>FlowLayout</code>), puis ajouter ce panneau.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">⚠️ Piège 3 — <code>setVisible(true)</code> avant <code>add()</code></span>
+    <p>
+      La fenêtre apparaît vide, et l'ajout ultérieur n'a aucun effet visible.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Solution :</strong> afficher en dernier. Si c'est déjà fait, appeler
+      <code>revalidate()</code> puis <code>repaint()</code>.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">⚠️ Piège 4 — <code>sp.add(composant)</code> au lieu du constructeur</span>
+    <p>
+      Les barres de défilement apparaissent mais <strong>ne défilent rien</strong> : le composant n'est
+      pas dans le viewport.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Solution :</strong> <code>new JScrollPane(composant)</code> ou
+      <code>sp.setViewportView(composant)</code>.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">⚠️ Piège 5 — oublier <code>super.paintComponent(g)</code></span>
+    <p>
+      L'ancien dessin n'est jamais effacé : les formes <strong>s'empilent</strong> à chaque repeint et
+      l'écran devient un brouillon.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Solution :</strong> l'appeler en <strong>première instruction</strong>, toujours.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">⚠️ Piège 6 — oublier <code>repaint()</code> ou <code>fireTableDataChanged()</code></span>
+    <p>
+      La donnée change en mémoire, mais l'affichage ne bouge pas. <strong>Aucune erreur n'est
+      signalée.</strong>
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Solution :</strong> <code>repaint()</code> après un changement d'état du dessin ;
+      <code>fireTableDataChanged()</code> (ou <code>fireTableRows…</code>) après un changement de données
+      de table.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">⚠️ Piège 7 — <code>GridBagConstraints</code> réutilisé sans réinitialisation</span>
+    <p>
+      L'objet conserve ses valeurs d'un composant au suivant : un <code>weightx</code> oublié étire le
+      composant suivant. Le formulaire devient incohérent, apparemment au hasard.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Solution :</strong> fabriquer une <strong>nouvelle instance</strong> à chaque
+      <code>add()</code>.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">⚠️ Piège 8 — <code>ButtonGroup</code> confondu avec un conteneur</span>
+    <p>
+      Ajouter les boutons radio au <code>ButtonGroup</code> ne les affiche pas : il est
+      <strong>invisible</strong>. L'interface reste vide alors que le code « fonctionne ».
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Solution :</strong> <code>groupe.add(bouton)</code> <strong>et</strong>
+      <code>panneau.add(bouton)</code>. Deux opérations, deux objets différents.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">⚠️ Piège 9 — le renderer qui garde sa couleur</span>
+    <p>
+      Le composant du renderer est <strong>réutilisé</strong> pour toutes les cellules. Sans remise à
+      l'état neutre, la couleur d'une cellule « colle » aux suivantes.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Solution :</strong> toujours un <code>else</code> qui remet
+      <code>Color.WHITE</code>, et toujours tester <code>selectionne</code> avant de changer le fond.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">⚠️⚠️ Piège 10 — <code>convertRowIndexToModel</code> oublié après un tri</span>
+    <p>
+      La ligne affichée n'est plus la ligne du modèle. Le code supprime ou modifie <strong>le mauvais
+      enregistrement</strong> — et seulement après que l'utilisateur a trié le tableau.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Solution :</strong> convertir avant toute opération, et tester
+      <code>getSelectedRow() == -1</code> en premier.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">⚠️ Piège 11 — <code>CENTER</code> / <code>EAST</code> écrits en chaîne</span>
+    <p>
+      <code>add(comp, "Center")</code> fonctionne historiquement, mais une faute de frappe place le
+      composant en <code>CENTER</code> par défaut, ou l'ignore silencieusement.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Solution :</strong> utiliser les constantes <code>BorderLayout.CENTER</code>. Le compilateur
+      vérifie alors votre orthographe.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">⚠️ Piège 12 — <code>HIDE_ON_CLOSE</code> par défaut</span>
+    <p>
+      Sans <code>setDefaultCloseOperation</code>, fermer la fenêtre la <strong>masque</strong> seulement :
+      la JVM continue de tourner et le processus reste vivant.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Solution :</strong> <code>EXIT_ON_CLOSE</code> (application à fenêtre unique), ou
+      <code>DO_NOTHING_ON_CLOSE</code> + un écouteur pour demander confirmation.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">⚠️ Piège 12 bis — un champ qui reste rouge</span>
+    <p>
+      La validation colore le champ en rouge mais ne <strong>restaure jamais</strong> la bordure normale :
+      même corrigé, le champ reste signalé.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Solution :</strong> mémoriser la bordure d'origine dans une constante, et l'appliquer dans
+      la branche « valide ».
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<!-- ⑦ RÉFLEXES                                                        -->
+<!-- ================================================================ -->
+<section id="r7">
+  <h2><span class="num-section">⑦</span> Les réflexes</h2>
+
+  <p>
+    Huit habitudes qui font gagner du temps, en exercice comme en projet.
+  </p>
+
+  <div class="tableau-defilant">
+    <table>
+      <thead><tr><th>#</th><th>Situation</th><th>Réflexe</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>« Mon interface ne ressemble à rien »</td>
+          <td><strong>Dessiner d'abord sur papier</strong> les zones, puis décider quel conteneur portera quelle zone. Le code vient après.</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>« Rien ne s'affiche »</td>
+          <td>Vérifier dans l'ordre : <code>setVisible(true)</code> présent ? des composants ajoutés ? une taille définie ou <code>pack()</code> ?</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>« Une fenêtre vide »</td>
+          <td><code>setVisible(true)</code> placé avant les <code>add()</code> ?</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>« Le composant a disparu »</td>
+          <td>Deux <code>add()</code> dans la même région d'un <code>BorderLayout</code> ?</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>« Les barres de défilement ne défilent rien »</td>
+          <td>Le contenu est-il passé au <strong>constructeur</strong> du <code>JScrollPane</code> ?</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>« La donnée change mais l'affichage non »</td>
+          <td><code>repaint()</code> pour un dessin, <code>fireTableDataChanged()</code> pour une table.</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td>« La fenêtre ne répond plus »</td>
+          <td>Un traitement long dans un écouteur : l'EDT est bloqué. (Solution : chapitre 2.)</td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td>« La suppression touche le mauvais enregistrement »</td>
+          <td>Le tableau est-il trié ? <code>convertRowIndexToModel</code> oublié.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Les réflexes de rédaction</h3>
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">Avant de rendre un code d'interface</span>
+    <ol style="margin:.3rem 0 0">
+      <li><strong>Redimensionner la fenêtre</strong> dans tous les sens : c'est le test qui révèle un layout mal choisi.</li>
+      <li><strong>Saisir des valeurs fausses</strong> partout : champ vide, lettres dans un nombre, très long texte.</li>
+      <li><strong>Cliquer sur tout</strong> : chaque bouton fait-il exactement ce qu'il annonce ?</li>
+      <li><strong>Trier le tableau</strong> puis réessayer les actions : c'est le test qui révèle le piège n°10.</li>
+      <li><strong>Fermer la fenêtre</strong> : le programme s'arrête-t-il vraiment ?</li>
+    </ol>
+  </div>
+
+  <div class="encadre encadre--remarque">
+    <span class="titre-encadre">Un réflexe de vocabulaire</span>
+    <p>
+      Dans une copie, écrivez <strong><code>JPanel</code></strong>, <strong><code>BorderLayout</code></strong>,
+      <strong><code>paintComponent</code></strong> avec la casse exacte. Une réponse juste avec une
+      casse fausse donne une impression de flou — et un correcteur peut légitimement hésiter.
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<!-- ⑧ QUESTIONS PROBABLES                                             -->
+<!-- ================================================================ -->
+<section id="r8">
+  <h2><span class="num-section">⑧</span> Questions probables</h2>
+
+  <p>
+    Quinze questions, avec la <strong>réponse attendue</strong>. Les corrections masquées de la page
+    d'évaluation s'appuient sur les mêmes éléments.
+  </p>
+
+  <details class="niveau niveau--2" id="q1">
+    <summary>Q1 — Quels sont les quatre principes ergonomiques d'une IHM ?</summary>
+    <div class="contenu">
+      <p>
+        <strong>Visibilité</strong> (l'utilisateur comprend ce qui est possible),
+        <strong>cohérence</strong> (mêmes mots, couleurs et comportements),
+        <strong>retour</strong> (chaque action produit une confirmation ou un message),
+        <strong>prévention</strong> (guider la saisie plutôt que corriger trop tard).
+      </p>
+      <p class="texte-petit">Source : diapo 11.</p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="q2">
+    <summary>Q2 — Quelle est la différence entre AWT et Swing ?</summary>
+    <div class="contenu">
+      <p>
+        AWT (<code>java.awt</code>) fournit des composants <strong>natifs</strong>, dits « lourds »,
+        car associés à des pairs du système d'exploitation : le rendu dépend de l'OS. Swing
+        (<code>javax.swing</code>) fournit des composants <strong>légers, dessinés par Java</strong> :
+        le rendu est homogène partout.
+      </p>
+      <p>
+        Swing <strong>hérite</strong> d'AWT les <strong>layouts</strong>, le <strong>modèle
+        événementiel</strong> et les classes de base (<code>Container</code>, <code>Color</code>,
+        <code>Font</code>…). Un programme Swing importe donc toujours <code>java.awt</code>.
+      </p>
+      <p class="texte-petit">Source : diapo 13.</p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="q3">
+    <summary>Q3 — Comment reconnaître un composant Swing d'un composant AWT ?</summary>
+    <div class="contenu">
+      <p><strong>Un composant Swing commence par <code>J</code> ; un composant AWT n'en a pas.</strong></p>
+      <p>
+        <code>Frame</code> (AWT) / <code>JFrame</code> (Swing) · <code>Button</code> / <code>JButton</code> ·
+        <code>Label</code> / <code>JLabel</code> · <code>TextField</code> / <code>JTextField</code>.
+      </p>
+      <p>
+        <strong>Limite de la règle :</strong> les layouts (<code>FlowLayout</code>,
+        <code>BorderLayout</code>) et les écouteurs (<code>ActionListener</code>) sont en AWT et
+        s'utilisent tels quels en Swing.
+      </p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="q4">
+    <summary>Q4 — Décrivez l'architecture d'une application Swing.</summary>
+    <div class="contenu">
+      <p>
+        C'est un <strong>arbre</strong>. À la racine, un conteneur de haut niveau
+        (<code>JFrame</code>, <code>JDialog</code>). Son <code>contentPane</code> reçoit le contenu. À
+        l'intérieur, des <strong>conteneurs intermédiaires</strong> (<code>JPanel</code>,
+        <code>JScrollPane</code>, <code>JTabbedPane</code>, <code>JSplitPane</code>), chacun avec
+        <strong>son propre layout</strong>. Au bout des branches, des <strong>composants feuilles</strong>
+        (<code>JLabel</code>, <code>JButton</code>, <code>JTable</code>…), qui n'ont pas d'enfants.
+      </p>
+      <p class="texte-petit">Source : diapos 14 et 15.</p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="q5">
+    <summary>Q5 — Qu'est-ce que le MVC dans Swing ?</summary>
+    <div class="contenu">
+      <p>
+        Une séparation entre les <strong>données</strong> (le <em>model</em>, par exemple
+        <code>TableModel</code> ou <code>ListModel</code>), la <strong>représentation</strong> (la
+        <em>view</em>, fournie par l'UI delegate du Look and Feel) et l'<strong>interaction</strong>
+        (les <em>écouteurs</em> et <em>actions</em>).
+      </p>
+      <p>
+        Bénéfice : « même modèle, plusieurs vues possibles ». Une modification du modèle se propage à
+        toutes les vues qui l'observent.
+      </p>
+      <p>
+        <strong>Nuance :</strong> Swing applique un MVC <em>adapté</em> — la vue et le contrôleur y sont
+        fusionnés dans le composant. Seul le modèle est réellement séparé.
+      </p>
+      <p class="texte-petit">Source : diapo 16.</p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="q6">
+    <summary>Q6 — Qu'est-ce que l'EDT et pourquoi est-ce important ?</summary>
+    <div class="contenu">
+      <p>
+        L'<strong>Event Dispatch Thread</strong> est le thread graphique unique de Swing. Swing n'étant
+        pas thread-safe, <strong>les composants doivent être créés et modifiés sur l'EDT</strong>. On y
+        accède par <code>SwingUtilities.invokeLater(...)</code>.
+      </p>
+      <p>
+        Conséquence critique : <strong>une requête SQL ou réseau sur l'EDT fige la fenêtre</strong>. La
+        règle de diagnostic : si la fenêtre « ne répond plus », chercher un traitement long dans un
+        écouteur.
+      </p>
+      <p class="texte-petit">Source : diapo 18.</p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="q7">
+    <summary>Q7 — Citez les six gestionnaires de disposition et leur usage.</summary>
+    <div class="contenu">
+      <div class="tableau-defilant">
+        <table>
+          <thead><tr><th>Layout</th><th>Principe</th><th>Usage</th></tr></thead>
+          <tbody>
+            <tr><td><code>FlowLayout</code></td><td>À la suite, retour à la ligne</td><td>Barre de boutons</td></tr>
+            <tr><td><code>BorderLayout</code></td><td>5 régions, CENTER prend le reste</td><td>Fenêtre principale</td></tr>
+            <tr><td><code>GridLayout</code></td><td>Grille uniforme</td><td>Pavé numérique</td></tr>
+            <tr><td><code>BoxLayout</code></td><td>Un seul axe</td><td>Formulaire vertical</td></tr>
+            <tr><td><code>CardLayout</code></td><td>Une carte visible</td><td>Assistant, multi-écrans</td></tr>
+            <tr><td><code>GridBagLayout</code></td><td>Grille flexible avec contraintes</td><td>Formulaire adaptable</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="texte-petit">Source : diapo 23. Ces six lignes sont le tableau le plus probable de l'interrogation.</p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="q8">
+    <summary>Q8 — Comment obtenir une mise en page complexe ?</summary>
+    <div class="contenu">
+      <p>
+        <strong>Des <code>JPanel</code> imbriqués avec plusieurs <code>LayoutManager</code>s.</strong>
+      </p>
+      <p>
+        La raison : un conteneur n'a qu'<strong>un seul</strong> layout actif. Pour combiner plusieurs
+        dispositions, il faut plusieurs conteneurs.
+      </p>
+      <p class="texte-petit">C'est la question d'autoévaluation du chapitre (diapo 49).</p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="q9">
+    <summary>Q9 — Pourquoi éviter <code>setLayout(null)</code> ?</summary>
+    <div class="contenu">
+      <p>
+        Parce que les positions sont figées en pixels : le changement de <strong>DPI</strong>, de
+        <strong>police</strong> ou de <strong>langue</strong> casse toute la mise en page. Le résultat
+        est un « écran figé ». De plus, le redimensionnement de la fenêtre n'a plus aucun effet.
+      </p>
+      <p class="texte-petit">Source : diapo 31, qualifié d'anti-pattern par le support.</p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="q10">
+    <summary>Q10 — Que doit-on faire en premier dans <code>paintComponent</code> ?</summary>
+    <div class="contenu">
+      <p>
+        <strong>Appeler <code>super.paintComponent(g)</code>.</strong> Sans cela, l'ancien dessin n'est
+        jamais effacé et les formes s'accumulent à chaque cycle de peinture.
+      </p>
+      <p>
+        Ensuite, <code>(Graphics2D) g</code> pour l'API avancée, puis le lissage, puis le dessin.
+        Et <code>repaint()</code> après toute modification de données.
+      </p>
+      <p class="texte-petit">Source : diapo 34.</p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="q11">
+    <summary>Q11 — Différence entre <code>JCheckBox</code> et <code>JRadioButton</code> ?</summary>
+    <div class="contenu">
+      <p>
+        <code>JCheckBox</code> permet une sélection <strong>multiple</strong> : 0, 1 ou plusieurs cases.
+        <code>JRadioButton</code> est <strong>exclusif</strong> : un seul bouton du groupe peut être
+        sélectionné, et l'exclusivité est assurée par un <strong><code>ButtonGroup</code></strong>.
+      </p>
+      <p>
+        Point essentiel : le <code>ButtonGroup</code> est <strong>invisible</strong>. Les boutons doivent
+        <strong>aussi</strong> être ajoutés au panneau pour s'afficher.
+      </p>
+      <p class="texte-petit">Source : diapo 38.</p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="q12">
+    <summary>Q12 — Comment alimenter un <code>JTable</code>, et pourquoi un modèle sur mesure ?</summary>
+    <div class="contenu">
+      <p>
+        Le plus simple est <code>DefaultTableModel</code>. Le plus correct est
+        <code>AbstractTableModel</code>, qui demande d'implémenter <code>getRowCount()</code>,
+        <code>getColumnCount()</code> et <code>getValueAt()</code>.
+      </p>
+      <p><strong>Pourquoi le modèle sur mesure :</strong></p>
+      <ul style="margin:.3rem 0 0">
+        <li>il conserve les <strong>objets métier</strong> et non des chaînes ;</li>
+        <li><code>getColumnClass()</code> rend le <strong>tri numérique correct</strong> (sinon « 100 » se classe avant « 9 ») ;</li>
+        <li><code>isCellEditable()</code> garantit la <strong>lecture seule</strong> ;</li>
+        <li>on peut récupérer l'objet d'une ligne sans le reconstituer.</li>
+      </ul>
+      <p class="texte-petit">Source : diapos 41 et 42.</p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="q13">
+    <summary>Q13 — Que faut-il faire avant toute opération sur un tableau trié ?</summary>
+    <div class="contenu">
+      <p>
+        <strong>Convertir l'indice de vue en indice de modèle</strong> avec
+        <code>table.convertRowIndexToModel(ligneVue)</code>, et <strong>tester
+        <code>getSelectedRow() == -1</code></strong> au préalable.
+      </p>
+      <p>
+        Sinon, après un tri, l'opération porte sur un autre enregistrement que celui sélectionné — sans
+        aucune erreur signalée.
+      </p>
+      <p class="texte-petit">Source : diapo 42, signalé comme « piège ».</p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="q14">
+    <summary>Q14 — Quelles sont les trois exigences d'une bonne validation ?</summary>
+    <div class="contenu">
+      <ol style="margin:.2rem 0 0">
+        <li>Un message <strong>précis</strong> — pas « erreur de saisie », mais ce qui est attendu.</li>
+        <li><code>requestFocusInWindow()</code> sur le champ fautif, pour placer le curseur.</li>
+        <li>Une bordure rouge <strong>et</strong> un texte — <strong>jamais la couleur seule</strong>
+          <span class="texte-petit">(exigence d'accessibilité ; la diapo 45 applique les deux,
+          sans l'énoncer sous cette forme)</span>.</li>
+      </ol>
+      <p style="margin-top:.5rem">
+        <strong>Pourquoi la couleur seule est insuffisante :</strong> un daltonien peut ne pas la
+        distinguer, et une couleur ne dit pas <em>ce qui</em> est faux.
+      </p>
+      <p class="texte-petit">Source : diapo 45.</p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="q15">
+    <summary>Q15 — Pourquoi utiliser une classe <code>Action</code> plutôt qu'un <code>ActionListener</code> ?</summary>
+    <div class="contenu">
+      <p>
+        Parce qu'une <code>Action</code> est <strong>réutilisable</strong> : le même objet peut alimenter
+        un élément de menu, un bouton de barre d'outils et un raccourci clavier, avec un libellé, une
+        icône et un état d'activation <strong>partagés</strong>.
+      </p>
+      <p>
+        Conséquence : impossible que le menu et la barre d'outils divergent, et un
+        <code>setEnabled(false)</code> désactive les trois à la fois.
+      </p>
+      <p class="texte-petit">Source : diapo 43.</p>
+    </div>
+  </details>
+
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">Comment réviser ces quinze questions</span>
+    <p>
+      Répondez d'abord <strong>à l'écrit, sans regarder</strong>. Puis comparez. La différence entre
+      « je connais » et « je sais formuler » est exactement celle que mesure une épreuve écrite.
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<!-- ⑨ CHECKLIST                                                       -->
+<!-- ================================================================ -->
+<section id="r9">
+  <h2><span class="num-section">⑨</span> Checklist avant l'épreuve</h2>
+
+  <p>
+    Cochez ce que vous savez faire <strong>sans aide</strong>. Ce qui reste non coché indique ce qu'il
+    faut reprendre — et la section correspondante.
+  </p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">A. Concepts</span>
+    <ul style="list-style:none;padding:0;margin:.3rem 0 0">
+      <li>☐ Citer les <strong>4 principes</strong> ergonomiques et le <strong>cycle en 4 étapes</strong> <span class="texte-petit">(§1.1)</span></li>
+      <li>☐ Expliquer la différence <strong>AWT / Swing</strong> et l'héritage des layouts <span class="texte-petit">(§1.2)</span></li>
+      <li>☐ Décrire <strong>l'arbre</strong> d'une interface Swing <span class="texte-petit">(§1.3)</span></li>
+      <li>☐ Expliquer le <strong>MVC adapté</strong> de Swing <span class="texte-petit">(§1.3.3)</span></li>
+      <li>☐ Énoncer les <strong>5 règles de l'EDT</strong> <span class="texte-petit">(§1.4.2)</span></li>
+    </ul>
+  </div>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">B. Layouts</span>
+    <ul style="list-style:none;padding:0;margin:.3rem 0 0">
+      <li>☐ Réciter les <strong>6 layouts</strong> avec principe et usage <span class="texte-petit">(§1.6)</span></li>
+      <li>☐ Savoir lequel est le <strong>défaut</strong> de <code>JPanel</code> et de <code>contentPane</code></li>
+      <li>☐ Expliquer le piège de <strong><code>CENTER</code></strong> et celui du <strong>composant unique par région</strong></li>
+      <li>☐ Distinguer <strong>Strut</strong> (fixe) et <strong>Glue</strong> (extensible)</li>
+      <li>☐ Écrire un <strong><code>GridBagLayout</code></strong> avec une fabrique de contraintes</li>
+      <li>☐ Justifier pourquoi <strong><code>setLayout(null)</code></strong> est un anti-pattern</li>
+    </ul>
+  </div>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">C. Code</span>
+    <ul style="list-style:none;padding:0;margin:.3rem 0 0">
+      <li>☐ Écrire le <strong>squelette complet</strong> d'une fenêtre, dans le bon ordre <span class="texte-petit">(§1.4)</span></li>
+      <li>☐ Écrire un <strong><code>paintComponent</code></strong> avec les trois obligations <span class="texte-petit">(§1.8)</span></li>
+      <li>☐ Écrire un <strong><code>AbstractTableModel</code></strong> complet <span class="texte-petit">(§1.11.2)</span></li>
+      <li>☐ Écrire une <strong><code>Action</code></strong> partagée menu + barre d'outils <span class="texte-petit">(§1.12)</span></li>
+      <li>☐ Écrire une <strong>validation</strong> respectant les trois règles <span class="texte-petit">(§1.14)</span></li>
+      <li>☐ Écrire un <strong><code>CardLayout</code></strong> avec constantes de nom <span class="texte-petit">(§1.6.5)</span></li>
+    </ul>
+  </div>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">D. Pièges</span>
+    <ul style="list-style:none;padding:0;margin:.3rem 0 0">
+      <li>☐ <code>setVisible(true)</code> <strong>en dernier</strong></li>
+      <li>☐ <code>JScrollPane</code> : le composant <strong>au constructeur</strong></li>
+      <li>☐ <code>super.paintComponent(g)</code> <strong>en premier</strong></li>
+      <li>☐ <code>repaint()</code> / <code>fireTableDataChanged()</code> après tout changement</li>
+      <li>☐ <code>ButtonGroup</code> <strong>+</strong> <code>panneau.add()</code></li>
+      <li>☐ <code>convertRowIndexToModel</code> <strong>avant</strong> toute opération sur une table triée</li>
+    </ul>
+  </div>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">E. Avant de rendre une copie</span>
+    <ul style="list-style:none;padding:0;margin:.3rem 0 0">
+      <li>☐ La <strong>casse des noms</strong> d'API est exacte (<code>JPanel</code>, <code>BorderLayout</code>, <code>paintComponent</code>)</li>
+      <li>☐ Chaque affirmation technique peut être <strong>rattachée à une section du cours</strong></li>
+      <li>☐ Les tableaux comparatifs sont <strong>complets</strong> (au moins 3 lignes)</li>
+      <li>☐ Les questions de code comportent un <strong>exemple court</strong>, pas seulement une phrase</li>
+    </ul>
+  </div>
+
+  <div class="encadre encadre--exemple">
+    <span class="titre-encadre">Le dernier mot</span>
+    <p>
+      Si vous ne devez retenir qu'une phrase de tout ce chapitre :
+    </p>
+    <p style="margin-top:.6rem;font-size:1.05rem">
+      <strong>Une interface Swing est un arbre de conteneurs, chacun avec son propre layout, dont les
+      données vivent dans des modèles séparés et dont tout le rendu passe par l'EDT.</strong>
+    </p>
+    <p style="margin-top:.6rem">
+      Tout le reste en découle : les six layouts, <code>paintComponent</code>, <code>JTable</code>,
+      et même la règle « pas de requête SQL sur l'EDT ».
+    </p>
+  </div>
+
+  <nav class="nav-bas" aria-label="Navigation dans le chapitre">
+  <div class="wrap">
+    <a href="programme-integrateur.html">
+      <span class="dir">Page précédente</span>
+      <span class="titre-lien">③ Programme intégrateur</span>
+    </a>
+    <a href="../../index.html">
+      <span class="dir">Accueil</span>
+      <span class="titre-lien">Toutes les fiches</span>
+    </a>
+    <a href="evaluation.html" class="suivant">
+      <span class="dir">Page suivante</span>
+      <span class="titre-lien">⑤ Évaluation notée sur 20</span>
+    </a>
+  </div>
+</nav>
+</section>
+
+</main>
+
+<footer class="pied">
+  <div class="wrap">
+    <p>
+      Chapitre 1 — Révision · source : <code>Cours Partie 1.pdf</code> p. 8-65 et
+      <code>Java_Avancee_IFRI P1.pptx</code> diapos 10-49.
+    </p>
+  </div>
+</footer>
+
+<button type="button" class="retour-haut" aria-label="Revenir en haut">▲</button>
+
+<script src="../assets/js/navigation.js"></script>
+<script src="../assets/js/progression.js"></script>
+</body>
+</html>

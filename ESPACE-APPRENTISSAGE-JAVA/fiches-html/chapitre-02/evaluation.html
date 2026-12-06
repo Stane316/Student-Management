@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapitre 2 — Évaluation notée sur 20 | Espace d'apprentissage Java</title>
+<meta name="description" content="Évaluation du chapitre 2 Événements : 36 questions, 11 types, 4 niveaux, modes entraînement et évaluation, note sur 20, corrections détaillées.">
+<link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body data-page="ch2-evaluation" data-chapitre="2" data-quiz="1">
+
+<div class="barre-lecture" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="wrap">
+    <span class="badge-chapitre">Chapitre 2 · Événements</span>
+    <p class="fil">Évaluation</p>
+    <h1>Évaluation du chapitre 2</h1>
+    <p class="sous-titre">
+      36 questions, 11 types, 4 niveaux. Note sur 20, corrections justifiées, historique
+      et export des résultats.
+    </p>
+  </div>
+</header>
+
+<nav class="nav-chapitre" aria-label="Pages du chapitre 2">
+  <div class="wrap">
+    <a href="cours.html">① Cours</a>
+    <a href="applications.html">② Applications</a>
+    <a href="programme-integrateur.html">③ Programme</a>
+    <a href="revision.html">④ Révision</a>
+    <a href="evaluation.html" aria-current="page">⑤ Évaluation</a>
+  </div>
+</nav>
+
+<main>
+
+<div id="avis-stockage" class="encadre encadre--piege" hidden></div>
+<div class="encadre encadre--exemple" id="avis-quiz" hidden></div>
+
+<!-- ======================= PANNEAU DE CONTRÔLE ======================= -->
+<section id="controles">
+  <h2 class="mt-0">Choisir son mode</h2>
+
+  <div class="quiz-entete">
+    <p id="info-bareme" class="texte-petit" style="margin:0 0 .6rem"></p>
+
+    <div class="quiz-mode" role="group" aria-label="Mode d'évaluation">
+      <button type="button" data-mode="entrainement" aria-pressed="true">
+        Entraînement
+      </button>
+      <button type="button" data-mode="evaluation" aria-pressed="false">
+        Évaluation
+      </button>
+    </div>
+
+    <p id="explication-mode" class="texte-petit" style="margin:0 0 .9rem">
+      Entraînement : chaque question est corrigée dès que vous cliquez sur « Vérifier ».
+      Les indices sont disponibles. Prenez votre temps.
+    </p>
+
+    <div style="display:flex;gap:.7rem;flex-wrap:wrap;align-items:center">
+      <label for="filtre-niveau" style="font-size:.88rem;font-weight:600;color:var(--gris-700)">
+        Niveau :
+      </label>
+      <select id="filtre-niveau"
+              style="padding:.6rem .7rem;border:2px solid var(--gris-200);border-radius:6px;font-size:.9rem;min-height:2.75rem;flex:1 1 12rem">
+        <option value="0">Tous les niveaux (36 questions)</option>
+        <option value="1">Niveau 1 — Connaissance (10 questions · 10 points)</option>
+        <option value="2">Niveau 2 — Compréhension (9 questions · 9 points)</option>
+        <option value="3">Niveau 3 — Application (9 questions · 18 points)</option>
+        <option value="4">Niveau 4 — Analyse (8 questions · 15 points notés + 3 ouvertes)</option>
+      </select>
+    </div>
+
+    <div class="actions-quiz" style="margin:1rem 0 0">
+      <button type="button" class="btn btn--principal" id="btn-demarrer">
+        Commencer la série
+      </button>
+      <button type="button" class="btn btn--secondaire" id="btn-terminer" disabled>
+        Terminer et voir ma note
+      </button>
+    </div>
+  </div>
+
+  <div class="quiz-barre" style="margin-bottom:1.2rem">
+    <div class="barre-progression" aria-hidden="true"><span id="barre-quiz"></span></div>
+    <span id="compteur-quiz">0 / 0 traitée</span>
+  </div>
+
+  <div class="encadre encadre--remarque">
+    <span class="titre-encadre">Les onze types de questions</span>
+    <p style="font-size:.88rem">
+      QCM à réponse unique · QCM à réponses multiples · vrai/faux · appariement · texte à trous ·
+      remise en ordre · lecture de code · détection d'erreur · réponse courte · analyse ouverte ·
+      programme à compléter.
+    </p>
+    <p class="texte-petit" style="margin-top:.5rem">
+      Les questions à réponses multiples accordent un <strong>crédit partiel</strong> : une bonne
+      réponse trouvée compte, une fausse cochée la retire. Il faut donc cocher juste, pas cocher tout.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">Comment la note est calculée</span>
+    <p>
+      <code>note = (points obtenus ÷ points totaux de la série) × 20</code>, arrondie au demi-point.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Les questions ouvertes sont exclues du barème</strong> : elles ne peuvent pas être
+      notées automatiquement. Elles sont présentées avec une grille de critères, et vous vous
+      évaluez vous-même. Le résultat final indique combien de questions sont concernées.
+    </p>
+    <p style="margin-top:.5rem" class="texte-petit">
+      Cette série compte <strong>52 points notés</strong> au total et <strong>3 questions
+      ouvertes</strong> (9 points non notés). Une série complète d'un seul niveau donne :
+      niveau 1 → <strong>4 / 20</strong> (10 points) · niveau 2 → <strong>3,5 / 20</strong>
+      (9 points) · niveau 3 → <strong>7 / 20</strong> (18 points) · niveau 4 →
+      <strong>6 / 20</strong> (15 points notés). L'arrondi au demi-point explique que la somme
+      des quatre fasse 20,5 et non 20 : les notes ne s'additionnent pas, chaque série est ramenée
+      séparément sur 20.
+    </p>
+  </div>
+</section>
+
+<!-- ======================= ZONE DE RÉSULTAT ======================= -->
+<section id="resultat">
+  <div id="zone-resultat" aria-live="polite"></div>
+</section>
+
+<!-- ======================= QUESTIONS ======================= -->
+<section id="questions">
+  <h2>Questions</h2>
+  <div id="zone-questions">
+    <p class="texte-petit centre" style="padding:2rem 0">
+      Choisissez un mode et un niveau, puis cliquez sur « Commencer la série ».
+    </p>
+  </div>
+</section>
+
+<!-- ======================= HISTORIQUE ======================= -->
+<section id="historique">
+  <h2>Mon historique</h2>
+  <p class="texte-petit">
+    Enregistré uniquement sur cet appareil. Exportez régulièrement : c'est le seul moyen de
+    transférer vos résultats sur un autre appareil.
+  </p>
+
+  <div class="tableau-defilant">
+    <table class="historique">
+      <caption>Tentatives enregistrées sur cet appareil</caption>
+      <thead>
+        <tr><th>Date</th><th>Mode</th><th>Niveau</th><th class="center">Questions</th><th class="center">Note</th></tr>
+      </thead>
+      <tbody id="zone-historique">
+        <tr><td colspan="5" class="vide">Aucune tentative enregistrée pour le moment.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="actions-quiz">
+    <button type="button" class="btn btn--principal" id="btn-exporter">
+      ⬇ Exporter mes résultats
+    </button>
+    <label class="btn btn--secondaire" for="champ-import" style="cursor:pointer">
+      ⬆ Importer un fichier
+      <input type="file" id="champ-import" accept=".json,application/json" class="sr-only">
+    </label>
+    <button type="button" class="btn btn--discret" id="btn-effacer">
+      Effacer l'historique
+    </button>
+  </div>
+
+  <div id="zone-export-manuel" hidden style="margin-top:1rem">
+    <p class="texte-petit">
+      Le téléchargement direct n'est pas disponible sur ce navigateur. Sélectionnez le texte
+      ci-dessous, copiez-le et enregistrez-le dans un fichier <code>.json</code>.
+    </p>
+    <textarea id="texte-export" rows="8" class="reponse-libre"
+              style="font-family:var(--mono);font-size:.75rem"></textarea>
+    <button type="button" class="btn btn--secondaire" id="btn-copier-export" style="margin-top:.6rem">
+      Copier le texte
+    </button>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">L'import remplace, il ne fusionne pas</span>
+    <p>
+      Importer un fichier <strong>écrase</strong> l'historique présent sur cet appareil. Une confirmation
+      vous indique le nombre d'entrées concernées avant tout écrasement. Si vous voulez conserver les
+      deux, exportez d'abord.
+    </p>
+  </div>
+</section>
+
+<nav class="nav-bas" aria-label="Navigation dans le chapitre">
+  <div class="wrap">
+    <a href="revision.html">
+      <span class="dir">Page précédente</span>
+      <span class="titre-lien">④ Fiche de révision — neuf rubriques</span>
+    </a>
+    <a href="../../index.html" class="suivant">
+      <span class="dir">Retour</span>
+      <span class="titre-lien">Accueil de l'espace d'apprentissage</span>
+    </a>
+  </div>
+</nav>
+
+</main>
+
+<footer class="pied">
+  <div class="wrap">
+    <p>
+      Chapitre 2 — Évaluation · 36 questions · les références renvoient aux pages 66 à 81 du PDF
+      <code>Cours Partie 1.pdf</code>. Ce chapitre n'a aucune diapositive : le support de
+      présentation ne couvre que le chapitre 1.
+    </p>
+  </div>
+</footer>
+
+<button type="button" class="retour-haut" aria-label="Revenir en haut">▲</button>
+
+<!-- ================================================================ -->
+<!-- BANQUE DE QUESTIONS                                              -->
+<!-- ================================================================ -->
+<script>
+/* ==========================================================================
+   Banque de questions — CHAPITRE 2 : les événements Java
+   36 questions · 11 types · 4 niveaux
+   Source principale : Cours Partie 1.pdf, pages 66 à 81.
+   Toute réponse est vérifiable dans le PDF ; les compléments extérieurs au
+   support sont signalés dans l'explication par la mention « hors support ».
+   ========================================================================== */
+window.BANQUE_QUESTIONS = [
+
+/* ======================================================================
+   NIVEAU 1 — CONNAISSANCE  (10 questions × 1 point)
+   ====================================================================== */
+
+{
+  id: 'c1a', type: 'qcm', niveau: 1, points: 1,
+  enonce: `Dans le modèle par délégation, qui appelle qui ?`,
+  choix: [
+    { texte: `L'écouteur appelle la source pour lui demander ce qui s'est passé.`, correcte: false },
+    { texte: `La source crée un objet événement et le transmet aux écouteurs enregistrés.`, correcte: true },
+    { texte: `Le système d'exploitation appelle directement la méthode <code>actionPerformed</code>.`, correcte: false },
+    { texte: `Le <code>LayoutManager</code> transmet l'événement au composant concerné.`, correcte: false }
+  ],
+  explication: `C'est la définition du support (p. 66) : le composant détecte l'action, fabrique un objet événement et le remet aux écouteurs qui se sont enregistrés. L'écouteur ne demande rien : il est appelé.`,
+  reference: `PDF p. 66`
+},
+
+{
+  id: 'c1b', type: 'qcm', niveau: 1, points: 1,
+  enonce: `Quelle interface faut-il implémenter pour réagir à un clic sur un <code>JButton</code> ?`,
+  choix: [
+    { texte: `<code>MouseListener</code>`, correcte: false },
+    { texte: `<code>ActionListener</code>`, correcte: true },
+    { texte: `<code>ItemListener</code>`, correcte: false },
+    { texte: `<code>ChangeListener</code>`, correcte: false }
+  ],
+  explication: `Un bouton émet un <code>ActionEvent</code>, donc un <code>ActionListener</code>. Un <code>MouseListener</code> verrait bien le clic, mais il ne bénéficierait ni du déclenchement au clavier (barre d'espace), ni de la commande de l'action.`,
+  reference: `PDF p. 66-67`
+},
+
+{
+  id: 'c1c', type: 'qcm', niveau: 1, points: 1,
+  enonce: `Combien de méthodes l'interface <code>MouseListener</code> impose-t-elle d'implémenter ?`,
+  choix: [
+    { texte: `Une seule`, correcte: false },
+    { texte: `Deux`, correcte: false },
+    { texte: `Trois`, correcte: false },
+    { texte: `Cinq`, correcte: true }
+  ],
+  explication: `Cinq : <code>mouseClicked</code>, <code>mousePressed</code>, <code>mouseReleased</code>, <code>mouseEntered</code>, <code>mouseExited</code>. C'est précisément ce qui justifie l'existence de <code>MouseAdapter</code>, qui les implémente toutes à vide.`,
+  reference: `PDF p. 71-72`
+},
+
+{
+  id: 'c1d', type: 'vrai-faux', niveau: 1, points: 1,
+  enonce: `Il existe une classe <code>ActionAdapter</code>.`,
+  reponse: false,
+  explication: `Aucun adapter n'est nécessaire : <code>ActionListener</code> ne compte qu'une seule méthode. Un adapter à une méthode n'apporterait rien par rapport à une lambda. Le support ne présente que <code>MouseAdapter</code>, <code>WindowAdapter</code> et <code>FocusAdapter</code>.`,
+  reference: `PDF p. 71-72`
+},
+
+{
+  id: 'c1e', type: 'vrai-faux', niveau: 1, points: 1,
+  enonce: `Les écouteurs s'exécutent sur l'<em>Event Dispatch Thread</em>.`,
+  reponse: true,
+  explication: `Oui, et c'est la clé de tout le chapitre : un travail long dans un écouteur gèle l'interface entière. D'où le seuil de 100 à 200 ms du support (p. 79) et le recours à <code>SwingWorker</code>.`,
+  reference: `PDF p. 78-79`
+},
+
+{
+  id: 'c1f', type: 'vrai-faux', niveau: 1, points: 1,
+  enonce: `<code>EXIT_ON_CLOSE</code> permet d'afficher une demande de confirmation avant la fermeture de la fenêtre.`,
+  reponse: false,
+  explication: `Avec <code>EXIT_ON_CLOSE</code>, la fermeture est déjà décidée : aucun écouteur ne peut s'y opposer. Pour demander confirmation, il faut <code>DO_NOTHING_ON_CLOSE</code> et fermer soi-même après accord.`,
+  reference: `PDF p. 71`
+},
+
+{
+  id: 'c1g', type: 'texte-a-trous', niveau: 1, points: 1,
+  texte: `Pour qu'un bouton réagisse à un clic, il faut enregistrer un écouteur avec la méthode {{0}}. Pour retirer cet écouteur — par exemple afin d'éviter une fuite mémoire — on utilise {{1}}.`,
+  trous: [ { reponse: 'addActionListener' }, { reponse: 'removeActionListener' } ],
+  explication: `Les deux méthodes sont symétriques et portent le nom de la famille d'écoute : <code>add…Listener</code> / <code>remove…Listener</code>. Le support signale explicitement le risque de fuite mémoire si l'on n'enlève jamais un écouteur (p. 79).`,
+  reference: `PDF p. 66 et 79`
+},
+
+{
+  id: 'c1h', type: 'reponse-courte', niveau: 1, points: 1,
+  enonce: `Quel événement un <code>JCheckBox</code> émet-il lorsqu'on le coche ? (Donnez le nom de la classe de l'événement.)`,
+  accepte: ['ItemEvent', 'item event', 'Item Event'],
+  explication: `Une case à cocher est un composant à deux états : elle émet un <code>ItemEvent</code>, traité par un <code>ItemListener</code> via <code>itemStateChanged</code>. <code>getStateChange()</code> permet de distinguer <code>SELECTED</code> de <code>DESELECTED</code>.`,
+  reference: `PDF p. 74`
+},
+
+{
+  id: 'c1i', type: 'appariement', niveau: 1, points: 1,
+  enonce: `Associez chaque composant à l'événement qu'il émet le plus naturellement.`,
+  paires: [
+    { gauche: `Un <code>JButton</code> cliqué`, droite: `<code>ActionEvent</code>` },
+    { gauche: `Un <code>JSlider</code> déplacé`, droite: `<code>ChangeEvent</code>` },
+    { gauche: `Une ligne sélectionnée dans un <code>JTable</code>`, droite: `<code>ListSelectionEvent</code>` },
+    { gauche: `Le texte d'un <code>JTextField</code> modifié`, droite: `<code>DocumentEvent</code>` }
+  ],
+  explication: `Ces quatre familles recouvrent la moitié du chapitre (§2.7). Attention à la source : pour le champ de saisie, l'écouteur s'enregistre sur le <code>Document</code> (<code>getDocument().addDocumentListener</code>), pas sur le champ lui-même.`,
+  reference: `PDF p. 74-76`
+},
+
+{
+  id: 'c1j', type: 'ordre', niveau: 1, points: 1,
+  enonce: `Remettez dans l'ordre les étapes du traitement d'un clic.`,
+  elements: [
+    `L'utilisateur clique sur le bouton.`,
+    `Le bouton crée un objet <code>ActionEvent</code>.`,
+    `Le bouton transmet l'événement à ses écouteurs enregistrés.`,
+    `La méthode <code>actionPerformed</code> de chaque écouteur est exécutée.`,
+    `L'écouteur modifie l'état d'un composant.`,
+    `Swing replanifie un cycle de peinture et l'affichage est mis à jour.`
+  ],
+  explication: `Cette chaîne est celle du support (p. 66), complétée par la dernière étape : une modification de composant ne se voit qu'au cycle de peinture suivant. C'est pourquoi <code>repaint()</code> est nécessaire quand on a dessiné soi-même.`,
+  reference: `PDF p. 66`
+},
+
+/* ======================================================================
+   NIVEAU 2 — COMPRÉHENSION  (9 questions × 1 point)
+   ====================================================================== */
+
+{
+  id: 'c2a', type: 'qcm', niveau: 2, points: 1,
+  enonce: `Pourquoi une comparaison <code>e.getActionCommand() == "OK"</code> est-elle dangereuse ?`,
+  choix: [
+    { texte: `Parce que <code>getActionCommand()</code> peut renvoyer <code>null</code> dans tous les cas.`, correcte: false },
+    { texte: `Parce que <code>==</code> compare les références et non le contenu des chaînes.`, correcte: true },
+    { texte: `Parce que <code>ActionEvent</code> ne possède pas de méthode <code>getActionCommand()</code>.`, correcte: false },
+    { texte: `Parce que les chaînes sont toujours vides dans un <code>ActionEvent</code>.`, correcte: false }
+  ],
+  explication: `Le test peut réussir sur une machine et échouer sur une autre, selon que les chaînes ont été internées ou non : c'est un défaut non déterministe, donc très coûteux à diagnostiquer. On écrit <code>"OK".equals(e.getActionCommand())</code> — l'ordre inversé évite en plus le <code>NullPointerException</code>.`,
+  reference: `PDF p. 67`
+},
+
+{
+  id: 'c2b', type: 'qcm', niveau: 2, points: 1,
+  enonce: `Pourquoi le support utilise-t-il <code>keyPressed</code> pour traiter la touche <code>VK_BACK_SPACE</code> plutôt que <code>keyTyped</code> ?`,
+  choix: [
+    { texte: `Parce que <code>keyPressed</code> est le seul endroit où l'on peut appeler <code>consume()</code>.`, correcte: false },
+    { texte: `Parce que <code>keyTyped</code> ne se déclenche pas pour les touches qui ne produisent pas de caractère.`, correcte: true },
+    { texte: `Parce que <code>keyTyped</code> n'existe pas dans <code>KeyListener</code>.`, correcte: false },
+    { texte: `Parce que <code>keyPressed</code> donne accès au caractère saisi.`, correcte: false }
+  ],
+  explication: `<code>keyTyped</code> signale un <strong>caractère</strong> produit ; Retour arrière, Échap, les flèches et les touches de fonction n'en produisent aucun. Elles doivent être traitées dans <code>keyPressed</code>, avec <code>getKeyCode()</code> et les constantes <code>VK_…</code>. <code>consume()</code> fonctionne dans les deux méthodes.`,
+  reference: `PDF p. 73`
+},
+
+{
+  id: 'c2c', type: 'vrai-faux', niveau: 2, points: 1,
+  enonce: `Un <code>KeyListener</code> fonctionne même si le composant n'a pas le focus.`,
+  reponse: false,
+  explication: `Un événement clavier n'est envoyé qu'au composant qui détient le focus. C'est exactement la limite qui pousse le cours à présenter les Key Bindings comme l'alternative moderne : avec <code>WHEN_IN_FOCUSED_WINDOW</code>, la liaison fonctionne sans condition de focus.`,
+  reference: `PDF p. 73-74`
+},
+
+{
+  id: 'c2d', type: 'vrai-faux', niveau: 2, points: 1,
+  enonce: `Un adapter est une classe abstraite à méthodes vides, dont on hérite pour n'en redéfinir qu'une partie.`,
+  reponse: true,
+  explication: `Exactement. <code>WindowAdapter</code> implémente les sept méthodes de <code>WindowListener</code> avec des corps vides : on n'en redéfinit que <code>windowClosing</code>, par exemple.`,
+  reference: `PDF p. 71-72`
+},
+
+{
+  id: 'c2e', type: 'qcm-multiple', niveau: 2, points: 1,
+  enonce: `Quelles affirmations sont exactes à propos de <code>SwingWorker</code> ? (Plusieurs réponses.)`,
+  choix: [
+    { texte: `<code>doInBackground()</code> s'exécute hors de l'EDT.`, correcte: true },
+    { texte: `<code>process()</code> s'exécute sur l'EDT.`, correcte: true },
+    { texte: `<code>done()</code> s'exécute sur l'EDT.`, correcte: true },
+    { texte: `On peut modifier la barre de progression directement dans <code>doInBackground()</code>.`, correcte: false },
+    { texte: `<code>publish()</code> peut être appelé depuis <code>process()</code>.`, correcte: false }
+  ],
+  explication: `<code>publish()</code> appartient au thread de fond : il transmet des valeurs qui seront traitées par <code>process()</code> sur l'EDT. Modifier un composant dans <code>doInBackground()</code> est l'erreur classique du §2.9.2 : elle ne lève pas d'exception immédiate, mais le résultat est indéterminé.`,
+  reference: `PDF p. 78`
+},
+
+{
+  id: 'c2f', type: 'lecture-code', niveau: 2, points: 1,
+  codeFichier: 'Extrait A',
+  code: `bouton.addActionListener(new ActionListener() {
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        label.setText("Clics : " + (++compteur));
+    }
+});`,
+  enonce: `Quelle écriture d'un <code>ActionListener</code> cet extrait utilise-t-il ?`,
+  choix: [
+    { texte: `La fenêtre elle-même comme écouteur`, correcte: false },
+    { texte: `Une classe interne nommée`, correcte: false },
+    { texte: `Une classe interne anonyme`, correcte: true },
+    { texte: `Une expression lambda`, correcte: false }
+  ],
+  explication: `La classe n'a pas de nom et est instanciée au moment de l'enregistrement : c'est la troisième des quatre écritures du support (p. 66-69). Elle reste indispensable dès qu'une interface compte plusieurs méthodes, ou qu'il faut nommer l'écouteur pour le déboguer.`,
+  reference: `PDF p. 66-68`
+},
+
+{
+  id: 'c2g', type: 'detection-erreur', niveau: 2, points: 1,
+  codeFichier: 'Extrait B — ce code ne peut pas fonctionner',
+  code: `table.getSelectionModel().addListSelectionListener(e -> {
+    int ligne = table.getSelectedRow();
+    Etudiant etu = modele.etudiantEn(ligne);
+    detail.afficher(etu);
+});`,
+  enonce: `Quel défaut présente cet écouteur de sélection ?`,
+  choix: [
+    { texte: `Il manque le test <code>getValueIsAdjusting()</code>, donc le détail est rafraîchi à chaque étape d'un glissement.`, correcte: true },
+    { texte: `Un <code>ListSelectionListener</code> ne peut pas être écrit en lambda.`, correcte: false },
+    { texte: `Il faut appeler <code>repaint()</code> dans l'écouteur.`, correcte: false },
+    { texte: `L'écouteur doit être enregistré sur la table et non sur son modèle de sélection.`, correcte: false }
+  ],
+  explication: `Pendant un glissement, <code>valueChanged</code> est appelé plusieurs fois. Le support recommande de tester <code>e.getValueIsAdjusting()</code> et de sortir si la valeur vaut <code>true</code>. L'enregistrement sur <code>getSelectionModel()</code>, lui, est bien la bonne pratique.`,
+  reference: `PDF p. 74-75`
+},
+
+{
+  id: 'c2h', type: 'appariement', niveau: 2, points: 1,
+  enonce: `Associez chaque interface au nombre de méthodes qu'elle impose.`,
+  paires: [
+    { gauche: `<code>ActionListener</code>`, droite: `1 méthode` },
+    { gauche: `<code>DocumentListener</code>`, droite: `3 méthodes` },
+    { gauche: `<code>MouseListener</code>`, droite: `5 méthodes` },
+    { gauche: `<code>WindowListener</code>`, droite: `7 méthodes` }
+  ],
+  explication: `Retenir ces quatre nombres permet de décider en trois secondes s'il faut un adapter : au-delà d'une méthode, l'écriture directe devient coûteuse. <code>DocumentListener</code> fait exception : il n'existe pas de <code>DocumentAdapter</code>, il faut écrire les trois méthodes.`,
+  reference: `PDF p. 71-76`
+},
+
+{
+  id: 'c2i', type: 'texte-a-trous', niveau: 2, points: 1,
+  texte: `Un écouteur de sélection reçoit un objet de type {{0}}. Avant de traiter la sélection, on vérifie que {{1}} vaut <code>false</code>, afin d'ignorer les notifications intermédiaires d'un glissement.`,
+  trous: [ { reponse: 'ListSelectionEvent' }, { reponses: ['getValueIsAdjusting()', 'getValueIsAdjusting'] } ],
+  explication: `Le test s'écrit <code>if (e.getValueIsAdjusting()) return;</code>. Sans lui, un simple glissement déclenche des dizaines d'appels, chacun rafraîchissant le panneau de détail.`,
+  reference: `PDF p. 74-75`
+},
+
+/* ======================================================================
+   NIVEAU 3 — APPLICATION  (9 questions × 2 points)
+   ====================================================================== */
+
+{
+  id: 'c3a', type: 'qcm', niveau: 3, points: 2,
+  enonce: `Une calculatrice possède 16 boutons (chiffres, opérations, <code>=</code>, <code>C</code>). Quelle est la solution la plus adaptée ?`,
+  choix: [
+    { texte: `Seize <code>ActionListener</code> distincts, un par bouton.`, correcte: false },
+    { texte: `Un seul <code>ActionListener</code> partagé, qui aiguille sur <code>e.getActionCommand()</code>.`, correcte: true },
+    { texte: `Un seul <code>ActionListener</code> qui compare les références avec <code>getSource()</code>.`, correcte: false },
+    { texte: `Un <code>MouseListener</code> sur chaque bouton.`, correcte: false }
+  ],
+  explication: `C'est la solution du TP 2.1 : un écouteur unique, des commandes explicites (<code>setActionCommand</code>) et un aiguillage par <code>switch</code> sur la commande. Seize écouteurs séparés rendraient le code quatre fois plus long, sans aucun gain ; <code>getSource()</code> obligerait à comparer seize références.`,
+  reference: `PDF p. 80`
+},
+
+{
+  id: 'c3b', type: 'qcm', niveau: 3, points: 2,
+  enonce: `Vous voulez que <kbd>Échap</kbd> ferme la fenêtre, même quand le curseur est dans un champ de saisie. Que faites-vous ?`,
+  choix: [
+    { texte: `Un <code>KeyListener</code> sur le champ de saisie.`, correcte: false },
+    { texte: `Un <code>KeyListener</code> sur la fenêtre.`, correcte: false },
+    { texte: `Un Key Binding sur le <code>JRootPane</code> avec <code>WHEN_IN_FOCUSED_WINDOW</code>.`, correcte: true },
+    { texte: `Un Key Binding sur le champ avec <code>WHEN_FOCUSED</code>.`, correcte: false }
+  ],
+  explication: `Seul <code>WHEN_IN_FOCUSED_WINDOW</code> affranchit la liaison du focus, et le <code>JRootPane</code> est le conteneur qui reçoit la frappe quand aucun composant ne la consomme. Un <code>KeyListener</code> sur la fenêtre ne recevrait rien : le focus appartient au champ.`,
+  reference: `PDF p. 73-74`
+},
+
+{
+  id: 'c3c', type: 'qcm', niveau: 3, points: 2,
+  enonce: `Un bouton « Importer » déclenche la lecture de 200 fichiers. Où placer ce traitement ?`,
+  choix: [
+    { texte: `Directement dans <code>actionPerformed</code>, en affichant un message d'attente.`, correcte: false },
+    { texte: `Dans l'<code>ActionListener</code> d'un <code>javax.swing.Timer</code>.`, correcte: false },
+    { texte: `Dans <code>doInBackground()</code> d'un <code>SwingWorker</code>, les mises à jour passant par <code>process()</code> et <code>done()</code>.`, correcte: true },
+    { texte: `Dans un <code>Thread</code> ordinaire qui met à jour la barre de progression.`, correcte: false }
+  ],
+  explication: `Deux pièges se cumulent : bloquer l'EDT (200 fichiers, donc bien au-delà des 100 à 200 ms du support) et toucher aux composants depuis un thread non-EDT. Le <code>SwingWorker</code> répond aux deux : il travaille hors EDT et rapatrie les mises à jour.`,
+  reference: `PDF p. 78-79`
+},
+
+{
+  id: 'c3d', type: 'lecture-code', niveau: 3, points: 2,
+  codeFichier: 'Extrait C',
+  code: `Timer horloge = new Timer(1000, e -> {
+    secondes++;
+    affichage.setText(secondes + " s");
+});
+horloge.start();`,
+  enonce: `Que peut-on affirmer de cet extrait ?`,
+  choix: [
+    { texte: `Il gèle l'interface, car l'écouteur s'exécute sur l'EDT.`, correcte: false },
+    { texte: `Il est correct : l'<code>Action</code> du <code>Timer</code> s'exécute sur l'EDT, donc modifier le libellé est autorisé.`, correcte: true },
+    { texte: `Il faut envelopper le <code>setText</code> dans <code>invokeLater</code>, sinon une exception est levée.`, correcte: false },
+    { texte: `Il ne se déclenchera qu'une fois : il manque <code>setRepeats(true)</code>.`, correcte: false }
+  ],
+  explication: `Le <code>Timer</code> Swing déclenche son action dans l'EDT : c'est justement pourquoi il ne faut y mettre qu'un travail minuscule. Le gel viendrait d'un <code>Thread.sleep</code> ou d'un calcul long, pas du <code>setText</code>. <code>setRepeats(true)</code> est le comportement par défaut.`,
+  reference: `PDF p. 77`
+},
+
+{
+  id: 'c3e', type: 'lecture-code', niveau: 3, points: 2,
+  codeFichier: 'Extrait D',
+  code: `table.setAutoCreateRowSorter(true);
+
+table.getSelectionModel().addListSelectionListener(e -> {
+    if (e.getValueIsAdjusting()) return;
+    int vue = table.getSelectedRow();
+    detail.afficher(modele.etudiantEn(vue));   // ← ligne en cause
+});`,
+  enonce: `Quel défaut apparaît après un clic sur l'en-tête « Nom » ?`,
+  choix: [
+    { texte: `Aucun : <code>getSelectedRow()</code> renvoie toujours l'indice du modèle.`, correcte: false },
+    { texte: `Le détail peut afficher l'étudiant d'une autre ligne, car l'indice renvoyé est un indice de vue.`, correcte: true },
+    { texte: `La table cesse d'être triable.`, correcte: false },
+    { texte: `Une exception <code>IndexOutOfBoundsException</code> est levée à chaque sélection.`, correcte: false }
+  ],
+  explication: `Dès qu'un tri est actif, <code>getSelectedRow()</code> renvoie un indice de vue ; <code>modele.etudiantEn()</code> attend un indice de modèle. Il faut intercaler <code>table.convertRowIndexToModel(vue)</code>. Le défaut n'apparaît qu'après un tri, ce qui le rend difficile à reproduire.`,
+  reference: `PDF p. 74-75`
+},
+
+{
+  id: 'c3f', type: 'detection-erreur', niveau: 3, points: 2,
+  codeFichier: 'Extrait E — la touche ne réagit pas',
+  code: `champ.addKeyListener(new KeyAdapter() {
+    @Override
+    public void keyTyped(KeyEvent e) {
+        if (e.getKeyCode() == KeyEvent.VK_ESCAPE) {
+            champ.setText("");
+        }
+    }
+});`,
+  enonce: `Pourquoi cette touche Échap reste-t-elle sans effet ?`,
+  choix: [
+    { texte: `Parce que dans <code>keyTyped</code>, <code>getKeyCode()</code> ne vaut pas <code>VK_ESCAPE</code> : il vaut <code>VK_UNDEFINED</code>.`, correcte: true },
+    { texte: `Parce que <code>KeyAdapter</code> n'existe pas.`, correcte: false },
+    { texte: `Parce qu'il manque <code>e.consume()</code>.`, correcte: false },
+    { texte: `Parce qu'un champ de saisie ne peut pas recevoir d'événement clavier.`, correcte: false }
+  ],
+  explication: `C'est la limite que le support signale p. 73 : <code>keyTyped</code> transporte un caractère, pas un code de touche. Échap n'ayant pas de caractère, le test ne peut jamais réussir. Il faut traiter la touche dans <code>keyPressed</code>, ou — mieux — poser un Key Binding.`,
+  reference: `PDF p. 73`
+},
+
+{
+  id: 'c3g', type: 'detection-erreur', niveau: 3, points: 2,
+  codeFichier: 'Extrait F — l\'interface se fige',
+  code: `void enregistrer() {
+    try {
+        Thread.sleep(3000);          // simulation d'un envoi réseau
+    } catch (InterruptedException ex) {
+        Thread.currentThread().interrupt();
+    }
+    statut.setText("Enregistré");
+}`,
+  enonce: `Cette méthode est appelée depuis <code>actionPerformed</code>. Quel est le problème ?`,
+  choix: [
+    { texte: `<code>Thread.sleep</code> n'est pas autorisé dans une application Swing.`, correcte: false },
+    { texte: `L'EDT est bloqué pendant trois secondes : plus aucun événement n'est traité, l'interface paraît morte.`, correcte: true },
+    { texte: `Il manque <code>SwingUtilities.invokeLater</code> autour de <code>setText</code>.`, correcte: false },
+    { texte: `Le problème est l'appel à <code>Thread.currentThread().interrupt()</code>.`, correcte: false }
+  ],
+  explication: `L'écouteur s'exécute sur l'EDT ; dormir trois secondes y bloque tout : peinture, boutons, fermeture. Le remède n'est pas <code>invokeLater</code> (on est déjà sur l'EDT) mais le déplacement du travail dans un <code>SwingWorker</code>.`,
+  reference: `PDF p. 78-79`
+},
+
+{
+  id: 'c3h', type: 'completer-programme', niveau: 3, points: 2,
+  codeFichier: 'Action partagée — compléter',
+  code: `static class ActionEnregistrer extends AbstractAction {
+    ActionEnregistrer() {
+        super("Enregistrer");
+        putValue(Action.ACCELERATOR_KEY,
+                 KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK));
+    }
+
+    @Override
+    public void {{0}}(ActionEvent e) {
+        // …
+    }
+}
+
+// partage entre trois déclencheurs
+JMenuItem item = new JMenuItem(action);
+barreOutils.add(new JButton(action));
+action.{{1}}(false);      // grise le menu ET le bouton`,
+  trous: [ { reponse: 'actionPerformed' }, { reponse: 'setEnabled' } ],
+  explication: `Une <code>Action</code> porte son comportement (<code>actionPerformed</code>) et son état (<code>setEnabled</code>). C'est l'état unique qui justifie l'objet : un seul appel désactive le menu, le bouton et le raccourci.`,
+  reference: `PDF p. 76-77`
+},
+
+{
+  id: 'c3i', type: 'reponse-courte', niveau: 3, points: 2,
+  enonce: `Quelle méthode d'un <code>SwingWorker</code> faut-il appeler pour interrompre un traitement en cours ?`,
+  accepte: ['cancel(true)', 'cancel', 'cancel true'],
+  explication: `<code>cancel(true)</code> pose le drapeau d'annulation et interrompt le thread. Attention : la boucle de fond doit tester <code>isCancelled()</code> à chaque itération, sinon le travail continue malgré l'annulation.`,
+  reference: `PDF p. 78`
+},
+
+/* ======================================================================
+   NIVEAU 4 — ANALYSE  (8 questions — 5 notées + 3 ouvertes à 0)
+   ====================================================================== */
+
+{
+  id: 'c4a', type: 'qcm-multiple', niveau: 4, points: 3,
+  enonce: `Un étudiant ajoute cette ligne dans <code>doInBackground()</code> : <code>barre.setValue(i);</code>. Quelles affirmations sont exactes ? (Plusieurs réponses.)`,
+  choix: [
+    { texte: `Le programme lève immédiatement une exception explicite.`, correcte: false },
+    { texte: `Le résultat est indéterminé : l'affichage peut se figer ou se corrompre selon les moments.`, correcte: true },
+    { texte: `Il faut remplacer cet appel par <code>publish(i)</code> et mettre à jour la barre dans <code>process()</code>.`, correcte: true },
+    { texte: `L'appel est correct puisque <code>JProgressBar</code> est un composant thread-safe.`, correcte: false },
+    { texte: `Le défaut peut ne pas apparaître pendant les tests, ce qui le rend difficile à croire.`, correcte: true }
+  ],
+  explication: `Aucun composant Swing n'est thread-safe. Le défaut est <em>non déterministe</em> : il fonctionne sur une machine et échoue sur une autre, ce qui explique pourquoi il survit si longtemps au code.`,
+  reference: `PDF p. 78`
+},
+
+{
+  id: 'c4b', type: 'qcm', niveau: 4, points: 3,
+  enonce: `Pourquoi le support insiste-t-il sur le retrait des écouteurs inutiles ?`,
+  choix: [
+    { texte: `Parce qu'un écouteur non retiré lève une exception à la fermeture de la fenêtre.`, correcte: false },
+    { texte: `Parce que la source conserve une référence vers l'écouteur, qui retient tout son contexte en mémoire : c'est une fuite.`, correcte: true },
+    { texte: `Parce que Swing limite le nombre d'écouteurs par composant.`, correcte: false },
+    { texte: `Parce qu'un écouteur non retiré empêche le ramasse-miettes de fonctionner globalement.`, correcte: false }
+  ],
+  explication: `C'est la quatrième bonne pratique du support (p. 79). Une source vivante (une fenêtre, un modèle) garde ses écouteurs ; chaque écouteur retient l'objet dans lequel il est défini. Sans <code>remove…Listener</code>, les panneaux abandonnés ne sont jamais libérés.`,
+  reference: `PDF p. 79`
+},
+
+{
+  id: 'c4c', type: 'detection-erreur', niveau: 4, points: 3,
+  codeFichier: 'Extrait G — fermeture confirmée',
+  code: `setDefaultCloseOperation(EXIT_ON_CLOSE);
+
+addWindowListener(new WindowAdapter() {
+    @Override
+    public void windowClosing(WindowEvent e) {
+        int r = JOptionPane.showConfirmDialog(null, "Quitter ?");
+        if (r != JOptionPane.YES_OPTION) {
+            return;          // l'utilisateur refuse
+        }
+    }
+});`,
+  enonce: `Quel est le défaut de conception de cet extrait ?`,
+  choix: [
+    { texte: `La boîte de dialogue devrait utiliser le parent <code>this</code> ; le reste est correct.`, correcte: false },
+    { texte: `Les deux mécanismes sont incompatibles : avec <code>EXIT_ON_CLOSE</code>, le <code>return</code> n'empêche rien, la fenêtre se ferme quand même.`, correcte: true },
+    { texte: `<code>windowClosing</code> n'existe pas dans <code>WindowAdapter</code>.`, correcte: false },
+    { texte: `Il faudrait appeler <code>dispose()</code> juste après le <code>return</code>.`, correcte: false }
+  ],
+  explication: `Il faut choisir : soit <code>EXIT_ON_CLOSE</code> et aucune confirmation possible, soit <code>DO_NOTHING_ON_CLOSE</code> et une fermeture décidée dans <code>windowClosing</code>. Le second est le seul qui permette de refuser.`,
+  reference: `PDF p. 71`
+},
+
+{
+  id: 'c4d', type: 'completer-programme', niveau: 4, points: 3,
+  codeFichier: 'Filtre + sélection — compléter',
+  code: `champFiltre.getDocument().addDocumentListener(new DocumentListener() {
+    @Override public void insertUpdate(DocumentEvent e) { appliquer(); }
+    @Override public void removeUpdate(DocumentEvent e) { appliquer(); }
+    @Override public void {{0}}(DocumentEvent e) { appliquer(); }   // 3e méthode obligatoire
+});
+
+void appliquer() {
+    String t = champFiltre.getText().trim();
+    trieur.setRowFilter(t.isEmpty() ? null : RowFilter.regexFilter(t));
+}
+
+// dans l'écouteur de sélection, la conversion indispensable :
+int modeleLigne = table.{{1}}(table.getSelectedRow());`,
+  trous: [ { reponse: 'changedUpdate' }, { reponse: 'convertRowIndexToModel' } ],
+  explication: `Trois méthodes pour un <code>DocumentListener</code> : les oublier ne compile pas. Et dès qu'un filtre ou un tri est actif, l'indice de vue doit être converti — c'est le même piège que le tri, mais avec un filtre il devient permanent.`,
+  reference: `PDF p. 74-76`
+},
+
+{
+  id: 'c4e', type: 'reponse-courte', niveau: 4, points: 3,
+  enonce: `Quel mécanisme d'écoute faut-il choisir pour valider une saisie pendant la frappe <em>et</em> après un collage à la souris ? (Nommez la classe de l'écouteur.)`,
+  accepte: ['DocumentListener', 'DocumentListener sur le Document', 'DocumentListener sur le document'],
+  explication: `Un <code>KeyListener</code> ne voit que les frappes : un collage, un glisser-déposer ou un <code>setText()</code> programmé passent inaperçus. Le <code>DocumentListener</code>, lui, observe le contenu du <code>Document</code>, donc toutes les modifications, quelle qu'en soit l'origine.`,
+  reference: `PDF p. 75 et 80`
+},
+
+{
+  id: 'c4f', type: 'ouverte', niveau: 4, points: 3,
+  enonce: `Un camarade affirme : « il suffit de mettre le traitement dans un <code>Thread</code> pour que l'interface reste fluide ». Rédigez une réponse argumentée, en citant le support.`,
+  criteres: [
+    `Vous rappelez que les composants Swing ne sont pas thread-safe et ne doivent être touchés que depuis l'EDT.`,
+    `Vous expliquez qu'un <code>Thread</code> ordinaire rend bien l'interface réactive, mais n'offre aucun mécanisme de rapatriement vers l'EDT : il faudrait des <code>invokeLater</code> dispersés.`,
+    `Vous citez <code>SwingWorker</code> comme la solution prévue : <code>doInBackground</code> pour le travail, <code>process</code> et <code>done</code> pour l'interface.`,
+    `Vous rappelez le seuil du support : au-delà de 100 à 200 ms, un travail long doit être sorti de l'EDT.`,
+    `Votre formulation distingue clairement « ne pas bloquer l'EDT » et « ne pas toucher aux composants depuis un autre thread ».`
+  ],
+  reponseModele: `<p>L'affirmation est à moitié juste, et c'est la moitié manquante qui pose problème.</p>
+    <p>Un <code>Thread</code> ordinaire rend bien l'interface réactive : l'EDT n'est plus bloqué. Mais Swing n'est <strong>pas thread-safe</strong> : un composant ne doit être lu ou modifié que depuis l'EDT. Depuis un <code>Thread</code>, il faudrait donc envelopper chaque mise à jour dans <code>SwingUtilities.invokeLater</code>, ce qui disperse la logique et multiplie les occasions d'oubli.</p>
+    <p>Le support prévoit précisément ce cas : <code>SwingWorker</code>. <code>doInBackground()</code> s'exécute hors EDT, <code>publish()</code> transmet les résultats intermédiaires, <code>process()</code> et <code>done()</code> s'exécutent sur l'EDT. Le cadre impose la bonne structure au lieu de la confier à la vigilance du programmeur.</p>
+    <p>Reste la question du seuil : le support (p. 79) parle de 100 à 200 ms. En dessous, un <code>SwingWorker</code> est du code inutile ; au-dessus, il est indispensable.</p>`,
+  explication: `Cette question n'est pas notée automatiquement : ce qui est évalué est la distinction entre <em>réactivité</em> (ne pas bloquer l'EDT) et <em>sûreté</em> (ne pas toucher aux composants depuis un autre thread).`,
+  reference: `PDF p. 78-79`
+},
+
+{
+  id: 'c4g', type: 'ouverte', niveau: 4, points: 3,
+  enonce: `Vous devez relire le programme d'un camarade : un bouton « Charger » ne produit aucun effet, alors que le code compile. Décrivez votre démarche de diagnostic, dans l'ordre.`,
+  criteres: [
+    `Vous vérifiez d'abord que l'écouteur est enregistré sur la bonne source (l'échec silencieux le plus fréquent).`,
+    `Vous contrôlez la comparaison de la commande : <code>.equals()</code> et non <code>==</code>.`,
+    `Vous journalisez <code>e.getSource()</code> et <code>e.getActionCommand()</code> pour vérifier ce qui arrive réellement.`,
+    `Vous envisagez le blocage de l'EDT si l'action semble se produire mais que rien ne s'affiche.`,
+    `Vous terminez par une vérification reproductible (relancer, tester un autre bouton) plutôt qu'une intuition.`
+  ],
+  reponseModele: `<p>Un bouton muet qui compile est presque toujours l'un de quatre cas, et ils se testent dans cet ordre :</p>
+    <ol>
+      <li><strong>L'enregistrement manque.</strong> Vérifier la présence de <code>addActionListener</code> sur le bouton réellement affiché — pas sur une autre instance.</li>
+      <li><strong>La comparaison de commande échoue.</strong> Un <code>==</code> au lieu de <code>.equals()</code> donne un résultat qui dépend de l'internement des chaînes : le test peut réussir une fois et échouer ensuite.</li>
+      <li><strong>L'action est exécutée mais son effet est invisible.</strong> Journaliser <code>e.getSource()</code>, <code>e.getActionCommand()</code> et <code>e.getWhen()</code> tranche immédiatement : on sait alors si l'écouteur reçoit quelque chose.</li>
+      <li><strong>L'EDT est bloqué par un autre écouteur</strong> ou par le travail de celui-ci : l'action se produit, mais l'affichage ne suit jamais.</li>
+    </ol>
+    <p>La conclusion doit être vérifiable : après correction, le même geste produit le même effet, deux fois de suite, sur une relance propre.</p>`,
+  explication: `Aucune note automatique : la qualité attendue est l'<strong>ordre</strong> des hypothèses, du plus probable au plus rare, et la vérification finale.`,
+  reference: `PDF p. 66-79`
+},
+
+{
+  id: 'c4h', type: 'ouverte', niveau: 4, points: 3,
+  enonce: `Comparez deux façons de rendre « Enregistrer » accessible par un menu, une barre d'outils et un raccourci clavier : trois écouteurs indépendants, ou une seule <code>Action</code>. Expliquez ce que la seconde apporte et ce qu'elle coûte.`,
+  criteres: [
+    `Vous décrivez les trois écouteurs indépendants : trois enregistrements, trois désactivations à synchroniser, trois occasions d'oublier.`,
+    `Vous expliquez qu'une <code>Action</code> est un objet portant comportement ET présentation (nom, infobulle, accélérateur, état).`,
+    `Vous montrez que <code>setEnabled(false)</code> sur l'<code>Action</code> désactive les trois déclencheurs d'un seul coup.`,
+    `Vous signalez un coût : une classe supplémentaire, et l'obligation de passer par les valeurs de l'<code>Action</code> plutôt que par les setters du composant.`,
+    `Vous concluez sur le critère de décision : réutilisation et état partagé, ou action unique et triviale.`
+  ],
+  reponseModele: `<p><strong>Trois écouteurs indépendants.</strong> C'est la solution la plus directe : on écrit trois fois <code>addActionListener</code>, une fois par déclencheur. Elle devient coûteuse dès qu'il faut <em>désactiver</em> la commande : il faut penser à appeler <code>setEnabled(false)</code> sur le <code>JMenuItem</code>, sur le <code>JButton</code>, et à retirer ou neutraliser le raccourci. Trois endroits, donc trois oublis possibles.</p>
+    <p><strong>Une seule <code>Action</code>.</strong> L'objet porte le comportement (<code>actionPerformed</code>) et la présentation (<code>Name</code>, <code>SHORT_DESCRIPTION</code>, <code>ACCELERATOR_KEY</code>, <code>ENABLED</code>). Le menu et le bouton sont construits <em>à partir</em> de l'action ; un seul <code>setEnabled(false)</code> grise les deux et neutralise le raccourci.</p>
+    <p><strong>Le coût.</strong> Une classe de plus, et une inversion : on ne règle plus le libellé du bouton par <code>setText</code>, mais on le place dans l'action. Cela surprend au début.</p>
+    <p><strong>Le critère.</strong> Action réutilisée et à état variable : <code>Action</code>. Action unique, jamais désactivée, trois lignes de code : la lambda suffit.</p>`,
+  explication: `Pas de note automatique. Une bonne réponse cite les deux côtés — l'apport <em>et</em> le coût : c'est ce qui distingue une réponse argumentée d'un plaidoyer.`,
+  reference: `PDF p. 76-77`
+}
+
+];
+
+</script>
+
+<script src="../assets/js/navigation.js"></script>
+<script src="../assets/js/quiz.js"></script>
+<script src="../assets/js/progression.js"></script>
+</body>
+</html>

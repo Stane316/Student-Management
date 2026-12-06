@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapitre 1 — Évaluation notée sur 20 | Espace d'apprentissage Java</title>
+<meta name="description" content="Évaluation du chapitre 1 Swing : 34 questions, 11 types, 4 niveaux, modes entraînement et évaluation, note sur 20, corrections détaillées.">
+<link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body data-page="ch1-evaluation" data-chapitre="1" data-quiz="1">
+
+<div class="barre-lecture" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="wrap">
+    <span class="badge-chapitre">Chapitre 1 · Swing</span>
+    <p class="fil">Évaluation</p>
+    <h1>Évaluation du chapitre 1</h1>
+    <p class="sous-titre">
+      34 questions, 11 types, 4 niveaux. Note sur 20, corrections justifiées, historique
+      et export des résultats.
+    </p>
+  </div>
+</header>
+
+<nav class="nav-chapitre" aria-label="Pages du chapitre 1">
+  <div class="wrap">
+    <a href="cours.html">① Cours</a>
+    <a href="applications.html">② Applications</a>
+    <a href="programme-integrateur.html">③ Programme</a>
+    <a href="revision.html">④ Révision</a>
+    <a href="evaluation.html" aria-current="page">⑤ Évaluation</a>
+  </div>
+</nav>
+
+<main>
+
+<div id="avis-stockage" class="encadre encadre--piege" hidden></div>
+<div class="encadre encadre--exemple" id="avis-quiz" hidden></div>
+
+<!-- ======================= PANNEAU DE CONTRÔLE ======================= -->
+<section id="controles">
+  <h2 class="mt-0">Choisir son mode</h2>
+
+  <div class="quiz-entete">
+    <p id="info-bareme" class="texte-petit" style="margin:0 0 .6rem"></p>
+
+    <div class="quiz-mode" role="group" aria-label="Mode d'évaluation">
+      <button type="button" data-mode="entrainement" aria-pressed="true">
+        Entraînement
+      </button>
+      <button type="button" data-mode="evaluation" aria-pressed="false">
+        Évaluation
+      </button>
+    </div>
+
+    <p id="explication-mode" class="texte-petit" style="margin:0 0 .9rem">
+      Entraînement : chaque question est corrigée dès que vous cliquez sur « Vérifier ».
+      Les indices sont disponibles. Prenez votre temps.
+    </p>
+
+    <div style="display:flex;gap:.7rem;flex-wrap:wrap;align-items:center">
+      <label for="filtre-niveau" style="font-size:.88rem;font-weight:600;color:var(--gris-700)">
+        Niveau :
+      </label>
+      <select id="filtre-niveau"
+              style="padding:.6rem .7rem;border:2px solid var(--gris-200);border-radius:6px;font-size:.9rem;min-height:2.75rem;flex:1 1 12rem">
+        <option value="0">Tous les niveaux (34 questions)</option>
+        <option value="1">Niveau 1 — Connaissance (10 questions)</option>
+        <option value="2">Niveau 2 — Compréhension (9 questions)</option>
+        <option value="3">Niveau 3 — Application (8 questions)</option>
+        <option value="4">Niveau 4 — Analyse (7 questions)</option>
+      </select>
+    </div>
+
+    <div class="actions-quiz" style="margin:1rem 0 0">
+      <button type="button" class="btn btn--principal" id="btn-demarrer">
+        Commencer la série
+      </button>
+      <button type="button" class="btn btn--secondaire" id="btn-terminer" disabled>
+        Terminer et voir ma note
+      </button>
+    </div>
+  </div>
+
+  <div class="quiz-barre" style="margin-bottom:1.2rem">
+    <div class="barre-progression" aria-hidden="true"><span id="barre-quiz"></span></div>
+    <span id="compteur-quiz">0 / 0 traitée</span>
+  </div>
+
+  <div class="encadre encadre--remarque">
+    <span class="titre-encadre">Les onze types de questions</span>
+    <p style="font-size:.88rem">
+      QCM à réponse unique · QCM à réponses multiples · vrai/faux · appariement · texte à trous ·
+      remise en ordre · lecture de code · détection d'erreur · réponse courte · analyse ouverte ·
+      programme à compléter.
+    </p>
+    <p class="texte-petit" style="margin-top:.5rem">
+      Les questions à réponses multiples accordent un <strong>crédit partiel</strong> : une bonne
+      réponse trouvée compte, une fausse cochée la retire. Il faut donc cocher juste, pas cocher tout.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">Comment la note est calculée</span>
+    <p>
+      <code>note = (points obtenus ÷ points totaux de la série) × 20</code>, arrondie au demi-point.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Les questions ouvertes sont exclues du barème</strong> : elles ne peuvent pas être
+      notées automatiquement. Elles sont présentées avec une grille de critères, et vous vous
+      évaluez vous-même. Le résultat final indique combien de questions sont concernées.
+    </p>
+  </div>
+</section>
+
+<!-- ======================= ZONE DE RÉSULTAT ======================= -->
+<section id="resultat">
+  <div id="zone-resultat" aria-live="polite"></div>
+</section>
+
+<!-- ======================= QUESTIONS ======================= -->
+<section id="questions">
+  <h2>Questions</h2>
+  <div id="zone-questions">
+    <p class="texte-petit centre" style="padding:2rem 0">
+      Choisissez un mode et un niveau, puis cliquez sur « Commencer la série ».
+    </p>
+  </div>
+</section>
+
+<!-- ======================= HISTORIQUE ======================= -->
+<section id="historique">
+  <h2>Mon historique</h2>
+  <p class="texte-petit">
+    Enregistré uniquement sur cet appareil. Exportez régulièrement : c'est le seul moyen de
+    transférer vos résultats sur un autre appareil.
+  </p>
+
+  <div class="tableau-defilant">
+    <table class="historique">
+      <caption>Tentatives enregistrées sur cet appareil</caption>
+      <thead>
+        <tr><th>Date</th><th>Mode</th><th>Niveau</th><th class="center">Questions</th><th class="center">Note</th></tr>
+      </thead>
+      <tbody id="zone-historique">
+        <tr><td colspan="5" class="vide">Aucune tentative enregistrée pour le moment.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="actions-quiz">
+    <button type="button" class="btn btn--principal" id="btn-exporter">
+      ⬇ Exporter mes résultats
+    </button>
+    <label class="btn btn--secondaire" for="champ-import" style="cursor:pointer">
+      ⬆ Importer un fichier
+      <input type="file" id="champ-import" accept=".json,application/json" class="sr-only">
+    </label>
+    <button type="button" class="btn btn--discret" id="btn-effacer">
+      Effacer l'historique
+    </button>
+  </div>
+
+  <div id="zone-export-manuel" hidden style="margin-top:1rem">
+    <p class="texte-petit">
+      Le téléchargement direct n'est pas disponible sur ce navigateur. Sélectionnez le texte
+      ci-dessous, copiez-le et enregistrez-le dans un fichier <code>.json</code>.
+    </p>
+    <textarea id="texte-export" rows="8" class="reponse-libre"
+              style="font-family:var(--mono);font-size:.75rem"></textarea>
+    <button type="button" class="btn btn--secondaire" id="btn-copier-export" style="margin-top:.6rem">
+      Copier le texte
+    </button>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">L'import remplace, il ne fusionne pas</span>
+    <p>
+      Importer un fichier <strong>écrase</strong> l'historique présent sur cet appareil. Une confirmation
+      vous indique le nombre d'entrées concernées avant tout écrasement. Si vous voulez conserver les
+      deux, exportez d'abord.
+    </p>
+  </div>
+</section>
+
+<nav class="nav-bas" aria-label="Navigation dans le chapitre">
+  <div class="wrap">
+    <a href="revision.html">
+      <span class="dir">Page précédente</span>
+      <span class="titre-lien">④ Fiche de révision — neuf rubriques</span>
+    </a>
+    <a href="../../index.html" class="suivant">
+      <span class="dir">Retour</span>
+      <span class="titre-lien">Accueil de l'espace d'apprentissage</span>
+    </a>
+  </div>
+</nav>
+
+</main>
+
+<footer class="pied">
+  <div class="wrap">
+    <p>
+      Chapitre 1 — Évaluation · les références renvoient aux pages du PDF
+      <code>Cours Partie 1.pdf</code> et aux diapositives du support de présentation.
+    </p>
+  </div>
+</footer>
+
+<button type="button" class="retour-haut" aria-label="Revenir en haut">▲</button>
+
+<!-- ================================================================ -->
+<!-- BANQUE DE QUESTIONS                                              -->
+<!-- ================================================================ -->
+<script>
+window.BANQUE_QUESTIONS = [
+
+/* ======================== NIVEAU 1 ======================== */
+
+{
+  id: 'n1a', type: 'qcm', niveau: 1, points: 1,
+  enonce: `Quels sont les <strong>quatre principes ergonomiques</strong> énoncés par le cours ?`,
+  choix: [
+    { texte: `Visibilité · Cohérence · Retour · Prévention`, correcte: true },
+    { texte: `Lisibilité · Rapidité · Esthétique · Robustesse`, correcte: false },
+    { texte: `Percevoir · Agir · Traiter · Informer`, correcte: false },
+    { texte: `Model · View · Controller · Observer`, correcte: false }
+  ],
+  explication: `Les quatre principes sont visibilité, cohérence, retour et prévention. La troisième proposition est le <em>cycle</em> en quatre étapes, qui est une autre notion — le piège classique. La quatrième est le vocabulaire du MVC.`,
+  reference: `PDF p. 8 · diapo 11`
+},
+
+{
+  id: 'n1b', type: 'qcm', niveau: 1, points: 1,
+  enonce: `Parmi ces composants, lequel appartient à <strong>Swing</strong> et non à AWT ?`,
+  choix: [
+    { texte: `<code>JTextField</code>`, correcte: true },
+    { texte: `<code>TextField</code>`, correcte: false },
+    { texte: `<code>Frame</code>`, correcte: false },
+    { texte: `<code>Button</code>`, correcte: false }
+  ],
+  explication: `La règle de reconnaissance immédiate : un composant qui commence par <code>J</code> est en Swing. <code>TextField</code>, <code>Frame</code> et <code>Button</code> sont les versions AWT.`,
+  reference: `PDF p. 9 · diapo 13`
+},
+
+{
+  id: 'n1c', type: 'qcm', niveau: 1, points: 1,
+  enonce: `Quel est le <strong>layout par défaut</strong> d'un <code>JPanel</code> créé sans argument ?`,
+  choix: [
+    { texte: `<code>FlowLayout</code>`, correcte: true },
+    { texte: `<code>BorderLayout</code>`, correcte: false },
+    { texte: `<code>GridLayout</code>`, correcte: false },
+    { texte: `Aucun : il faut toujours appeler <code>setLayout()</code>`, correcte: false }
+  ],
+  explication: `<code>JPanel</code> utilise <code>FlowLayout</code> par défaut, ce qui explique qu'un panneau créé sans argument aligne ses composants en ligne. Attention : le <code>contentPane</code> d'un <code>JFrame</code>, lui, utilise <code>BorderLayout</code>.`,
+  reference: `PDF p. 19 · diapo 25`
+},
+
+{
+  id: 'n1d', type: 'qcm', niveau: 1, points: 1,
+  enonce: `À quoi sert la méthode <code>paintComponent(Graphics g)</code> ?`,
+  choix: [
+    { texte: `À dessiner le contenu d'un composant Swing`, correcte: true },
+    { texte: `À gérer les clics de souris sur un composant`, correcte: false },
+    { texte: `À définir la disposition des enfants d'un conteneur`, correcte: false },
+    { texte: `À créer une nouvelle fenêtre`, correcte: false }
+  ],
+  explication: `<code>paintComponent</code> est la méthode de <strong>dessin</strong>, héritée de <code>JComponent</code>. Les clics relèvent des écouteurs (chapitre 2), la disposition relève du <code>LayoutManager</code>.`,
+  reference: `PDF p. 29 · diapo 34`
+},
+
+{
+  id: 'n1e', type: 'qcm', niveau: 1, points: 1,
+  enonce: `À quoi sert un objet <code>ButtonGroup</code> ?`,
+  choix: [
+    { texte: `À rendre exclusif le choix entre plusieurs boutons radio`, correcte: true },
+    { texte: `À regrouper visuellement des boutons dans un cadre`, correcte: false },
+    { texte: `À contenir des composants comme un <code>JPanel</code>`, correcte: false },
+    { texte: `À déclencher une action quand on clique sur un bouton`, correcte: false }
+  ],
+  explication: `Le <code>ButtonGroup</code> n'assure <strong>que</strong> l'exclusivité : il est <strong>invisible</strong> et n'a aucune existence graphique. Les boutons doivent aussi être ajoutés à un panneau pour s'afficher.`,
+  reference: `PDF p. 36 · diapo 38`
+},
+
+{
+  id: 'n1f', type: 'qcm-multiple', niveau: 1, points: 2,
+  enonce: `Quels éléments Swing <strong>hérite-t-il d'AWT</strong> ? Cochez toutes les bonnes réponses.`,
+  choix: [
+    { texte: `Les gestionnaires de disposition (<code>FlowLayout</code>, <code>BorderLayout</code>…)`, correcte: true },
+    { texte: `Le modèle événementiel (<code>ActionListener</code>, <code>MouseListener</code>…)`, correcte: true },
+    { texte: `Les classes de base <code>Container</code>, <code>Color</code>, <code>Font</code>`, correcte: true },
+    { texte: `Le composant <code>JTable</code>`, correcte: false },
+    { texte: `Le composant <code>JFrame</code>`, correcte: false }
+  ],
+  explication: `AWT fournit « fenêtres, composants natifs, layouts et modèle événementiel dont Swing hérite ». <code>JTable</code> et <code>JFrame</code> sont des classes Swing : <code>JFrame</code> <em>hérite</em> de <code>java.awt.Frame</code>, mais n'existe qu'en Swing.`,
+  reference: `PDF p. 9 · diapo 13`
+},
+
+{
+  id: 'n1g', type: 'vrai-faux', niveau: 1, points: 1,
+  enonce: `<code>setVisible(true)</code> doit être la <strong>dernière</strong> instruction de la configuration d'un <code>JFrame</code>.`,
+  reponse: true,
+  explication: `Le support le souligne explicitement : « <code>setVisible(true)</code> intervient <strong>après</strong> l'ajout des composants ». Afficher avant d'ajouter donne une fenêtre vide.`,
+  reference: `PDF p. 13 · diapo 17`
+},
+
+{
+  id: 'n1h', type: 'vrai-faux', niveau: 1, points: 1,
+  enonce: `Un même conteneur peut utiliser <strong>deux gestionnaires de disposition</strong> à la fois pour combiner leurs effets.`,
+  reponse: false,
+  explication: `Un conteneur a <strong>un seul</strong> <code>LayoutManager</code> actif. C'est précisément pourquoi une mise en page complexe exige des <strong><code>JPanel</code> imbriqués</strong>, chacun avec son propre layout.`,
+  reference: `PDF p. 18 · diapo 24`
+},
+
+{
+  id: 'n1i', type: 'appariement', niveau: 1, points: 3,
+  enonce: `Associez chaque gestionnaire de disposition au cas d'usage que lui donne le cours.`,
+
+  indice: `Chaque layout du tableau de la diapositive 23 correspond à un seul usage type. Le pavé numérique est une grille régulière.`,  paires: [
+    { gauche: `<code>FlowLayout</code>`, droite: `Barre de boutons` },
+    { gauche: `<code>BorderLayout</code>`, droite: `Fenêtre principale` },
+    { gauche: `<code>GridLayout</code>`, droite: `Pavé numérique` },
+    { gauche: `<code>CardLayout</code>`, droite: `Assistant multi-écrans` },
+    { gauche: `<code>GridBagLayout</code>`, droite: `Formulaire adaptable` }
+  ],
+  explication: `Ce tableau « principe + cas d'usage » est celui de la diapositive 23. Il faut le connaître par cœur : c'est la question la plus probable de l'interrogation.`,
+  reference: `PDF p. 18 · diapo 23`
+},
+
+{
+  id: 'n1j', type: 'reponse-courte', niveau: 1, points: 1,
+  enonce: `Quel gestionnaire de disposition le <code>contentPane</code> d'un <code>JFrame</code> utilise-t-il par défaut ?`,
+  accepte: ['BorderLayout', 'border layout', 'borderlayout'],
+  aide: `Un seul mot suffira.`,
+  explication: `<code>BorderLayout</code>. Cela explique pourquoi un <code>add(composant)</code> sans contrainte place le composant en <code>CENTER</code> et le fait occuper toute la fenêtre.`,
+  reference: `PDF p. 20 · diapo 26`
+},
+
+/* ======================== NIVEAU 2 ======================== */
+
+{
+  id: 'n2a', type: 'qcm', niveau: 2, points: 1,
+  enonce: `Dans un <code>BorderLayout</code>, qu'arrive-t-il au composant placé en <code>CENTER</code> quand la fenêtre est agrandie ?`,
+  choix: [
+    { texte: `Il s'étire dans les deux directions pour occuper tout l'espace libre`, correcte: true },
+    { texte: `Il garde sa taille préférée et l'espace libre reste vide`, correcte: false },
+    { texte: `Il s'étire uniquement en largeur`, correcte: false },
+    { texte: `Il est repoussé vers le bas`, correcte: false }
+  ],
+  explication: `<code>CENTER</code> prend tout l'espace que les quatre autres régions ne prennent pas. <code>NORTH</code> et <code>SOUTH</code> s'étirent en largeur mais gardent leur hauteur ; <code>WEST</code> et <code>EAST</code> font l'inverse.`,
+  reference: `PDF p. 20 · diapo 26`
+},
+
+{
+  id: 'n2b', type: 'qcm', niveau: 2, points: 1,
+  enonce: `Dans le modèle MVC de Swing, qui prévient l'affichage que les données ont changé ?`,
+  choix: [
+    { texte: `Le modèle, qui notifie la vue`, correcte: true },
+    { texte: `La vue, qui interroge le modèle à intervalle régulier`, correcte: false },
+    { texte: `Le contrôleur, qui redessine lui-même le composant`, correcte: false },
+    { texte: `Le système d'exploitation, qui signale la modification`, correcte: false }
+  ],
+  explication: `« Le modèle notifie la vue » : c'est ce qui permet d'écrire <code>modele.addElement(...)</code> ou <code>fireTableDataChanged()</code> sans jamais toucher au composant. C'est le fondement du MVC adapté de Swing.`,
+  reference: `PDF p. 12 · diapo 16`
+},
+
+{
+  id: 'n2c', type: 'qcm', niveau: 2, points: 1,
+  enonce: `On écrit deux fois <code>f.add(bouton, BorderLayout.NORTH)</code> avec deux boutons différents. Que se passe-t-il ?`,
+
+  indice: `Demandez-vous combien de composants une région peut contenir simultanément.`,  choix: [
+    { texte: `Le second bouton remplace le premier, sans aucune erreur`, correcte: true },
+    { texte: `Les deux boutons se partagent la région NORTH`, correcte: false },
+    { texte: `Une exception est levée`, correcte: false },
+    { texte: `Le second bouton passe automatiquement en <code>CENTER</code>`, correcte: false }
+  ],
+  explication: `Un seul composant par région : le second <code>add()</code> remplace le premier <strong>silencieusement</strong>. La solution consiste à regrouper les deux boutons dans un <code>JPanel</code>, puis à ajouter ce panneau en <code>NORTH</code>.`,
+  reference: `PDF p. 20 · diapo 26`
+},
+
+{
+  id: 'n2d', type: 'qcm', niveau: 2, points: 1,
+  enonce: `Dans un <code>BoxLayout</code>, quelle est la différence entre un <strong>Strut</strong> et un <strong>Glue</strong> ?`,
+
+  indice: `L'un des deux se mesure en pixels, l'autre s'étire.`,  choix: [
+    { texte: `Le Strut occupe un espace fixe ; le Glue absorbe l'espace restant`, correcte: true },
+    { texte: `Le Strut absorbe l'espace restant ; le Glue occupe un espace fixe`, correcte: false },
+    { texte: `Les deux sont équivalents, seul le nom diffère`, correcte: false },
+    { texte: `Le Strut s'utilise en horizontal, le Glue en vertical`, correcte: false }
+  ],
+  explication: `<code>Box.createVerticalStrut(n)</code> occupe exactement <code>n</code> pixels. <code>Box.createVerticalGlue()</code> est extensible et absorbe tout l'espace libre — c'est lui qui pousse un élément vers le bas.`,
+  reference: `PDF p. 22 · diapo 28`
+},
+
+{
+  id: 'n2e', type: 'vrai-faux', niveau: 2, points: 1,
+  enonce: `Appeler <code>invokeAndWait</code> <strong>depuis l'EDT lui-même</strong> fonctionne normalement.`,
+  reponse: false,
+  explication: `Cela provoque un <strong>interblocage</strong> : l'EDT attend une tâche qu'il est le seul à pouvoir exécuter. L'application se fige définitivement. C'est pourquoi le support écrit « à utiliser avec prudence hors EDT ».`,
+  reference: `PDF p. 13 · diapo 18`
+},
+
+{
+  id: 'n2f', type: 'qcm-multiple', niveau: 2, points: 2,
+  enonce: `Quelles affirmations sur l'<strong>EDT</strong> sont exactes ? Cochez toutes les bonnes réponses.`,
+  choix: [
+    { texte: `Les composants Swing doivent être créés et modifiés sur l'EDT`, correcte: true },
+    { texte: `Une requête SQL exécutée sur l'EDT fige la fenêtre`, correcte: true },
+    { texte: `Si la fenêtre ne répond plus, il faut chercher un traitement long dans un écouteur`, correcte: true },
+    { texte: `Swing est thread-safe : on peut modifier un composant depuis n'importe quel thread`, correcte: false },
+    { texte: `Il existe un thread graphique par fenêtre ouverte`, correcte: false }
+  ],
+  explication: `Swing n'est <strong>pas</strong> thread-safe et il n'y a <strong>qu'un seul</strong> EDT pour toute l'application, quel que soit le nombre de fenêtres. Les trois premières affirmations sont les règles du support.`,
+  reference: `PDF p. 13 · diapo 18`
+},
+
+{
+  id: 'n2g', type: 'texte-a-trous', niveau: 2, points: 2,
+  enonce: `Complétez : pour faire défiler une zone de texte, on passe le composant au <strong>constructeur</strong> du <code>JScrollPane</code>, et non par un <code>{{0}}</code>. La partie du <code>JScrollPane</code> qui affiche la portion visible s'appelle le {{1}}.`,
+
+  indice: `Le <code>JScrollPane</code> a son propre conteneur interne, distinct de lui-même.`,  trous: [
+    { reponse: 'add', reponses: ['add', 'add()'] },
+    { reponse: 'viewport', reponses: ['viewport', 'view port', 'la viewport'] }
+  ],
+  explication: `<code>sp.add(zone)</code> ajoute le composant par-dessus le viewport : les barres apparaissent mais ne défilent rien. La méthode correcte après création est <code>setViewportView(zone)</code>.`,
+  reference: `PDF p. 15 · diapo 21`
+},
+
+{
+  id: 'n2h', type: 'reponse-courte', niveau: 2, points: 1,
+  enonce: `Quelle méthode faut-il appeler après avoir modifié les données d'un panneau dessiné avec <code>paintComponent</code>, pour que l'affichage change ?`,
+  accepte: ['repaint', 'repaint()', 'repaint ( )'],
+  aide: `Le nom de la méthode, sans explication.`,
+  explication: `<code>repaint()</code> enregistre une demande de redessin ; Swing décide ensuite quand peindre. Sans cet appel, la donnée change en mémoire mais l'écran reste identique — <strong>sans aucune erreur</strong>.`,
+  reference: `PDF p. 29 · diapo 34`
+},
+
+{
+  id: 'n2i', type: 'appariement', niveau: 2, points: 2,
+  enonce: `Associez chaque composant à sa situation d'utilisation.`,
+  paires: [
+    { gauche: `<code>JComboBox</code>`, droite: `Beaucoup d'options, un seul choix` },
+    { gauche: `<code>JList</code>`, droite: `Doit voir toutes les options, choix multiple` },
+    { gauche: `<code>JSpinner</code>`, droite: `Valeur numérique exacte et bornée` },
+    { gauche: `<code>JSlider</code>`, droite: `Réglage approximatif par curseur` },
+    { gauche: `<code>JProgressBar</code>`, droite: `Informer d'une progression, sans saisie` }
+  ],
+  explication: `Les deux premiers diffèrent par la sélection multiple et la visibilité des options. Les deux suivants diffèrent par la précision. Le dernier n'est <strong>pas</strong> un composant de saisie, malgré son classement dans « composants de choix ».`,
+  reference: `PDF p. 36-39 · diapo 39-40`
+},
+
+/* ======================== NIVEAU 3 ======================== */
+
+{
+  id: 'n3a', type: 'detection-erreur', niveau: 3, points: 2,
+  enonce: `Ce code compile et s'exécute, mais l'utilisateur voit une <strong>fenêtre vide</strong>. Identifiez la cause.`,
+
+  indice: `Relisez l'ordre des quatre lignes : laquelle devrait être la dernière ?`,  code: `JFrame f = new JFrame("Test");
+f.setSize(500, 300);
+f.setVisible(true);
+f.add(new JLabel("Bonjour"), BorderLayout.CENTER);`,
+  codeFichier: `Extrait fautif`,
+  choix: [
+    { texte: `<code>setVisible(true)</code> est appelé avant <code>add()</code>`, correcte: true },
+    { texte: `Il manque <code>setLocationRelativeTo(null)</code>`, correcte: false },
+    { texte: `Un <code>JLabel</code> ne peut pas être placé en <code>CENTER</code>`, correcte: false },
+    { texte: `Il faut appeler <code>pack()</code> au lieu de <code>setSize()</code>`, correcte: false }
+  ],
+  explication: `La fenêtre est affichée avant que le libellé y soit ajouté. L'ajout ultérieur n'a aucun effet visible car la mise en page n'est pas recalculée. Il faudrait <code>revalidate()</code> puis <code>repaint()</code> — mais la bonne solution reste d'afficher en dernier.`,
+  reference: `PDF p. 13 · diapo 17`
+},
+
+{
+  id: 'n3b', type: 'lecture-code', niveau: 3, points: 2,
+  enonce: `Quelle zone de la fenêtre le bouton occupe-t-il, et comment se comporte-t-il quand on agrandit la fenêtre ?`,
+
+  indice: `Que fait <code>BorderLayout</code> quand la contrainte est absente ?`,  code: `JFrame f = new JFrame();
+f.setLayout(new BorderLayout());
+f.add(new JButton("OK"));
+// aucun autre composant n'est ajouté`,
+  codeFichier: `Extrait à analyser`,
+  choix: [
+    { texte: `Il occupe <code>CENTER</code> et s'étire dans les deux directions`, correcte: true },
+    { texte: `Il occupe <code>NORTH</code> et garde sa hauteur`, correcte: false },
+    { texte: `Une exception est levée : la région est obligatoire`, correcte: false },
+    { texte: `Il n'apparaît pas, faute de région précisée`, correcte: false }
+  ],
+  explication: `Quand <code>add()</code> est appelé sans contrainte, <code>BorderLayout</code> utilise <code>CENTER</code> par défaut. Le bouton occupe donc toute la fenêtre et grandit avec elle — un effet souvent indésirable, corrigé en précisant la région.`,
+  reference: `PDF p. 20 · diapo 26`
+},
+
+{
+  id: 'n3c', type: 'completer-programme', niveau: 3, points: 3,
+  enonce: `Complétez les trois méthodes <strong>abstraites</strong> d'un modèle de table sur mesure.`,
+  codeFichier: `MonModele.java`,
+  code: `public class MonModele extends AbstractTableModel {
+    private static final String[] COLONNES = { "Nom", "Prénom", "Âge" };
+    private final List&lt;Etudiant&gt; donnees = new ArrayList&lt;&gt;();
+
+    @Override
+    public int {{0}}() {
+        return donnees.size();
+    }
+
+    @Override
+    public int {{1}}() {
+        return COLONNES.length;
+    }
+
+    @Override
+    public Object {{2}}(int ligne, int colonne) {
+        Etudiant e = donnees.get(ligne);
+        return colonne == 0 ? e.getNom() : colonne == 1 ? e.getPrenom() : e.getAge();
+    }
+}`,
+  trous: [
+    { reponse: 'getRowCount', reponses: ['getRowCount', 'getrowcount'] },
+    { reponse: 'getColumnCount', reponses: ['getColumnCount', 'getcolumncount'] },
+    { reponse: 'getValueAt', reponses: ['getValueAt', 'getvalueat'] }
+  ],
+  explication: `Ces trois méthodes sont les seules <strong>abstraites</strong> d'<code>AbstractTableModel</code> : sans elles, la classe ne compile pas. <code>getColumnName</code> et <code>getColumnClass</code> sont facultatives mais fortement recommandées (la seconde rend le tri numérique correct).`,
+  reference: `PDF p. 40 · diapo 42`
+},
+
+{
+  id: 'n3d', type: 'detection-erreur', niveau: 3, points: 2,
+  enonce: `Ce formulaire <code>GridBagLayout</code> devait avoir des libellés fixes et des champs extensibles. À l'exécution, <strong>« Prénom : » s'étire</strong> comme un champ. Quelle est la cause ?`,
+
+  indice: `Regardez ce qui a changé entre le premier et le troisième <code>add()</code>.`,  code: `GridBagConstraints c = new GridBagConstraints();
+
+c.gridx = 0; c.gridy = 0;
+c.anchor = GridBagConstraints.EAST;
+c.weightx = 0;
+c.fill = GridBagConstraints.NONE;
+form.add(new JLabel("Nom :"), c);
+
+c.gridx = 1;
+c.weightx = 1.0;
+c.fill = GridBagConstraints.HORIZONTAL;
+form.add(new JTextField(20), c);
+
+c.gridx = 0; c.gridy = 1;
+form.add(new JLabel("Prénom :"), c);   // <- ici`,
+  codeFichier: `Extrait fautif`,
+  choix: [
+    { texte: `Les contraintes modifiées n'ont pas été réinitialisées avant le second libellé`, correcte: true },
+    { texte: `Il manque <code>c.insets</code>`, correcte: false },
+    { texte: `Le second libellé devrait être sur <code>gridx = 1</code>`, correcte: false },
+    { texte: `<code>GridBagLayout</code> ne permet pas d'aligner des libellés à droite`, correcte: false }
+  ],
+  explication: `L'objet <code>GridBagConstraints</code> est <strong>réutilisé</strong> : il conserve <code>weightx = 1.0</code> et <code>fill = HORIZONTAL</code> du champ précédent. Le libellé hérite donc de ces valeurs et s'étire. C'est le piège que le support signale : « réinitialiser les contraintes modifiées ». La solution la plus sûre reste de créer un objet neuf à chaque <code>add()</code>.`,
+  reference: `PDF p. 25 · diapo 30`
+},
+
+{
+  id: 'n3e', type: 'lecture-code', niveau: 3, points: 2,
+  enonce: `Ce renderer colore en bleu les lignes dont le niveau commence par « Master ». Quel défaut présente-t-il ?`,
+
+  indice: `Un renderer ne crée pas de composant neuf à chaque cellule : il en réutilise un.`,  code: `table.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
+    @Override
+    public Component getTableCellRendererComponent(JTable t, Object v,
+            boolean sel, boolean focus, int ligne, int colonne) {
+        Component c = super.getTableCellRendererComponent(t, v, sel, focus, ligne, colonne);
+        int lm = t.convertRowIndexToModel(ligne);
+        String niveau = (String) t.getModel().getValueAt(lm, 4);
+        if (niveau.startsWith("Master")) {
+            c.setBackground(new Color(0xDB, 0xEA, 0xFB));
+        }
+        return c;
+    }
+});`,
+  codeFichier: `Extrait à analyser`,
+  choix: [
+    { texte: `Il manque un <code>else</code> qui remet la couleur de fond normale`, correcte: true },
+    { texte: `Il ne faut pas utiliser <code>convertRowIndexToModel</code> dans un renderer`, correcte: false },
+    { texte: `Il manque <code>setForeground</code>`, correcte: false },
+    { texte: `Le renderer doit être un <code>JLabel</code>, pas un <code>DefaultTableCellRenderer</code>`, correcte: false }
+  ],
+  explication: `Le composant du renderer est <strong>réutilisé</strong> pour toutes les cellules. Sans <code>else</code>, la couleur bleue « colle » aux lignes suivantes : les lignes non-Master apparaissent bleues après la première Master. La conversion, elle, est <strong>correcte</strong> et même nécessaire : le renderer reçoit un indice de vue.`,
+  reference: `PDF p. 42 · diapo 42`
+},
+
+{
+  id: 'n3f', type: 'texte-a-trous', niveau: 3, points: 2,
+  enonce: `Complétez la validation. Les trois exigences du cours : un message précis, le <strong>focus</strong> placé sur le champ fautif, et une bordure rouge accompagnée d'un <code>{{0}}</code>. La méthode qui place le curseur s'appelle <code>{{1}}</code>.`,
+  trous: [
+    { reponse: 'texte', reponses: ['texte', 'text', 'message'] },
+    { reponse: 'requestFocusInWindow', reponses: ['requestFocusInWindow', 'requestfocusinwindow', 'requestFocusInWindow()'] }
+  ],
+  explication: `La diapositive 45 applique les <strong>deux</strong> : <code>signaler()</code> pose une bordure rouge <strong>et</strong> ouvre une boîte de message. Coder l'erreur par la couleur seule serait inaccessible (daltonisme) et imprécis (une bordure ne dit pas ce qui est faux) — c'est une exigence d'accessibilité, non une citation du support.`,
+  reference: `PDF p. 48 · diapo 45`
+},
+
+{
+  id: 'n3g', type: 'ordre', niveau: 3, points: 2,
+  enonce: `Remettez dans l'ordre les étapes de création d'un <code>JFrame</code>, tel que le cours les présente.`,
+  elements: [
+    `Créer : <code>new JFrame("Titre")</code>`,
+    `Configurer la fermeture : <code>setDefaultCloseOperation(...)</code>`,
+    `Dimensionner : <code>setSize(...)</code>`,
+    `Centrer : <code>setLocationRelativeTo(null)</code>`,
+    `Ajouter le contenu : <code>add(...)</code>`,
+    `Afficher : <code>setVisible(true)</code>`
+  ],
+  explication: `L'ordre du support place <code>setVisible(true)</code> en <strong>dernier</strong>, après l'ajout du contenu. <code>setLocationRelativeTo(null)</code> doit venir après <code>setSize</code>, sinon le centrage est calculé sur une dimension qui va changer.`,
+  reference: `PDF p. 13 · diapo 17`
+},
+
+{
+  id: 'n3h', type: 'completer-programme', niveau: 3, points: 3,
+  enonce: `Complétez ce panneau de dessin. Deux appels sont indispensables : l'effacement du fond, puis la demande de redessin après modification.`,
+  codeFichier: `PanneauBarres.java`,
+  code: `public class PanneauBarres extends JPanel {
+    private int[] valeurs = { 40, 80, 120 };
+
+    public void setValeurs(int[] v) {
+        this.valeurs = v;
+        {{0}}();                 // demander le redessin
+    }
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        {{1}}(g);                // effacer le fond — OBLIGATOIRE
+        Graphics2D g2 = (Graphics2D) g;
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                            RenderingHints.VALUE_ANTIALIAS_ON);
+        int largeur = getWidth() / (valeurs.length * 2);
+        for (int i = 0; i &lt; valeurs.length; i++) {
+            g2.fillRect(i * largeur * 2, getHeight() - valeurs[i], largeur, valeurs[i]);
+        }
+    }
+}`,
+  trous: [
+    { reponse: 'repaint', reponses: ['repaint', 'repaint()'] },
+    { reponse: 'super.paintComponent', reponses: ['super.paintComponent', 'super.paintcomponent', 'super.paintComponent(g)'] }
+  ],
+  explication: `<code>super.paintComponent(g)</code> en <strong>première instruction</strong> efface le fond ; sans lui, les barres s'empilent à chaque repeint. <code>repaint()</code> enregistre la demande de redessin : sans lui, la donnée change mais l'écran ne bouge pas.`,
+  reference: `PDF p. 29 · diapo 34`
+},
+
+/* ======================== NIVEAU 4 ======================== */
+
+{
+  id: 'n4a', type: 'lecture-code', niveau: 4, points: 2,
+  enonce: `Le tableau est trié par la colonne « Nom ». L'utilisateur sélectionne la <strong>première ligne affichée</strong>, puis clique sur « Supprimer ». Que fait ce code ?`,
+
+  indice: `Il existe deux jeux d'indices : ceux de la vue et ceux du modèle.`,  code: `int ligne = table.getSelectedRow();
+int id = (int) table.getValueAt(ligne, 0);
+dao.supprimer(id);`,
+  codeFichier: `Extrait à analyser`,
+  choix: [
+    { texte: `Il supprime l'enregistrement placé en première position dans le MODÈLE, pas celui affiché en premier`, correcte: true },
+    { texte: `Il supprime correctement l'enregistrement sélectionné : le tri ne change rien aux données`, correcte: false },
+    { texte: `Il lève une exception car la table est triée`, correcte: false },
+    { texte: `Il ne supprime rien car il manque un <code>repaint()</code>`, correcte: false }
+  ],
+  explication: `Après un tri, les indices de <strong>vue</strong> et de <strong>modèle</strong> divergent. <code>getSelectedRow()</code> renvoie un indice de vue, mais <code>table.getValueAt</code> lit la ligne du modèle correspondant à cet indice : l'identifiant appartient à un autre étudiant. Il faut appeler <code>convertRowIndexToModel(ligne)</code> d'abord — et tester <code>ligne == -1</code> avant toute chose.`,
+  reference: `PDF p. 43 · diapo 42`
+},
+
+{
+  id: 'n4b', type: 'qcm', niveau: 4, points: 2,
+  enonce: `Pourquoi le cours qualifie-t-il <code>setLayout(null)</code> + <code>setBounds(...)</code> d'<strong>anti-pattern</strong> ?`,
+  choix: [
+    { texte: `Parce que les positions figées en pixels cassent dès que changent le DPI, la police ou la langue`, correcte: true },
+    { texte: `Parce que cette technique empêche la compilation sur les machines 64 bits`, correcte: false },
+    { texte: `Parce qu'elle est plus lente à l'exécution que les layouts`, correcte: false },
+    { texte: `Parce qu'elle oblige à appeler <code>pack()</code> avant <code>setVisible</code>`, correcte: false }
+  ],
+  explication: `Le support parle d'« écran figé » : une interface dessinée pour un écran, une police et une langue donnés. Un libellé plus long déborde, un écran haute densité coupe le texte, et le redimensionnement de la fenêtre n'a plus aucun effet. La performance n'a rien à voir.`,
+  reference: `PDF p. 26 · diapo 31`
+},
+
+{
+  id: 'n4c', type: 'lecture-code', niveau: 4, points: 2,
+  enonce: `Ce code compile sans erreur. Pourquoi <strong>ne change-t-il jamais d'écran</strong> ?`,
+
+  indice: `À qui appartient la méthode <code>show</code> ? Quel objet la reçoit ?`,  code: `private static final String ECRAN_A = "A";
+private static final String ECRAN_B = "B";
+
+CardLayout cartes = new CardLayout();
+JPanel contenu = new JPanel(cartes);
+contenu.add(panneauA, ECRAN_A);
+contenu.add(panneauB, ECRAN_B);
+
+JButton b = new JButton("Aller à B");
+b.addActionListener(e -> contenu.show(ECRAN_B));`,
+  codeFichier: `Extrait à analyser`,
+  choix: [
+    { texte: `Il faudrait écrire <code>cartes.show(contenu, ECRAN_B)</code> : la méthode appartient au layout`, correcte: true },
+    { texte: `Il faudrait écrire <code>cartes.next()</code> sans argument`, correcte: false },
+    { texte: `Il faudrait ajouter <code>contenu.setLayout(cartes)</code> après le constructeur`, correcte: false },
+    { texte: `Il faudrait rendre <code>panneauB</code> visible avec <code>setVisible(true)</code>`, correcte: false }
+  ],
+  explication: `C'est le <strong>layout</strong> qui reçoit le conteneur : <code>cartes.show(contenu, ECRAN_B)</code>. Notez que <code>contenu.show(ECRAN_B)</code> ne compile pas, alors que l'appel correct est souvent confondu avec lui. Les constantes de nom, elles, sont un bon réflexe : une faute de frappe sur <code>"B"</code> échouerait silencieusement, alors que sur <code>ECRAN_B</code> elle ne compilerait pas.`,
+  reference: `PDF p. 23 · diapo 29`
+},
+
+{
+  id: 'n4d', type: 'detection-erreur', niveau: 4, points: 2,
+  enonce: `Ce panneau affiche des barres qui <strong>s'empilent</strong> les unes sur les autres à chaque redimensionnement, jusqu'à former une masse informe. Quelle ligne manque ?`,
+
+  indice: `Qui efface le fond d'un panneau avant que vous ne dessiniez ?`,  code: `@Override
+protected void paintComponent(Graphics g) {
+    Graphics2D g2 = (Graphics2D) g;
+    g2.setColor(new Color(0x1E, 0x5F, 0x9E));
+    g2.fillRect(20, 20, 120, 60);
+    g2.drawString("Statistiques", 20, 120);
+}`,
+  codeFichier: `Extrait fautif`,
+  choix: [
+    { texte: `<code>super.paintComponent(g);</code> en première instruction`, correcte: true },
+    { texte: `<code>repaint();</code> à la fin de la méthode`, correcte: false },
+    { texte: `<code>g2.setRenderingHint(...)</code>`, correcte: false },
+    { texte: `<code>setOpaque(true);</code> dans le constructeur`, correcte: false }
+  ],
+  explication: `Sans <code>super.paintComponent(g)</code>, le fond n'est jamais effacé : chaque cycle de peinture dessine par-dessus le précédent. Appeler <code>repaint()</code> <em>dans</em> <code>paintComponent</code> serait même une faute grave — cela provoquerait une boucle de repeint sans fin.`,
+  reference: `PDF p. 29 · diapo 34`
+},
+
+{
+  id: 'n4e', type: 'lecture-code', niveau: 4, points: 2,
+  enonce: `Quelle valeur <code>niveau</code> obtient-on à la fin de l'exécution ?`,
+  code: `JPasswordField mdp = new JPasswordField(20);
+mdp.setText("Secret123");
+
+char[] saisie = mdp.getPassword();
+String s = new String(saisie);
+Arrays.fill(saisie, '\\0');
+
+String niveau = String.valueOf(s);`,
+  codeFichier: `Extrait à analyser`,
+  choix: [
+    { texte: `"Secret123" — la <code>String</code> a été créée avant l'effacement`, correcte: true },
+    { texte: `"\\0\\0\\0\\0\\0\\0\\0\\0\\0" — le tableau a été effacé`, correcte: false },
+    { texte: `"null"`, correcte: false },
+    { texte: `Le code ne compile pas : <code>getPassword()</code> renvoie une <code>String</code>`, correcte: false }
+  ],
+  explication: `Le contenu a bien quitté le <code>char[]</code>, mais la <code>String</code> <code>s</code> en conserve une <strong>copie immuable</strong> en mémoire. C'est exactement ce que le recours à <code>char[]</code> cherchait à éviter : <strong>le secret reste en mémoire jusqu'au ramasse-miettes</strong>. Le code compile : <code>getPassword()</code> renvoie bien un <code>char[]</code>.`,
+  reference: `PDF p. 34 · diapo 37`
+},
+
+{
+  id: 'n4f', type: 'ouverte', niveau: 4, points: 3,
+  enonce: `Un camarade affirme : « pour une mise en page complexe, il suffit d'utiliser <code>GridBagLayout</code> partout. » Rédigez une réponse argumentée en quelques lignes, en vous appuyant sur le cours.`,
+  criteres: [
+    `Vous rappelez qu'un conteneur n'a qu'un seul <code>LayoutManager</code> actif (§1.6).`,
+    `Vous énoncez la réponse du cours : des <code>JPanel</code> imbriqués avec plusieurs layouts.`,
+    `Vous expliquez pourquoi un seul <code>GridBagLayout</code> n'est pas idéal : lisibilité, réglage de chaque <code>weight</code>, fragilité au redimensionnement.`,
+    `Vous donnez au moins un exemple de combinaison réaliste (<code>BorderLayout</code> pour la structure, <code>FlowLayout</code> pour une barre, <code>GridBagLayout</code> pour la zone de saisie).`,
+    `Votre formulation est précise et utilise les noms exacts de l'API.`
+  ],
+  reponseModele: `<p>Un conteneur ne peut avoir qu'<strong>un</strong> gestionnaire de disposition actif. Une mise en page complexe exige donc plusieurs conteneurs : c'est la réponse du cours, « des <code>JPanel</code> imbriqués avec plusieurs <code>LayoutManager</code>s ».</p>
+    <p><code>GridBagLayout</code> est le plus puissant, mais l'utiliser partout rend le code illisible : chaque composant demande un réglage de <code>weightx</code>, <code>fill</code> et <code>anchor</code>, et le moindre oubli produit un défaut silencieux. Un <code>BorderLayout</code> dit immédiatement « en-tête, corps, pied » et étire <code>CENTER</code> correctement sans aucun réglage.</p>
+    <p>Une interface réaliste combine donc : <code>BorderLayout</code> pour la structure de la fenêtre, <code>FlowLayout</code> pour une barre de boutons, <code>BoxLayout</code> pour une colonne latérale, et <code>GridBagLayout</code> là où il est irremplaçable — un formulaire à libellés fixes et champs extensibles.</p>`,
+  explication: `Cette question n'a pas de correction automatique : c'est votre capacité à <strong>argumenter en citant le cours</strong> qui est évaluée, pas la présence d'un mot-clé.`,
+  reference: `PDF p. 18 et 25 · diapos 24, 23 et 30`
+},
+
+{
+  id: 'n4g', type: 'ouverte', niveau: 4, points: 3,
+  enonce: `Vous devez afficher une liste d'étudiants triable et non modifiable. Justifiez le choix entre <code>DefaultTableModel</code> et <code>AbstractTableModel</code>, en citant au moins deux conséquences concrètes.`,
+  criteres: [
+    `Vous nommez les trois méthodes abstraites de <code>AbstractTableModel</code>.`,
+    `Vous expliquez le rôle de <code>getColumnClass()</code> dans le tri numérique.`,
+    `Vous expliquez le rôle de <code>isCellEditable()</code> pour la lecture seule.`,
+    `Vous mentionnez l'intérêt de conserver les objets métier plutôt que des chaînes.`,
+    `Vous précisez que la notification reste manuelle (<code>fireTableDataChanged</code>).`
+  ],
+  reponseModele: `<p>Avec <code>DefaultTableModel</code>, le tableau est fonctionnel en deux lignes : un tableau de noms de colonnes et un nombre de lignes initial. Mais il stocke chaque cellule comme un <code>Object</code> sans notion de type, et toutes les cellules sont éditables par défaut.</p>
+    <p><code>AbstractTableModel</code> demande d'implémenter <code>getRowCount()</code>, <code>getColumnCount()</code> et <code>getValueAt()</code> — une trentaine de lignes. En contrepartie :</p>
+    <ul><li><code>getColumnClass()</code> déclare le type de chaque colonne, ce qui rend le <strong>tri numérique correct</strong> ; sans elle, « 100 » se classe avant « 20 » ;</li>
+    <li><code>isCellEditable()</code> renvoyant <code>false</code> garantit la <strong>lecture seule</strong> ;</li>
+    <li>le modèle conserve des objets <code>Etudiant</code>, donc on récupère l'objet d'une ligne sans reconstituer l'identifiant depuis une chaîne.</li></ul>
+    <p>Le seul point de vigilance reste la notification : après un changement de données, il faut appeler <code>fireTableDataChanged()</code>, sinon la table n'affiche rien de neuf, sans erreur.</p>`,
+  explication: `Aucune note automatique : la qualité de la <strong>justification</strong> est ce qui compte. Une réponse qui cite les deux méthodes sans expliquer leur effet est incomplète.`,
+  reference: `PDF p. 40-44 · diapos 41 et 42`
+}
+
+];
+</script>
+
+<script src="../assets/js/navigation.js"></script>
+<script src="../assets/js/quiz.js"></script>
+<script src="../assets/js/progression.js"></script>
+</body>
+</html>

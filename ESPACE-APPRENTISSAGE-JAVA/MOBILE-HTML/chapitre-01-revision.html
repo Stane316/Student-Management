@@ -1,0 +1,2811 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapitre 1 — Fiche de révision : Swing | Espace d'apprentissage Java</title>
+<meta name="description" content="Fiche de révision du chapitre 1 Swing en 9 rubriques : essentiel, définitions, vocabulaire, syntaxes, différences, pièges, réflexes, questions probables, checklist.">
+<style>
+/* ../assets/css/styles.css (incorporé) */
+/* ==========================================================================
+   ESPACE-APPRENTISSAGE-JAVA — feuille de styles commune
+   Approche : mobile-first. Les media queries n'ajoutent QUE du confort desktop.
+   Aucune dépendance externe : pas de police distante, pas de CDN.
+   ========================================================================== */
+
+/* ---------- 1. Jetons de conception ---------- */
+:root {
+  /* Palette bleue */
+  --bleu-900: #0d2137;
+  --bleu-800: #14304d;
+  --bleu-700: #1b4166;
+  --bleu-600: #1e5f9e;
+  --bleu-500: #2578c4;
+  --bleu-400: #4a9be0;
+  --bleu-200: #a9cdf0;
+  --bleu-100: #dbeafb;
+  --bleu-050: #f0f6fd;
+
+  /* Neutres */
+  --gris-900: #16202b;
+  --gris-700: #38434f;
+  --gris-500: #6b7683;
+  --gris-300: #c9d2dc;
+  --gris-200: #e2e8ef;
+  --gris-100: #f2f5f9;
+  --blanc: #ffffff;
+
+  /* Sémantiques */
+  --vert: #127a52;
+  --vert-clair: #e6f6ef;
+  --orange: #a55a00;
+  --orange-clair: #fdf1e0;
+  --rouge: #b4232f;
+  --rouge-clair: #fdecee;
+  --violet: #5b3a9e;
+  --violet-clair: #f1ecfb;
+
+  /* Typographie */
+  --police: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+            "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+          "Liberation Mono", monospace;
+
+  /* Rythme */
+  --rayon: 10px;
+  --rayon-sm: 6px;
+  --ombre: 0 1px 3px rgba(13, 33, 55, .10), 0 1px 2px rgba(13, 33, 55, .06);
+  --ombre-md: 0 4px 14px rgba(13, 33, 55, .10);
+  --largeur-max: 60rem;
+}
+
+/* ---------- 2. Réinitialisation douce ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  /* Compense la barre de navigation collante lors du saut vers une ancre */
+  scroll-padding-top: 4.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+body {
+  margin: 0;
+  font-family: var(--police);
+  font-size: 1rem;          /* 16 px minimum : lisible sur téléphone */
+  line-height: 1.65;
+  color: var(--gris-900);
+  background: var(--gris-100);
+  overflow-x: hidden;        /* pas de défilement horizontal général */
+}
+
+/* ---------- 3. Typographie ---------- */
+h1, h2, h3, h4 { line-height: 1.25; color: var(--bleu-900); margin: 0 0 .6em; font-weight: 700; }
+h1 { font-size: 1.6rem; letter-spacing: -.01em; }
+h2 { font-size: 1.3rem; margin-top: 2em; padding-bottom: .35em; border-bottom: 2px solid var(--bleu-100); }
+h3 { font-size: 1.1rem; margin-top: 1.6em; color: var(--bleu-800); }
+h4 { font-size: 1rem; margin-top: 1.2em; color: var(--gris-700); }
+
+p { margin: 0 0 1em; }
+p:last-child { margin-bottom: 0; }
+
+a { color: var(--bleu-600); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { color: var(--bleu-500); }
+
+strong { color: var(--bleu-900); font-weight: 700; }
+code, kbd, samp { font-family: var(--mono); font-size: .92em; }
+
+/* Code en ligne */
+p code, li code, td code, th code, dt code, dd code {
+  background: var(--bleu-050);
+  color: var(--bleu-800);
+  border: 1px solid var(--bleu-100);
+  border-radius: 4px;
+  padding: .1em .34em;
+  /* Pas de nowrap : une commande ou une expression longue doit pouvoir se
+     replier sur un écran de 375 px au lieu de déborder de la page. */
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* Les identifiants de l'API sont longs et sans espace : sans cela, le navigateur
+   coupait « ActionListener » en deux au milieu du mot. La colonne s'élargit et le
+   tableau défile horizontalement, au lieu de mutiler les noms de classes. */
+th code, td code {
+  word-break: normal;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+/* Exception : une cellule de code longue peut se replier si elle est seule. */
+td code.seule { white-space: normal; overflow-wrap: anywhere; }
+/* Une cellule contenant un très long extrait de code (ex. une commande complète)
+   ne peut pas tenir sur une ligne, même avec nowrap : sans cette règle, le tableau
+   déborde du conteneur au lieu de défiler.
+   La classe est portée par la CELLULE (td class="longue") : c'est la cellule qui doit
+   se replier, et le <code> qu'elle contient avec elle — sinon la cellule impose sa
+   largeur au tableau (chapitre 3 : page large de 760 px sur un écran de 390 px). */
+td.longue { white-space: normal; overflow-wrap: anywhere; }
+td.longue code { white-space: normal; overflow-wrap: anywhere; }
+td code.longue { white-space: normal; overflow-wrap: anywhere; }
+
+ul, ol { margin: 0 0 1em; padding-left: 1.35em; }
+li { margin-bottom: .4em; }
+li::marker { color: var(--bleu-500); }
+
+abbr[title] { text-decoration: underline dotted; cursor: help; }
+
+/* ---------- 4. En-tête de page ---------- */
+.site-header {
+  background: linear-gradient(160deg, var(--bleu-800), var(--bleu-600));
+  color: var(--blanc);
+  padding: 1.5rem 1rem 1.35rem;
+}
+.site-header .wrap { max-width: var(--largeur-max); margin: 0 auto; }
+
+.fil { font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; opacity: .85; margin-bottom: .45rem; }
+.site-header h1 { color: var(--blanc); font-size: 1.45rem; margin: 0 0 .3rem; }
+.site-header .sous-titre { font-size: .92rem; opacity: .92; margin: 0; }
+
+.badge-chapitre {
+  display: inline-block;
+  background: rgba(255, 255, 255, .18);
+  border: 1px solid rgba(255, 255, 255, .3);
+  border-radius: 999px;
+  padding: .18rem .7rem;
+  font-size: .76rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  margin-bottom: .6rem;
+}
+
+/* ---------- 5. Navigation ---------- */
+.nav-chapitre {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--blanc);
+  border-bottom: 1px solid var(--gris-200);
+  box-shadow: 0 2px 8px rgba(13, 33, 55, .06);
+}
+.nav-chapitre .wrap {
+  max-width: var(--largeur-max);
+  margin: 0 auto;
+  display: flex;
+  gap: .4rem;
+  padding: .5rem .75rem;
+  overflow-x: auto;                    /* défilement local des onglets */
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.nav-chapitre .wrap::-webkit-scrollbar { display: none; }
+
+.nav-chapitre a {
+  flex: 0 0 auto;
+  padding: .55rem .85rem;
+  border-radius: var(--rayon-sm);
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--gris-700);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .15s, color .15s;
+}
+.nav-chapitre a:hover { background: var(--bleu-050); color: var(--bleu-700); }
+.nav-chapitre a[aria-current="page"] {
+  background: var(--bleu-600);
+  color: var(--blanc);
+}
+
+/* ---------- 6. Conteneur principal ---------- */
+main {
+  max-width: var(--largeur-max);
+  margin: 0 auto;
+  padding: 1.35rem 1rem 4rem;
+}
+
+/* ---------- 7. Sections et ancres ---------- */
+section { margin-bottom: 2.4rem; scroll-margin-top: 4.5rem; }
+
+.num-section {
+  display: inline-block;
+  min-width: 1.8em;
+  color: var(--bleu-500);
+  font-variant-numeric: tabular-nums;
+}
+
+.ref-source {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin: 0 0 .9rem;
+  font-size: .78rem;
+}
+.ref-source span {
+  background: var(--gris-100);
+  border: 1px solid var(--gris-200);
+  border-radius: 999px;
+  padding: .12rem .6rem;
+  color: var(--gris-700);
+  font-weight: 600;
+}
+.ref-source span.slide-absente {
+  background: var(--orange-clair);
+  border-color: #f0d3a8;
+  color: var(--orange);
+}
+
+/* ---------- 8. Sommaire ---------- */
+.sommaire {
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  padding: 1rem 1.1rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--ombre);
+}
+.sommaire > summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--bleu-800);
+  font-size: 1rem;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.75rem;            /* cible tactile de 44 px */
+}
+.sommaire > summary::-webkit-details-marker { display: none; }
+.sommaire > summary::before {
+  content: "☰";
+  color: var(--bleu-500);
+  font-size: 1.1rem;
+}
+.sommaire[open] > summary { margin-bottom: .8rem; padding-bottom: .6rem; border-bottom: 1px solid var(--gris-200); }
+.sommaire ol { margin: 0; padding-left: 1.2em; }
+.sommaire li { margin-bottom: .3em; font-size: .93rem; }
+.sommaire a { text-decoration: none; }
+.sommaire a:hover { text-decoration: underline; }
+.sommaire .sous { padding-left: 1em; font-size: .88rem; color: var(--gris-500); }
+
+/* ---------- 9. Encadrés pédagogiques ---------- */
+.encadre {
+  border-left: 4px solid var(--bleu-400);
+  background: var(--bleu-050);
+  border-radius: 0 var(--rayon-sm) var(--rayon-sm) 0;
+  padding: .9rem 1rem;
+  margin: 1.2rem 0;
+}
+.encadre > .titre-encadre {
+  display: block;
+  font-weight: 700;
+  font-size: .82rem;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  margin-bottom: .45rem;
+  color: var(--bleu-700);
+}
+.encadre p:last-child, .encadre ul:last-child, .encadre ol:last-child { margin-bottom: 0; }
+
+/* Variantes sémantiques */
+.encadre--definition { border-left-color: var(--bleu-600); background: var(--bleu-050); }
+.encadre--definition > .titre-encadre { color: var(--bleu-700); }
+
+.encadre--exemple { border-left-color: var(--vert); background: var(--vert-clair); }
+.encadre--exemple > .titre-encadre { color: var(--vert); }
+
+.encadre--remarque { border-left-color: var(--gris-500); background: var(--gris-100); }
+.encadre--remarque > .titre-encadre { color: var(--gris-700); }
+
+.encadre--piege { border-left-color: var(--rouge); background: var(--rouge-clair); }
+.encadre--piege > .titre-encadre { color: var(--rouge); }
+
+.encadre--astuce { border-left-color: var(--orange); background: var(--orange-clair); }
+.encadre--astuce > .titre-encadre { color: var(--orange); }
+
+.encadre--approfondir { border-left-color: var(--violet); background: var(--violet-clair); }
+.encadre--approfondir > .titre-encadre { color: var(--violet); }
+
+/* ---------- 10. Niveaux de lecture ---------- */
+.niveau {
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  background: var(--blanc);
+  margin: 1.1rem 0;
+  overflow: hidden;
+}
+.niveau > summary {
+  cursor: pointer;
+  padding: .8rem 1rem;
+  font-weight: 700;
+  font-size: .92rem;
+  color: var(--bleu-800);
+  background: var(--gris-100);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .55rem;
+}
+.niveau > summary::-webkit-details-marker { display: none; }
+.niveau > summary::after {
+  content: "▾";
+  margin-left: auto;
+  color: var(--bleu-500);
+  transition: transform .2s;
+}
+.niveau[open] > summary::after { transform: rotate(180deg); }
+.niveau[open] > summary { border-bottom: 1px solid var(--gris-200); }
+.niveau > .contenu { padding: .9rem 1rem; }
+
+.niveau--1 { border-color: var(--bleu-200); }
+.niveau--1 > summary { background: var(--bleu-100); }
+.niveau--2 > summary::before { content: "◐"; }
+.niveau--3 > summary::before { content: "◔"; }
+
+.pastille-niveau {
+  display: inline-block;
+  background: var(--bleu-600);
+  color: var(--blanc);
+  border-radius: 999px;
+  font-size: .7rem;
+  padding: .1rem .55rem;
+  letter-spacing: .05em;
+}
+
+/* L'essentiel mis en avant */
+.essentiel {
+  background: linear-gradient(180deg, var(--bleu-050), var(--blanc));
+  border: 2px solid var(--bleu-200);
+  border-radius: var(--rayon);
+  padding: 1rem 1.1rem;
+  margin: 1.2rem 0;
+}
+.essentiel > .titre-encadre { color: var(--bleu-700); }
+
+/* ---------- 11. Blocs de code ---------- */
+.bloc-code {
+  margin: 1.2rem 0;
+  border-radius: var(--rayon);
+  overflow: hidden;
+  border: 1px solid var(--gris-300);
+  background: #0f1b2a;
+}
+.bloc-code > .entete-code {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .5rem .75rem;
+  background: #16263a;
+  border-bottom: 1px solid #223749;
+  color: var(--bleu-200);
+  font-family: var(--mono);
+  font-size: .78rem;
+}
+.bloc-code > .entete-code .nom-fichier { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bloc-code > .entete-code .btn-copier {
+  margin-left: auto;
+  flex: 0 0 auto;
+  background: #223749;
+  border: 1px solid #33506b;
+  color: var(--bleu-100);
+  border-radius: var(--rayon-sm);
+  padding: .3rem .65rem;
+  font-size: .75rem;
+  font-family: var(--police);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s;
+  /* accessibilité tactile : 2.75rem = 44 px, y compris sur les écrans étroits */
+  min-height: 2.75rem;
+  min-width: 4.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.bloc-code > .entete-code .btn-copier:hover { background: #2d4a67; }
+.bloc-code > .entete-code .btn-copier[data-etat="ok"] { background: var(--vert); border-color: var(--vert); color: var(--blanc); }
+
+.bloc-code { max-width: 100%; }        /* ne dépasse jamais la colonne */
+.bloc-code pre {
+  margin: 0;
+  padding: .85rem .9rem;
+  max-width: 100%;
+  overflow-x: auto;              /* défilement LOCAL du code uniquement */
+  -webkit-overflow-scrolling: touch;
+  font-family: var(--mono);
+  font-size: .8rem;              /* plus petit sur mobile pour tenir */
+  line-height: 1.55;
+  color: #d6e2ef;
+  tab-size: 4;
+}
+.bloc-code code { font-size: inherit; background: none; border: none; padding: 0; white-space: pre; }
+
+/* Coloration syntaxique minimale, faite par JS (aucune bibliothèque) */
+.tok-kw   { color: #7fb3ff; font-weight: 600; }  /* mots-clés */
+.tok-type { color: #6fd3b0; }                    /* types */
+.tok-str  { color: #e6b673; }                    /* chaînes */
+.tok-com  { color: #6b8299; font-style: italic; }/* commentaires */
+.tok-num  { color: #d98cc8; }                    /* nombres */
+.tok-ann  { color: #b0a0e8; }                    /* annotations */
+.tok-met  { color: #9fd0f5; }                    /* méthodes */
+
+/* Numérotation des lignes */
+.bloc-code.avec-num pre code {
+  counter-reset: ligne;
+  display: block;
+}
+.bloc-code.avec-num pre code .ln {
+  display: block;
+  counter-increment: ligne;
+  padding-left: 3em;
+  position: relative;
+  min-height: 1.55em;
+}
+.bloc-code.avec-num pre code .ln::before {
+  content: counter(ligne);
+  position: absolute;
+  left: 0;
+  width: 2.2em;
+  text-align: right;
+  color: #4a6178;
+  user-select: none;
+}
+
+/* Ligne mise en évidence */
+.ln.hl { background: rgba(127, 179, 255, .12); border-left: 2px solid var(--bleu-400); }
+
+/* Légende associée au code */
+.legende-code {
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+  color: var(--gris-700);
+  background: var(--gris-100);
+  border: 1px solid var(--gris-200);
+  border-top: none;
+  border-radius: 0 0 var(--rayon) var(--rayon);
+  padding: .7rem .9rem;
+  margin: -1.2rem 0 1.2rem;
+}
+.legende-code ol { margin: .4rem 0 0; padding-left: 1.3em; }
+.legende-code li { margin-bottom: .25em; }
+.legende-code .n { font-family: var(--mono); font-weight: 700; color: var(--bleu-600); }
+/* Les identifiants cités dans une légende peuvent être longs : on autorise la coupure,
+   sinon un nom d'API dépasse la largeur d'un téléphone de 320 px. */
+.legende-code code { white-space: normal; overflow-wrap: anywhere; }
+
+/* ---------- 12. Tableaux ---------- */
+.tableau-defilant {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 1.1rem 0;
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  background: var(--blanc);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: .88rem;
+  min-width: 30rem;              /* force le défilement local, pas la page */
+}
+
+caption {
+  caption-side: top;
+  text-align: left;
+  font-weight: 700;
+  font-size: .85rem;
+  color: var(--bleu-700);
+  padding: .6rem .8rem .2rem;
+}
+th, td {
+  padding: .55rem .7rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--gris-200);
+}
+thead th {
+  background: var(--bleu-050);
+  color: var(--bleu-800);
+  font-size: .82rem;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  position: sticky;
+  top: 0;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:nth-child(even) { background: #fbfcfe; }
+td.center, th.center { text-align: center; }
+
+/* ---------- 13. Diagrammes SVG ---------- */
+figure.diagramme {
+  margin: 1.4rem 0;
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  padding: 1rem .8rem;
+  text-align: center;
+}
+figure.diagramme svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+
+/* Un schéma détaillé réduit à la largeur d'un téléphone devient illisible
+   (textes de 4 px). On le laisse donc à sa taille lisible et on fait défiler
+   SON conteneur : la page, elle, ne défile jamais horizontalement. */
+.schema-defilant {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: .25rem;
+}
+.schema-defilant > svg { min-width: 560px; }
+.schema-defilant::-webkit-scrollbar { height: 6px; }
+.schema-defilant::-webkit-scrollbar-thumb { background: var(--gris-300); border-radius: 3px; }
+
+@media (min-width: 700px) {
+  .schema-defilant > svg { min-width: 0; width: 100%; }
+}
+figure.diagramme figcaption {
+  font-size: .84rem;
+  color: var(--gris-500);
+  margin-top: .7rem;
+  text-align: left;
+}
+
+/* ---------- 14. Quiz ---------- */
+.quiz-entete {
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--ombre);
+}
+.quiz-mode {
+  display: flex;
+  gap: .5rem;
+  margin: .8rem 0;
+  flex-wrap: wrap;
+}
+.quiz-mode button {
+  flex: 1 1 8rem;
+  padding: .7rem .8rem;
+  border: 2px solid var(--gris-300);
+  background: var(--blanc);
+  border-radius: var(--rayon-sm);
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--gris-700);
+  cursor: pointer;
+  transition: all .15s;
+}
+.quiz-mode button:hover { border-color: var(--bleu-400); color: var(--bleu-700); }
+.quiz-mode button[aria-pressed="true"] {
+  border-color: var(--bleu-600);
+  background: var(--bleu-600);
+  color: var(--blanc);
+}
+
+.quiz-barre {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  font-size: .85rem;
+  color: var(--gris-700);
+  flex-wrap: wrap;
+}
+.barre-progression {
+  flex: 1 1 8rem;
+  height: .55rem;
+  background: var(--gris-200);
+  border-radius: 999px;
+  overflow: hidden;
+  min-width: 6rem;
+}
+.barre-progression > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--bleu-500), var(--bleu-400));
+  width: 0;
+  transition: width .3s;
+}
+
+.question {
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  padding: 1rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--ombre);
+}
+.question.correcte { border-left: 5px solid var(--vert); }
+.question.incorrecte { border-left: 5px solid var(--rouge); }
+.question.partielle { border-left: 5px solid var(--orange); }
+
+.question > .entete-question {
+  display: flex;
+  gap: .55rem;
+  align-items: baseline;
+  margin-bottom: .7rem;
+}
+.question .num-question {
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--bleu-500);
+  font-size: .85rem;
+  flex: 0 0 auto;
+}
+.question .niveau-q {
+  font-size: .68rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  padding: .1rem .5rem;
+  border-radius: 999px;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+.niveau-q.n1 { background: var(--bleu-100); color: var(--bleu-700); }
+.niveau-q.n2 { background: var(--vert-clair); color: var(--vert); }
+.niveau-q.n3 { background: var(--orange-clair); color: var(--orange); }
+.niveau-q.n4 { background: var(--violet-clair); color: var(--violet); }
+
+.question .enonce { font-weight: 600; color: var(--bleu-900); margin-bottom: .8rem; }
+.question .enonce .code-inline { font-family: var(--mono); font-size: .9em; background: var(--bleu-050); padding: .1em .3em; border-radius: 4px; }
+
+/* Réponses */
+.choix { list-style: none; margin: 0; padding: 0; }
+.choix li { margin-bottom: .45rem; }
+.choix label {
+  display: flex;
+  gap: .6rem;
+  align-items: flex-start;
+  padding: .65rem .7rem;
+  border: 2px solid var(--gris-200);
+  border-radius: var(--rayon-sm);
+  cursor: pointer;
+  font-size: .92rem;
+  line-height: 1.45;
+  transition: border-color .15s, background .15s;
+  min-height: 2.75rem;            /* cible tactile confortable */
+}
+.choix label:hover { border-color: var(--bleu-400); background: var(--bleu-050); }
+.choix input {
+  margin: .15rem 0 0;
+  flex: 0 0 auto;
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--bleu-600);
+}
+.choix input:checked + span { font-weight: 600; }
+
+.choix label.est-correcte { border-color: var(--vert); background: var(--vert-clair); }
+.choix label.est-fausse { border-color: var(--rouge); background: var(--rouge-clair); }
+.choix label.est-choisie-fausse { border-color: var(--rouge); background: var(--rouge-clair); }
+
+/* Question ouverte */
+textarea.reponse-libre {
+  width: 100%;
+  min-height: 6rem;
+  font-family: var(--police);
+  font-size: .92rem;
+  line-height: 1.5;
+  padding: .65rem .7rem;
+  border: 2px solid var(--gris-200);
+  border-radius: var(--rayon-sm);
+  resize: vertical;
+}
+textarea.reponse-libre:focus { border-color: var(--bleu-500); outline: none; }
+
+/* Correction */
+.correction {
+  margin-top: .85rem;
+  padding: .85rem .9rem;
+  background: var(--gris-100);
+  border-radius: var(--rayon-sm);
+  border-left: 4px solid var(--bleu-400);
+  font-size: .9rem;
+}
+.correction > .verdict {
+  font-weight: 700;
+  display: block;
+  margin-bottom: .4rem;
+}
+.correction > .verdict.bon { color: var(--vert); }
+.correction > .verdict.mauvais { color: var(--rouge); }
+.correction > .verdict.moyen { color: var(--orange); }
+.correction dl { margin: .5rem 0 0; }
+.correction dt { font-weight: 700; font-size: .82rem; text-transform: uppercase; letter-spacing: .03em; color: var(--gris-700); margin-top: .6rem; }
+.correction dd { margin: .15rem 0 0; }
+
+.indice {
+  margin-top: .6rem;
+  font-size: .88rem;
+  background: var(--orange-clair);
+  border-left: 4px solid var(--orange);
+  border-radius: 0 var(--rayon-sm) var(--rayon-sm) 0;
+  padding: .6rem .75rem;
+}
+
+/* Boutons d'action */
+.actions-quiz {
+  display: flex;
+  gap: .6rem;
+  flex-wrap: wrap;
+  margin: 1.5rem 0;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  padding: .75rem 1.15rem;
+  min-height: 2.85rem;          /* tactile */
+  border: none;
+  border-radius: var(--rayon-sm);
+  font-family: var(--police);
+  font-size: .93rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s, transform .1s;
+  text-decoration: none;
+}
+.btn:active { transform: scale(.98); }
+.btn--principal { background: var(--bleu-600); color: var(--blanc); }
+.btn--principal:hover { background: var(--bleu-500); color: var(--blanc); }
+.btn--secondaire { background: var(--blanc); color: var(--bleu-700); border: 2px solid var(--gris-300); }
+.btn--secondaire:hover { border-color: var(--bleu-400); background: var(--bleu-050); }
+.btn--discret { background: transparent; color: var(--gris-700); border: 1px solid var(--gris-300); font-weight: 600; }
+.btn--danger { background: var(--rouge); color: var(--blanc); }
+.btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+/* Résultat */
+.resultat-quiz {
+  background: var(--blanc);
+  border: 2px solid var(--bleu-400);
+  border-radius: var(--rayon);
+  padding: 1.2rem;
+  margin: 1.5rem 0;
+  text-align: center;
+}
+.resultat-quiz .note {
+  font-size: 2.6rem;
+  font-weight: 800;
+  color: var(--bleu-700);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.resultat-quiz .note small { font-size: 1rem; color: var(--gris-500); font-weight: 600; }
+.resultat-quiz .mention { font-size: 1rem; font-weight: 700; margin-top: .4rem; }
+.resultat-quiz .detail { font-size: .88rem; color: var(--gris-700); margin-top: .6rem; }
+
+.grille-resultats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: .6rem;
+  margin-top: 1rem;
+}
+.grille-resultats div {
+  background: var(--gris-100);
+  border-radius: var(--rayon-sm);
+  padding: .6rem;
+  font-size: .8rem;
+}
+.grille-resultats strong { display: block; font-size: 1.25rem; color: var(--bleu-700); }
+
+/* Historique */
+table.historique { font-size: .82rem; min-width: 26rem; }
+.historique .vide { color: var(--gris-500); font-style: italic; padding: 1rem; text-align: center; }
+
+/* ---------- 15. Navigation bas de page ---------- */
+.nav-bas {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: .7rem;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--gris-300);
+}
+.nav-bas a {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  padding: .8rem .9rem;
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon-sm);
+  text-decoration: none;
+  color: var(--gris-900);
+  transition: border-color .15s, box-shadow .15s;
+}
+.nav-bas a:hover { border-color: var(--bleu-400); box-shadow: var(--ombre-md); }
+.nav-bas .dir { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--gris-500); font-weight: 700; }
+.nav-bas .titre-lien { font-weight: 700; color: var(--bleu-700); font-size: .92rem; }
+.nav-bas .suivant { text-align: right; }
+
+/* ---------- 16. Pied de page ---------- */
+.pied {
+  border-top: 1px solid var(--gris-200);
+  background: var(--blanc);
+  padding: 1.2rem 1rem;
+  font-size: .8rem;
+  color: var(--gris-500);
+}
+.pied .wrap { max-width: var(--largeur-max); margin: 0 auto; }
+.pied a { color: var(--bleu-600); }
+
+/* ---------- 17. Barre de progression de lecture ---------- */
+.barre-lecture {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--bleu-400), var(--bleu-600));
+  width: 0;
+  z-index: 100;
+  transition: width .1s linear;
+  pointer-events: none;
+}
+
+/* ---------- 18. Bouton retour en haut ---------- */
+.retour-haut {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--bleu-600);
+  color: var(--blanc);
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  box-shadow: var(--ombre-md);
+  display: none;
+  z-index: 60;
+  align-items: center;
+  justify-content: center;
+}
+.retour-haut.visible { display: flex; }
+
+/* ---------- 19. Page d'accueil / index ---------- */
+.hero-index {
+  background: linear-gradient(160deg, var(--bleu-800), var(--bleu-600));
+  color: var(--blanc);
+  padding: 2rem 1rem 2.2rem;
+}
+.hero-index .wrap { max-width: var(--largeur-max); margin: 0 auto; }
+.hero-index h1 { color: var(--blanc); font-size: 1.6rem; margin-bottom: .5rem; }
+.hero-index p { font-size: .95rem; opacity: .93; max-width: 44rem; }
+
+.grille-cartes {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.carte {
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  padding: 1.1rem;
+  box-shadow: var(--ombre);
+}
+.carte h3 { margin-top: 0; font-size: 1.05rem; }
+.carte .statut {
+  display: inline-block;
+  font-size: .72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  padding: .15rem .55rem;
+  border-radius: 999px;
+  margin-bottom: .6rem;
+}
+.statut--pret { background: var(--vert-clair); color: var(--vert); }
+.statut--attente { background: var(--orange-clair); color: var(--orange); }
+.statut--none { background: var(--gris-200); color: var(--gris-700); }
+
+.liste-pages { list-style: none; margin: .8rem 0 0; padding: 0; }
+.liste-pages li { margin-bottom: .45rem; }
+.liste-pages a {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .6rem .7rem;
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon-sm);
+  text-decoration: none;
+  color: var(--gris-900);
+  font-size: .9rem;
+  transition: background .15s, border-color .15s;
+  min-height: 2.75rem;
+}
+.liste-pages a:hover { background: var(--bleu-050); border-color: var(--bleu-400); }
+.liste-pages .num {
+  flex: 0 0 auto;
+  width: 1.6rem;
+  height: 1.6rem;
+  display: grid;
+  place-items: center;
+  background: var(--bleu-100);
+  color: var(--bleu-700);
+  border-radius: 50%;
+  font-size: .78rem;
+  font-weight: 700;
+  font-family: var(--mono);
+}
+.liste-pages .desc { display: block; font-size: .78rem; color: var(--gris-500); font-weight: 400; }
+
+.carte--desactivee { opacity: .62; }
+.liste-pages .desactive { color: var(--gris-500); cursor: not-allowed; }
+
+/* ---------- 20. Utilitaires ---------- */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+.texte-petit { font-size: .85rem; color: var(--gris-500); }
+.mt-0 { margin-top: 0; }
+.mb-0 { margin-bottom: 0; }
+.nowrap { white-space: nowrap; }
+
+/* Un <select> se dimensionne sur son option la plus longue : sans min-width:0,
+   il refuse de rétrécir dans un conteneur flex et déborde de l'écran. */
+.quiz-entete select { min-width: 0; max-width: 100%; }
+select, input[type="text"], input[type="file"], textarea { max-width: 100%; }
+
+/* La navigation du chapitre peut se replier : à 320 px, cinq libellés
+   numérotés ne tiennent pas sur une seule ligne. On compacte d'abord, on
+   replie seulement si nécessaire — les cinq pages restent ainsi visibles
+   sans défilement horizontal caché. */
+.nav-chapitre .wrap { flex-wrap: wrap; row-gap: .1rem; }
+.nav-chapitre a { flex: 0 1 auto; }
+
+@media (max-width: 480px) {
+  .nav-chapitre .wrap { padding: .35rem .5rem; gap: .25rem; }
+  /* 2.6rem = 41,6 px de haut : cible tactile confortable (> 40 px) sur téléphone */
+  .nav-chapitre a { padding: .48rem .5rem; font-size: .8rem; min-height: 2.6rem;
+                    display: inline-flex; align-items: center; }
+  /* la navigation collante est plus haute sur mobile : on décale les ancres */
+  section, #zone-resultat, .question { scroll-margin-top: 7rem; }
+}
+.centre { text-align: center; }
+
+/* ---------- 21. Media queries (confort desktop uniquement) ---------- */
+@media (min-width: 640px) {
+  body { font-size: 1.0625rem; }
+  .site-header { padding: 2rem 1.5rem 1.8rem; }
+  .site-header h1 { font-size: 1.85rem; }
+  main { padding: 2rem 1.5rem 5rem; }
+  h1 { font-size: 1.9rem; }
+  h2 { font-size: 1.5rem; }
+  h3 { font-size: 1.2rem; }
+  .bloc-code pre { font-size: .86rem; }
+  .grille-cartes { grid-template-columns: repeat(2, 1fr); }
+  .nav-bas { grid-template-columns: 1fr 1fr; }
+  .nav-bas .suivant { grid-column: 2; }
+  .hero-index { padding: 3rem 1.5rem; }
+  .hero-index h1 { font-size: 2.2rem; }
+}
+
+@media (min-width: 900px) {
+  .grille-cartes { grid-template-columns: repeat(3, 1fr); }
+  .bloc-code pre { font-size: .875rem; }
+}
+
+/* ---------- 22. Impression ---------- */
+@media print {
+  .nav-chapitre, .barre-lecture, .retour-haut, .btn-copier, .actions-quiz, .quiz-mode { display: none !important; }
+  body { background: #fff; font-size: 11pt; }
+  .bloc-code { border: 1px solid #999; }
+  .bloc-code pre { background: #f7f7f7; color: #111; }
+  .niveau, .sommaire { border: 1px solid #ccc; }
+  .niveau > .contenu { display: block !important; }
+  a { color: #000; text-decoration: underline; }
+  section { page-break-inside: avoid; }
+}
+
+</style>
+</head>
+<body data-page="ch1-revision" data-chapitre="1">
+
+<div class="barre-lecture" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="wrap">
+    <span class="badge-chapitre">Chapitre 1 · Swing</span>
+    <p class="fil">Fiche de révision</p>
+    <h1>Révision du chapitre 1</h1>
+    <p class="sous-titre">
+      Neuf rubriques, dans un ordre pensé pour la veille et le jour de l'épreuve.
+      Tout ce qui suit vient du support ; les compléments sont signalés.
+    </p>
+  </div>
+</header>
+
+<nav class="nav-chapitre" aria-label="Pages du chapitre 1">
+  <div class="wrap">
+    <a href="chapitre-01-cours.html">① Cours</a>
+    <a href="chapitre-01-applications.html">② Applications</a>
+    <a href="chapitre-01-programme-integrateur.html">③ Programme</a>
+    <a href="chapitre-01-revision.html" aria-current="page">④ Révision</a>
+    <a href="chapitre-01-evaluation.html">⑤ Évaluation</a>
+  </div>
+</nav>
+
+<main>
+
+<details class="sommaire" id="sommaire">
+  <summary>Les neuf rubriques</summary>
+  <ol>
+    <li><a href="#r1">① L'essentiel en une page</a></li>
+    <li><a href="#r2">② Définitions</a></li>
+    <li><a href="#r3">③ Vocabulaire anglais et technique</a></li>
+    <li><a href="#r4">④ Syntaxes à connaître par cœur</a></li>
+    <li><a href="#r5">⑤ Différences à ne pas confondre</a></li>
+    <li><a href="#r6">⑥ Les pièges</a></li>
+    <li><a href="#r7">⑦ Les réflexes</a></li>
+    <li><a href="#r8">⑧ Questions probables</a></li>
+    <li><a href="#r9">⑨ Checklist avant l'épreuve</a></li>
+  </ol>
+</details>
+
+<!-- ================================================================ -->
+<!-- ① ESSENTIEL                                                       -->
+<!-- ================================================================ -->
+<section id="r1">
+  <h2 class="mt-0"><span class="num-section">①</span> L'essentiel en une page</h2>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Si vous ne lisez qu'une chose</span>
+    <p>
+      Une interface Swing est un <strong>arbre de conteneurs</strong>, chacun avec <strong>son propre
+      layout</strong>, dont les données vivent dans des <strong>modèles séparés</strong> et dont tout le
+      rendu passe par <strong>un seul thread</strong>.
+    </p>
+  </div>
+
+  <h3>Les dix points du chapitre</h3>
+  <div class="tableau-defilant">
+    <table>
+      <thead><tr><th>#</th><th>Notion</th><th>À savoir</th><th>§</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>1</td><td><strong>Principes IHM</strong></td>
+          <td><strong>Visibilité · Cohérence · Retour · Prévention</strong> — et le cycle
+              <strong>Percevoir → Agir → Traiter → Informer</strong></td>
+          <td>1.1</td>
+        </tr>
+        <tr>
+          <td>2</td><td><strong>AWT contre Swing</strong></td>
+          <td>Un composant qui commence par <code>J</code> est en Swing. Les <strong>layouts</strong> et les
+              <strong>écouteurs</strong> viennent d'AWT.</td>
+          <td>1.2</td>
+        </tr>
+        <tr>
+          <td>3</td><td><strong>L'arbre</strong></td>
+          <td><code>JFrame</code> (racine) → conteneurs → composants feuilles. Chaque conteneur a
+              <strong>son</strong> layout.</td>
+          <td>1.3</td>
+        </tr>
+        <tr>
+          <td>4</td><td><strong>MVC de Swing</strong></td>
+          <td>Le modèle porte les données, la vue les affiche, la vue ne les modifie pas.
+              « Même modèle, plusieurs vues. »</td>
+          <td>1.3.3</td>
+        </tr>
+        <tr>
+          <td>5</td><td><strong>EDT</strong></td>
+          <td><code>invokeLater</code> pour démarrer. <strong>Une requête SQL sur l'EDT fige la
+              fenêtre.</strong></td>
+          <td>1.4.2</td>
+        </tr>
+        <tr>
+          <td>6</td><td><strong>Les six layouts</strong></td>
+          <td><code>FlowLayout</code> · <code>BorderLayout</code> · <code>GridLayout</code> ·
+              <code>BoxLayout</code> · <code>CardLayout</code> · <code>GridBagLayout</code></td>
+          <td>1.6</td>
+        </tr>
+        <tr>
+          <td>7</td><td><strong>Dessin</strong></td>
+          <td><code>paintComponent</code> + <code>super.paintComponent(g)</code> +
+              <code>repaint()</code>. Le <code>Graphics</code> est recréé à chaque cycle.</td>
+          <td>1.8</td>
+        </tr>
+        <tr>
+          <td>8</td><td><strong>Choix des composants</strong></td>
+          <td><code>JComboBox</code> / <code>JList</code>, <code>JSpinner</code> / <code>JSlider</code> :
+              ce n'est jamais interchangeable.</td>
+          <td>1.9-1.10</td>
+        </tr>
+        <tr>
+          <td>9</td><td><strong>JTable</strong></td>
+          <td>Modèle + vue. Après un tri : <strong><code>convertRowIndexToModel</code></strong> avant
+              toute opération.</td>
+          <td>1.11</td>
+        </tr>
+        <tr>
+          <td>10</td><td><strong>Validation</strong></td>
+          <td>Message <strong>précis</strong>, <code>requestFocusInWindow()</code>, bordure rouge
+              <strong>+ texte</strong>.</td>
+          <td>1.14</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Les chiffres à retenir</h3>
+  <div class="tableau-defilant">
+    <table>
+      <thead><tr><th>Nombre</th><th>Quoi</th></tr></thead>
+      <tbody>
+        <tr><td><strong>4</strong></td><td>principes ergonomiques · étapes du cycle IHM · constantes de fermeture</td></tr>
+        <tr><td><strong>5</strong></td><td>régions du <code>BorderLayout</code> · règles de l'EDT</td></tr>
+        <tr><td><strong>6</strong></td><td>gestionnaires de disposition · étapes de création d'un <code>JFrame</code></td></tr>
+        <tr><td><strong>3</strong></td><td>méthodes abstraites d'<code>AbstractTableModel</code> · obligations de <code>paintComponent</code> · règles de validation</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<!-- ② DÉFINITIONS                                                     -->
+<!-- ================================================================ -->
+<section id="r2">
+  <h2><span class="num-section">②</span> Définitions</h2>
+
+  <dl style="margin:0">
+    <div style="background:var(--blanc);border:1px solid var(--gris-200);border-radius:10px;padding:.9rem 1rem;margin-bottom:.7rem">
+      <dt style="font-weight:700;color:var(--bleu-800)">Interface homme-machine (IHM)</dt>
+      <dd style="margin:.3rem 0 0">
+        Dispositif qui relie <strong>perception</strong>, <strong>décision</strong> et <strong>retour
+        d'information</strong> entre une personne et une machine. <span class="texte-petit">(§1.1)</span>
+      </dd>
+    </div>
+
+    <div style="background:var(--blanc);border:1px solid var(--gris-200);border-radius:10px;padding:.9rem 1rem;margin-bottom:.7rem">
+      <dt style="font-weight:700;color:var(--bleu-800)">Composant « lourd » / « léger »</dt>
+      <dd style="margin:.3rem 0 0">
+        <strong>Lourd</strong> : le composant est dessiné par le système d'exploitation, via un
+        <em>pair natif</em> (AWT). <strong>Léger</strong> : le composant est dessiné par Java lui-même
+        (Swing). <span class="texte-petit">(§1.2.1)</span>
+      </dd>
+    </div>
+
+    <div style="background:var(--blanc);border:1px solid var(--gris-200);border-radius:10px;padding:.9rem 1rem;margin-bottom:.7rem">
+      <dt style="font-weight:700;color:var(--bleu-800)">Conteneur de haut niveau</dt>
+      <dd style="margin:.3rem 0 0">
+        Fenêtre du système, racine de l'arbre d'une interface : <code>JFrame</code>,
+        <code>JDialog</code>. Ne peut pas être ajouté dans un autre conteneur. <span class="texte-petit">(§1.3.2)</span>
+      </dd>
+    </div>
+
+    <div style="background:var(--blanc);border:1px solid var(--gris-200);border-radius:10px;padding:.9rem 1rem;margin-bottom:.7rem">
+      <dt style="font-weight:700;color:var(--bleu-800)">Conteneur intermédiaire</dt>
+      <dd style="margin:.3rem 0 0">
+        Composant qui en contient d'autres et <strong>peut être ajouté dans un autre conteneur</strong> :
+        <code>JPanel</code>, <code>JScrollPane</code>, <code>JTabbedPane</code>, <code>JSplitPane</code>.
+        <span class="texte-petit">(§1.3.2, §1.5)</span>
+      </dd>
+    </div>
+
+    <div style="background:var(--blanc);border:1px solid var(--gris-200);border-radius:10px;padding:.9rem 1rem;margin-bottom:.7rem">
+      <dt style="font-weight:700;color:var(--bleu-800)">contentPane</dt>
+      <dd style="margin:.3rem 0 0">
+        Zone d'un conteneur de haut niveau « qui reçoit le contenu de la fenêtre ». Quand vous écrivez
+        <code>f.add(...)</code> sur un <code>JFrame</code>, le composant y est en réalité ajouté.
+        <span class="texte-petit">(§1.3.2)</span>
+      </dd>
+    </div>
+
+    <div style="background:var(--blanc);border:1px solid var(--gris-200);border-radius:10px;padding:.9rem 1rem;margin-bottom:.7rem">
+      <dt style="font-weight:700;color:var(--bleu-800)">LayoutManager</dt>
+      <dd style="margin:.3rem 0 0">
+        Objet qui <strong>calcule automatiquement la position et la taille</strong> des composants d'un
+        conteneur. Un conteneur n'en a qu'<strong>un seul</strong> actif à la fois. <span class="texte-petit">(§1.6)</span>
+      </dd>
+    </div>
+
+    <div style="background:var(--blanc);border:1px solid var(--gris-200);border-radius:10px;padding:.9rem 1rem;margin-bottom:.7rem">
+      <dt style="font-weight:700;color:var(--bleu-800)">EDT — Event Dispatch Thread</dt>
+      <dd style="margin:.3rem 0 0">
+        Le <strong>thread graphique unique</strong> de Swing. Il traite les événements et effectue le
+        rendu. Swing n'étant pas thread-safe, tout composant doit être créé et modifié sur l'EDT.
+        <span class="texte-petit">(§1.4.2)</span>
+      </dd>
+    </div>
+
+    <div style="background:var(--blanc);border:1px solid var(--gris-200);border-radius:10px;padding:.9rem 1rem;margin-bottom:.7rem">
+      <dt style="font-weight:700;color:var(--bleu-800)">Modèle (au sens de Swing)</dt>
+      <dd style="margin:.3rem 0 0">
+        Objet qui porte les <strong>données</strong> d'un composant, indépendamment de son rendu :
+        <code>TableModel</code>, <code>ListModel</code>, <code>ComboBoxModel</code>,
+        <code>ButtonModel</code>. <span class="texte-petit">(§1.3.3)</span>
+      </dd>
+    </div>
+
+    <div style="background:var(--blanc);border:1px solid var(--gris-200);border-radius:10px;padding:.9rem 1rem;margin-bottom:.7rem">
+      <dt style="font-weight:700;color:var(--bleu-800)">UI delegate</dt>
+      <dd style="margin:.3rem 0 0">
+        Objet qui assure le <strong>rendu</strong> d'un composant, fourni par le Look and Feel. Le
+        composant délègue son apparence à ce dessinateur. <span class="texte-petit">(§1.3.3)</span>
+      </dd>
+    </div>
+
+    <div style="background:var(--blanc);border:1px solid var(--gris-200);border-radius:10px;padding:.9rem 1rem;margin-bottom:.7rem">
+      <dt style="font-weight:700;color:var(--bleu-800)">Look and Feel</dt>
+      <dd style="margin:.3rem 0 0">
+        Jeu complet d'apparences qui définit le dessin de tous les composants. Se choisit
+        <strong>avant</strong> de créer les composants. <span class="texte-petit">(§1.7.2)</span>
+      </dd>
+    </div>
+
+    <div style="background:var(--blanc);border:1px solid var(--gris-200);border-radius:10px;padding:.9rem 1rem;margin-bottom:.7rem">
+      <dt style="font-weight:700;color:var(--bleu-800)">Viewport</dt>
+      <dd style="margin:.3rem 0 0">
+        Partie d'un <code>JScrollPane</code> qui affiche « uniquement la portion visible » du composant
+        à faire défiler. <span class="texte-petit">(§1.5.2)</span>
+      </dd>
+    </div>
+
+    <div style="background:var(--blanc);border:1px solid var(--gris-200);border-radius:10px;padding:.9rem 1rem;margin-bottom:.7rem">
+      <dt style="font-weight:700;color:var(--bleu-800)">Renderer (de cellule)</dt>
+      <dd style="margin:.3rem 0 0">
+        Objet qui <strong>fournit un composant</strong> (souvent un <code>JLabel</code>) que la table
+        utilise pour peindre une cellule. Ce composant est <strong>réutilisé</strong> d'une cellule à
+        l'autre. <span class="texte-petit">(§1.11.3)</span>
+      </dd>
+    </div>
+
+    <div style="background:var(--blanc);border:1px solid var(--gris-200);border-radius:10px;padding:.9rem 1rem">
+      <dt style="font-weight:700;color:var(--bleu-800)">Anti-pattern du positionnement absolu</dt>
+      <dd style="margin:.3rem 0 0">
+        Fixer la position des composants en pixels avec <code>setLayout(null)</code> +
+        <code>setBounds</code>. Produit un « écran figé » que le changement de DPI, de police ou de
+        langue casse. <span class="texte-petit">(§1.6.7)</span>
+      </dd>
+    </div>
+  </dl>
+</section>
+
+<!-- ================================================================ -->
+<!-- ③ VOCABULAIRE                                                     -->
+<!-- ================================================================ -->
+<section id="r3">
+  <h2><span class="num-section">③</span> Vocabulaire anglais et technique</h2>
+
+  <p>
+    Les noms de l'API sont en anglais. Voici les termes qui reviennent le plus, avec leur sens précis
+    <strong>dans ce cours</strong>.
+  </p>
+
+  <div class="tableau-defilant">
+    <table>
+      <thead><tr><th>Terme</th><th>Traduction</th><th>Sens exact dans Swing</th></tr></thead>
+      <tbody>
+        <tr><td><code>frame</code></td><td>cadre, fenêtre</td><td>Fenêtre à part entière avec bordures et boutons du système</td></tr>
+        <tr><td><code>panel</code></td><td>panneau</td><td>Zone rectangulaire sans décoration, qui sert à regrouper</td></tr>
+        <tr><td><code>pane</code></td><td>volet</td><td>Composant qui en structure un autre : <code>contentPane</code>, <code>JScrollPane</code>, <code>JTabbedPane</code></td></tr>
+        <tr><td><code>layout</code></td><td>disposition</td><td>Répartition des composants dans un conteneur</td></tr>
+        <tr><td><code>constraint</code></td><td>contrainte</td><td>Règle imposée à un composant dans un layout (surtout <code>GridBagConstraints</code>)</td></tr>
+        <tr><td><code>gap</code></td><td>espacement</td><td>Pixels entre deux composants ou deux régions</td></tr>
+        <tr><td><code>insets</code></td><td>marges</td><td>Marges autour d'un composant : <code>new Insets(haut, gauche, bas, droite)</code></td></tr>
+        <tr><td><code>anchor</code></td><td>ancrage</td><td>Point d'attache d'un composant dans une cellule plus grande que lui</td></tr>
+        <tr><td><code>fill</code></td><td>remplissage</td><td>Comment un composant occupe sa cellule : <code>NONE</code>, <code>HORIZONTAL</code>, <code>VERTICAL</code>, <code>BOTH</code></td></tr>
+        <tr><td><code>weight</code></td><td>poids</td><td>Part de l'espace <em>supplémentaire</em> qu'un composant absorbe</td></tr>
+        <tr><td><code>preferred size</code></td><td>taille préférée</td><td>La taille « naturelle » d'un composant, calculée d'après son contenu</td></tr>
+        <tr><td><code>strut</code></td><td>étai</td><td>Espace <strong>fixe</strong> dans un <code>BoxLayout</code></td></tr>
+        <tr><td><code>glue</code></td><td>colle</td><td>Espace <strong>extensible</strong> qui absorbe le jeu disponible</td></tr>
+        <tr><td><code>viewport</code></td><td>fenêtre de visualisation</td><td>Zone visible d'un contenu défilant</td></tr>
+        <tr><td><code>renderer</code></td><td>moteur de rendu</td><td>Objet qui dessine une cellule (ou un élément de liste)</td></tr>
+        <tr><td><code>sorter</code></td><td>trieur</td><td>Objet qui trie et filtre les lignes d'une table</td></tr>
+        <tr><td><code>filter</code></td><td>filtre</td><td>Règle qui décide quelles lignes sont affichées</td></tr>
+        <tr><td><code>row index</code></td><td>indice de ligne</td><td>Numéro d'une ligne — <strong>de vue</strong> ou <strong>de modèle</strong>, à ne pas confondre</td></tr>
+        <tr><td><code>opaque</code></td><td>opaque</td><td>Propriété qui décide si le fond d'un composant est peint</td></tr>
+        <tr><td><code>border</code></td><td>bordure</td><td>Décoration du pourtour, qui sert aussi de marge (<code>EmptyBorder</code>)</td></tr>
+        <tr><td><code>titled border</code></td><td>bordure titrée</td><td>Cadre avec un libellé, qui matérialise une zone logique</td></tr>
+        <tr><td><code>tooltip</code></td><td>info-bulle</td><td>Texte affiché au survol</td></tr>
+        <tr><td><code>modal</code></td><td>modal</td><td>Une fenêtre modale bloque sa fenêtre parente tant qu'elle est ouverte</td></tr>
+        <tr><td><code>accelerator</code></td><td>raccourci</td><td>Combinaison clavier déclenchant une <code>Action</code> (ex. <code>Ctrl+S</code>)</td></tr>
+        <tr><td><code>dispatch</code></td><td>distribution</td><td>Le fait de remettre un événement à son destinataire — d'où « Event <strong>Dispatch</strong> Thread »</td></tr>
+        <tr><td><code>repaint / revalidate</code></td><td>redessiner / revalider</td><td><code>repaint</code> redemande le dessin ; <code>revalidate</code> redemande le calcul de la mise en page</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">Deux termes à ne pas traduire de travers</span>
+    <p>
+      <strong><code>weight</code> n'est pas un pourcentage.</strong> C'est un poids relatif : deux
+      colonnes à <code>weightx = 1.0</code> se partagent l'espace à parts égales, mais si l'une passe à
+      <code>2.0</code>, elle reçoit les deux tiers.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong><code>opaque</code> ne veut pas dire « visible »</strong>, mais « peint son propre fond ».
+      Un <code>JLabel</code> non opaque laisse voir le fond de son parent, même s'il est parfaitement
+      visible.
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<!-- ④ SYNTAXES                                                        -->
+<!-- ================================================================ -->
+<section id="r4">
+  <h2><span class="num-section">④</span> Syntaxes à connaître par cœur</h2>
+
+  <p>
+    Douze fragments. Ce ne sont pas des exemples : ce sont les formes exactes à savoir écrire sans
+    hésiter.
+  </p>
+
+  <h3>1. Le squelette d'une application Swing</h3>
+  <div class="bloc-code" data-lang="java" data-origine="page">
+    <div class="entete-code"><span class="nom-fichier">Structure minimale</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>public class MonAppli {
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -&gt; {
+            JFrame f = new JFrame("Titre");
+            f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            f.setSize(600, 400);
+            f.setLocationRelativeTo(null);
+            f.add(contenu, BorderLayout.CENTER);
+            f.setVisible(true);              // EN DERNIER
+        });
+    }
+}</code></pre>
+  </div>
+
+  <h3>2. Les six layouts</h3>
+  <div class="bloc-code" data-lang="text" data-origine="page">
+    <div class="entete-code"><span class="nom-fichier">Les six signatures</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>new FlowLayout(FlowLayout.LEFT, 8, 8)
+new BorderLayout(8, 8)
+new GridLayout(4, 4, 5, 5)
+new BoxLayout(conteneur, BoxLayout.Y_AXIS)     // le conteneur en 1er argument !
+new CardLayout()                                // puis cartes.show(contenu, "NOM")
+new GridBagLayout()                             // puis add(comp, contraintes)</code></pre>
+  </div>
+
+  <h3>3. Ajouter dans un BorderLayout</h3>
+  <div class="bloc-code" data-lang="text" data-origine="page">
+    <div class="entete-code"><span class="nom-fichier">Cinq régions</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>f.add(entete,  BorderLayout.NORTH);
+f.add(menu,    BorderLayout.WEST);
+f.add(tableau, BorderLayout.CENTER);   // prend TOUT l'espace restant
+f.add(statut,  BorderLayout.SOUTH);
+f.add(outils,  BorderLayout.EAST);</code></pre>
+  </div>
+
+  <h3>4. GridBagLayout avec une fabrique de contraintes</h3>
+  <div class="bloc-code" data-lang="java" data-origine="page">
+    <div class="entete-code"><span class="nom-fichier">La forme à retenir</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>private void ajouter(JPanel form, Component comp, int x, int y,
+                     double weightx, int fill, int anchor) {
+    GridBagConstraints c = new GridBagConstraints();   // NEUVE à chaque appel
+    c.gridx = x;  c.gridy = y;
+    c.weightx = weightx;
+    c.fill = fill;
+    c.anchor = anchor;
+    c.insets = new Insets(4, 4, 4, 4);
+    form.add(comp, c);
+}</code></pre>
+  </div>
+
+  <h3>5. BoxLayout : strut et glue</h3>
+  <div class="bloc-code" data-lang="text" data-origine="page">
+    <div class="entete-code"><span class="nom-fichier">Espaces fixe et extensible</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>colonne.add(Box.createVerticalStrut(8));   // FIXE : 8 px
+colonne.add(Box.createVerticalGlue());     // EXTENSIBLE : absorbe le reste
+
+// Pour un axe horizontal
+ligne.add(Box.createHorizontalStrut(8));
+ligne.add(Box.createHorizontalGlue());</code></pre>
+  </div>
+
+  <h3>6. CardLayout</h3>
+  <div class="bloc-code" data-lang="java" data-origine="page">
+    <div class="entete-code"><span class="nom-fichier">Trois lignes, dans l'ordre</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>private static final String ECRAN_A = "A";     // constante !
+CardLayout cartes = new CardLayout();
+JPanel contenu = new JPanel(cartes);
+contenu.add(panneauA, ECRAN_A);
+cartes.show(contenu, ECRAN_A);                  // le LAYOUT reçoit le CONTENEUR</code></pre>
+  </div>
+
+  <h3>7. JScrollPane</h3>
+  <div class="bloc-code" data-lang="text" data-origine="page">
+    <div class="entete-code"><span class="nom-fichier">Le composant au constructeur</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>JScrollPane sp = new JScrollPane(zone);
+// équivalent explicite :  sp.setViewportView(zone);
+// ❌ JAMAIS :            sp.add(zone);</code></pre>
+  </div>
+
+  <h3>8. paintComponent</h3>
+  <div class="bloc-code" data-lang="java" data-origine="page">
+    <div class="entete-code"><span class="nom-fichier">Les trois obligations</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>@Override
+protected void paintComponent(Graphics g) {
+    super.paintComponent(g);                  // OBLIGATOIRE en premier
+    Graphics2D g2 = (Graphics2D) g;
+    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON);
+    g2.setColor(couleur);
+    g2.fillRect(x, y, largeur, hauteur);
+    g2.drawString("texte", x, ligneDeBase);
+}
+
+// Après tout changement de donnée :
+repaint();</code></pre>
+  </div>
+
+  <h3>9. Un modèle de table sur mesure</h3>
+  <div class="bloc-code" data-lang="java" data-origine="page">
+    <div class="entete-code"><span class="nom-fichier">Les trois méthodes obligatoires + deux utiles</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>public class MonModele extends AbstractTableModel {
+    @Override public int getRowCount()          { return donnees.size(); }
+    @Override public int getColumnCount()       { return COLONNES.length; }
+    @Override public Object getValueAt(int l, int c) { /* ... */ }
+    @Override public String getColumnName(int c)     { return COLONNES[c]; }
+    @Override public Class&lt;?&gt; getColumnClass(int c)  { return Integer.class; }
+
+    public void recharger() { fireTableDataChanged(); }   // NE PAS OUBLIER
+}</code></pre>
+  </div>
+
+  <h3>10. Après un tri : la conversion</h3>
+  <div class="bloc-code" data-lang="text" data-origine="page">
+    <div class="entete-code"><span class="nom-fichier">Le réflexe indispensable</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>int ligneVue = table.getSelectedRow();
+if (ligneVue == -1) return;                       // TOUJOURS tester -1
+int ligneModele = table.convertRowIndexToModel(ligneVue);
+int id = (int) table.getModel().getValueAt(ligneModele, 0);</code></pre>
+  </div>
+
+  <h3>11. Une Action partagée</h3>
+  <div class="bloc-code" data-lang="java" data-origine="page">
+    <div class="entete-code"><span class="nom-fichier">Menu + barre d'outils + raccourci</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>Action a = new AbstractAction("Enregistrer") {
+    @Override public void actionPerformed(ActionEvent e) { enregistrer(); }
+};
+a.putValue(Action.ACCELERATOR_KEY,
+        KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK));
+a.setEnabled(false);           // désactive partout à la fois</code></pre>
+  </div>
+
+  <h3>12. La validation</h3>
+  <div class="bloc-code" data-lang="text" data-origine="page">
+    <div class="entete-code"><span class="nom-fichier">Les trois règles ensemble</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>if (nom.length() &lt; 2) {
+    champ.setBorder(BorderFactory.createLineBorder(Color.RED, 2));   // bordure
+    message.setText("Le nom doit contenir au moins 2 caractères.");  // + TEXTE
+    champ.requestFocusInWindow();                                    // + focus
+    return false;
+}
+champ.setBorder(BORDURE_NORMALE);      // et RESTAURER quand c'est corrigé</code></pre>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<!-- ⑤ DIFFÉRENCES                                                     -->
+<!-- ================================================================ -->
+<section id="r5">
+  <h2><span class="num-section">⑤</span> Différences à ne pas confondre</h2>
+
+  <p>
+    Ces distinctions sont les plus souvent demandées, parce qu'elles séparent ceux qui ont compris de
+    ceux qui ont mémorisé.
+  </p>
+
+  <div class="tableau-defilant">
+    <table>
+      <caption>Les six confusions les plus fréquentes</caption>
+      <thead><tr><th></th><th>Ce qui distingue</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>AWT</strong> / <strong>Swing</strong></td>
+          <td>AWT = composants <strong>natifs</strong> (« lourds »), rendu variable selon l'OS.
+              Swing = composants <strong>dessinés par Java</strong> (« légers »), rendu homogène.
+              Repère : <code>J</code> en tête = Swing. <em>Mais les layouts et les écouteurs restent en AWT.</em></td>
+        </tr>
+        <tr>
+          <td><strong><code>JFrame</code></strong> / <strong><code>JPanel</code></strong></td>
+          <td><code>JFrame</code> est une <strong>fenêtre du système</strong> (racine, non ajoutable).
+              <code>JPanel</code> est une <strong>zone</strong> ajoutable, sans décoration, avec son propre layout.</td>
+        </tr>
+        <tr>
+          <td><strong><code>GridLayout</code></strong> / <strong><code>GridBagLayout</code></strong></td>
+          <td><code>GridLayout</code> : cases <strong>toutes identiques</strong>, taille préférée ignorée.
+              <code>GridBagLayout</code> : grille <strong>flexible</strong>, colonnes de largeurs différentes,
+              composant sur plusieurs cellules, pilotée par des contraintes.</td>
+        </tr>
+        <tr>
+          <td><strong><code>BorderLayout</code></strong> / <strong><code>BoxLayout</code></strong></td>
+          <td><code>BorderLayout</code> : <strong>5 régions</strong> géographiques, <code>CENTER</code> absorbe
+              le reste. <code>BoxLayout</code> : <strong>un seul axe</strong>, empilement ou alignement, avec
+              Strut et Glue pour les espaces.</td>
+        </tr>
+        <tr>
+          <td><strong><code>JComboBox</code></strong> / <strong><code>JList</code></strong></td>
+          <td><code>JComboBox</code> : une ligne, déployable, <strong>un seul</strong> choix.
+              <code>JList</code> : tout visible, <strong>sélection multiple</strong> possible.</td>
+        </tr>
+        <tr>
+          <td><strong><code>JSpinner</code></strong> / <strong><code>JSlider</code></strong> / <strong><code>JProgressBar</code></strong></td>
+          <td>Les deux premiers <strong>saisissent</strong> (valeur exacte / valeur approximative).
+              Le troisième <strong>informe</strong> : il ne saisit rien.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Quatre distinctions plus fines</h3>
+  <div class="tableau-defilant">
+    <table>
+      <thead><tr><th></th><th>Différence</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>invokeLater</code> / <code>invokeAndWait</code></td>
+          <td><code>invokeLater</code> <strong>ne bloque pas</strong> l'appelant. <code>invokeAndWait</code>
+              <strong>attend la fin</strong> — et provoque un interblocage s'il est appelé depuis l'EDT.</td>
+        </tr>
+        <tr>
+          <td><code>setLayout(null)</code> / un <code>LayoutManager</code></td>
+          <td>Avec <code>null</code>, <strong>rien ne recalcule</strong> les positions : l'interface est figée.
+              Avec un layout, tout est recalculé à chaque redimensionnement.</td>
+        </tr>
+        <tr>
+          <td><code>repaint()</code> / <code>revalidate()</code></td>
+          <td><code>repaint</code> redemande le <strong>dessin</strong>. <code>revalidate</code> redemande le
+              <strong>calcul de la mise en page</strong>, nécessaire après tout ajout ou retrait de composant.</td>
+        </tr>
+        <tr>
+          <td><code>getPassword()</code> / <code>getText()</code></td>
+          <td><code>getPassword()</code> renvoie un <strong><code>char[]</code></strong>, effaçable.
+              <code>getText()</code> renvoie une <code>String</code> immuable et est <strong>dépréciée</strong>
+              sur <code>JPasswordField</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">La question qui tombe souvent</span>
+    <p>
+      « <strong>Différence entre <code>BorderLayout</code> et <code>GridLayout</code> ?</strong> »
+    </p>
+    <p style="margin-top:.5rem">
+      Réponse structurée : <strong>(1)</strong> BorderLayout a 5 régions nommées, GridLayout une grille
+      régulière. <strong>(2)</strong> BorderLayout respecte les tailles préférées (sauf CENTER qui
+      s'étire), GridLayout les ignore toutes. <strong>(3)</strong> BorderLayout n'accepte qu'un composant
+      par région, GridLayout autant que de cellules.
+    </p>
+    <p style="margin-top:.5rem">
+      Trois différences, dans cet ordre, c'est une réponse complète.
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<!-- ⑥ PIÈGES                                                          -->
+<!-- ================================================================ -->
+<section id="r6">
+  <h2><span class="num-section">⑥</span> Les pièges</h2>
+
+  <p>
+    Douze pièges, classés du plus fréquent au plus subtil. Chacun a été rencontré dans les exercices ou
+    dans le programme intégrateur.
+  </p>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">⚠️ Piège 1 — <code>CENTER</code> prend tout l'espace restant</span>
+    <p>
+      Dans un <code>BorderLayout</code>, un composant placé en <code>CENTER</code> s'étire dans les deux
+      directions. Un tableau dans <code>CENTER</code> grandit démesurément quand on agrandit la fenêtre.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Solution :</strong> le placer dans un <code>JPanel</code> intermédiaire si l'on veut
+      contrôler sa taille, ou accepter l'étirement (c'est souvent ce qu'on veut pour un tableau).
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">⚠️ Piège 2 — un seul composant par région</span>
+    <p>
+      Deux <code>add()</code> dans <code>BorderLayout.NORTH</code> : <strong>le second remplace le
+      premier</strong>, sans aucune erreur.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Solution :</strong> regrouper dans un <code>JPanel</code> (généralement en
+      <code>FlowLayout</code>), puis ajouter ce panneau.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">⚠️ Piège 3 — <code>setVisible(true)</code> avant <code>add()</code></span>
+    <p>
+      La fenêtre apparaît vide, et l'ajout ultérieur n'a aucun effet visible.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Solution :</strong> afficher en dernier. Si c'est déjà fait, appeler
+      <code>revalidate()</code> puis <code>repaint()</code>.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">⚠️ Piège 4 — <code>sp.add(composant)</code> au lieu du constructeur</span>
+    <p>
+      Les barres de défilement apparaissent mais <strong>ne défilent rien</strong> : le composant n'est
+      pas dans le viewport.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Solution :</strong> <code>new JScrollPane(composant)</code> ou
+      <code>sp.setViewportView(composant)</code>.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">⚠️ Piège 5 — oublier <code>super.paintComponent(g)</code></span>
+    <p>
+      L'ancien dessin n'est jamais effacé : les formes <strong>s'empilent</strong> à chaque repeint et
+      l'écran devient un brouillon.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Solution :</strong> l'appeler en <strong>première instruction</strong>, toujours.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">⚠️ Piège 6 — oublier <code>repaint()</code> ou <code>fireTableDataChanged()</code></span>
+    <p>
+      La donnée change en mémoire, mais l'affichage ne bouge pas. <strong>Aucune erreur n'est
+      signalée.</strong>
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Solution :</strong> <code>repaint()</code> après un changement d'état du dessin ;
+      <code>fireTableDataChanged()</code> (ou <code>fireTableRows…</code>) après un changement de données
+      de table.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">⚠️ Piège 7 — <code>GridBagConstraints</code> réutilisé sans réinitialisation</span>
+    <p>
+      L'objet conserve ses valeurs d'un composant au suivant : un <code>weightx</code> oublié étire le
+      composant suivant. Le formulaire devient incohérent, apparemment au hasard.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Solution :</strong> fabriquer une <strong>nouvelle instance</strong> à chaque
+      <code>add()</code>.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">⚠️ Piège 8 — <code>ButtonGroup</code> confondu avec un conteneur</span>
+    <p>
+      Ajouter les boutons radio au <code>ButtonGroup</code> ne les affiche pas : il est
+      <strong>invisible</strong>. L'interface reste vide alors que le code « fonctionne ».
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Solution :</strong> <code>groupe.add(bouton)</code> <strong>et</strong>
+      <code>panneau.add(bouton)</code>. Deux opérations, deux objets différents.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">⚠️ Piège 9 — le renderer qui garde sa couleur</span>
+    <p>
+      Le composant du renderer est <strong>réutilisé</strong> pour toutes les cellules. Sans remise à
+      l'état neutre, la couleur d'une cellule « colle » aux suivantes.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Solution :</strong> toujours un <code>else</code> qui remet
+      <code>Color.WHITE</code>, et toujours tester <code>selectionne</code> avant de changer le fond.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">⚠️⚠️ Piège 10 — <code>convertRowIndexToModel</code> oublié après un tri</span>
+    <p>
+      La ligne affichée n'est plus la ligne du modèle. Le code supprime ou modifie <strong>le mauvais
+      enregistrement</strong> — et seulement après que l'utilisateur a trié le tableau.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Solution :</strong> convertir avant toute opération, et tester
+      <code>getSelectedRow() == -1</code> en premier.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">⚠️ Piège 11 — <code>CENTER</code> / <code>EAST</code> écrits en chaîne</span>
+    <p>
+      <code>add(comp, "Center")</code> fonctionne historiquement, mais une faute de frappe place le
+      composant en <code>CENTER</code> par défaut, ou l'ignore silencieusement.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Solution :</strong> utiliser les constantes <code>BorderLayout.CENTER</code>. Le compilateur
+      vérifie alors votre orthographe.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">⚠️ Piège 12 — <code>HIDE_ON_CLOSE</code> par défaut</span>
+    <p>
+      Sans <code>setDefaultCloseOperation</code>, fermer la fenêtre la <strong>masque</strong> seulement :
+      la JVM continue de tourner et le processus reste vivant.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Solution :</strong> <code>EXIT_ON_CLOSE</code> (application à fenêtre unique), ou
+      <code>DO_NOTHING_ON_CLOSE</code> + un écouteur pour demander confirmation.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">⚠️ Piège 12 bis — un champ qui reste rouge</span>
+    <p>
+      La validation colore le champ en rouge mais ne <strong>restaure jamais</strong> la bordure normale :
+      même corrigé, le champ reste signalé.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Solution :</strong> mémoriser la bordure d'origine dans une constante, et l'appliquer dans
+      la branche « valide ».
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<!-- ⑦ RÉFLEXES                                                        -->
+<!-- ================================================================ -->
+<section id="r7">
+  <h2><span class="num-section">⑦</span> Les réflexes</h2>
+
+  <p>
+    Huit habitudes qui font gagner du temps, en exercice comme en projet.
+  </p>
+
+  <div class="tableau-defilant">
+    <table>
+      <thead><tr><th>#</th><th>Situation</th><th>Réflexe</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>« Mon interface ne ressemble à rien »</td>
+          <td><strong>Dessiner d'abord sur papier</strong> les zones, puis décider quel conteneur portera quelle zone. Le code vient après.</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>« Rien ne s'affiche »</td>
+          <td>Vérifier dans l'ordre : <code>setVisible(true)</code> présent ? des composants ajoutés ? une taille définie ou <code>pack()</code> ?</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>« Une fenêtre vide »</td>
+          <td><code>setVisible(true)</code> placé avant les <code>add()</code> ?</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>« Le composant a disparu »</td>
+          <td>Deux <code>add()</code> dans la même région d'un <code>BorderLayout</code> ?</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>« Les barres de défilement ne défilent rien »</td>
+          <td>Le contenu est-il passé au <strong>constructeur</strong> du <code>JScrollPane</code> ?</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>« La donnée change mais l'affichage non »</td>
+          <td><code>repaint()</code> pour un dessin, <code>fireTableDataChanged()</code> pour une table.</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td>« La fenêtre ne répond plus »</td>
+          <td>Un traitement long dans un écouteur : l'EDT est bloqué. (Solution : chapitre 2.)</td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td>« La suppression touche le mauvais enregistrement »</td>
+          <td>Le tableau est-il trié ? <code>convertRowIndexToModel</code> oublié.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Les réflexes de rédaction</h3>
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">Avant de rendre un code d'interface</span>
+    <ol style="margin:.3rem 0 0">
+      <li><strong>Redimensionner la fenêtre</strong> dans tous les sens : c'est le test qui révèle un layout mal choisi.</li>
+      <li><strong>Saisir des valeurs fausses</strong> partout : champ vide, lettres dans un nombre, très long texte.</li>
+      <li><strong>Cliquer sur tout</strong> : chaque bouton fait-il exactement ce qu'il annonce ?</li>
+      <li><strong>Trier le tableau</strong> puis réessayer les actions : c'est le test qui révèle le piège n°10.</li>
+      <li><strong>Fermer la fenêtre</strong> : le programme s'arrête-t-il vraiment ?</li>
+    </ol>
+  </div>
+
+  <div class="encadre encadre--remarque">
+    <span class="titre-encadre">Un réflexe de vocabulaire</span>
+    <p>
+      Dans une copie, écrivez <strong><code>JPanel</code></strong>, <strong><code>BorderLayout</code></strong>,
+      <strong><code>paintComponent</code></strong> avec la casse exacte. Une réponse juste avec une
+      casse fausse donne une impression de flou — et un correcteur peut légitimement hésiter.
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<!-- ⑧ QUESTIONS PROBABLES                                             -->
+<!-- ================================================================ -->
+<section id="r8">
+  <h2><span class="num-section">⑧</span> Questions probables</h2>
+
+  <p>
+    Quinze questions, avec la <strong>réponse attendue</strong>. Les corrections masquées de la page
+    d'évaluation s'appuient sur les mêmes éléments.
+  </p>
+
+  <details class="niveau niveau--2" id="q1">
+    <summary>Q1 — Quels sont les quatre principes ergonomiques d'une IHM ?</summary>
+    <div class="contenu">
+      <p>
+        <strong>Visibilité</strong> (l'utilisateur comprend ce qui est possible),
+        <strong>cohérence</strong> (mêmes mots, couleurs et comportements),
+        <strong>retour</strong> (chaque action produit une confirmation ou un message),
+        <strong>prévention</strong> (guider la saisie plutôt que corriger trop tard).
+      </p>
+      <p class="texte-petit">Source : diapo 11.</p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="q2">
+    <summary>Q2 — Quelle est la différence entre AWT et Swing ?</summary>
+    <div class="contenu">
+      <p>
+        AWT (<code>java.awt</code>) fournit des composants <strong>natifs</strong>, dits « lourds »,
+        car associés à des pairs du système d'exploitation : le rendu dépend de l'OS. Swing
+        (<code>javax.swing</code>) fournit des composants <strong>légers, dessinés par Java</strong> :
+        le rendu est homogène partout.
+      </p>
+      <p>
+        Swing <strong>hérite</strong> d'AWT les <strong>layouts</strong>, le <strong>modèle
+        événementiel</strong> et les classes de base (<code>Container</code>, <code>Color</code>,
+        <code>Font</code>…). Un programme Swing importe donc toujours <code>java.awt</code>.
+      </p>
+      <p class="texte-petit">Source : diapo 13.</p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="q3">
+    <summary>Q3 — Comment reconnaître un composant Swing d'un composant AWT ?</summary>
+    <div class="contenu">
+      <p><strong>Un composant Swing commence par <code>J</code> ; un composant AWT n'en a pas.</strong></p>
+      <p>
+        <code>Frame</code> (AWT) / <code>JFrame</code> (Swing) · <code>Button</code> / <code>JButton</code> ·
+        <code>Label</code> / <code>JLabel</code> · <code>TextField</code> / <code>JTextField</code>.
+      </p>
+      <p>
+        <strong>Limite de la règle :</strong> les layouts (<code>FlowLayout</code>,
+        <code>BorderLayout</code>) et les écouteurs (<code>ActionListener</code>) sont en AWT et
+        s'utilisent tels quels en Swing.
+      </p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="q4">
+    <summary>Q4 — Décrivez l'architecture d'une application Swing.</summary>
+    <div class="contenu">
+      <p>
+        C'est un <strong>arbre</strong>. À la racine, un conteneur de haut niveau
+        (<code>JFrame</code>, <code>JDialog</code>). Son <code>contentPane</code> reçoit le contenu. À
+        l'intérieur, des <strong>conteneurs intermédiaires</strong> (<code>JPanel</code>,
+        <code>JScrollPane</code>, <code>JTabbedPane</code>, <code>JSplitPane</code>), chacun avec
+        <strong>son propre layout</strong>. Au bout des branches, des <strong>composants feuilles</strong>
+        (<code>JLabel</code>, <code>JButton</code>, <code>JTable</code>…), qui n'ont pas d'enfants.
+      </p>
+      <p class="texte-petit">Source : diapos 14 et 15.</p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="q5">
+    <summary>Q5 — Qu'est-ce que le MVC dans Swing ?</summary>
+    <div class="contenu">
+      <p>
+        Une séparation entre les <strong>données</strong> (le <em>model</em>, par exemple
+        <code>TableModel</code> ou <code>ListModel</code>), la <strong>représentation</strong> (la
+        <em>view</em>, fournie par l'UI delegate du Look and Feel) et l'<strong>interaction</strong>
+        (les <em>écouteurs</em> et <em>actions</em>).
+      </p>
+      <p>
+        Bénéfice : « même modèle, plusieurs vues possibles ». Une modification du modèle se propage à
+        toutes les vues qui l'observent.
+      </p>
+      <p>
+        <strong>Nuance :</strong> Swing applique un MVC <em>adapté</em> — la vue et le contrôleur y sont
+        fusionnés dans le composant. Seul le modèle est réellement séparé.
+      </p>
+      <p class="texte-petit">Source : diapo 16.</p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="q6">
+    <summary>Q6 — Qu'est-ce que l'EDT et pourquoi est-ce important ?</summary>
+    <div class="contenu">
+      <p>
+        L'<strong>Event Dispatch Thread</strong> est le thread graphique unique de Swing. Swing n'étant
+        pas thread-safe, <strong>les composants doivent être créés et modifiés sur l'EDT</strong>. On y
+        accède par <code>SwingUtilities.invokeLater(...)</code>.
+      </p>
+      <p>
+        Conséquence critique : <strong>une requête SQL ou réseau sur l'EDT fige la fenêtre</strong>. La
+        règle de diagnostic : si la fenêtre « ne répond plus », chercher un traitement long dans un
+        écouteur.
+      </p>
+      <p class="texte-petit">Source : diapo 18.</p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="q7">
+    <summary>Q7 — Citez les six gestionnaires de disposition et leur usage.</summary>
+    <div class="contenu">
+      <div class="tableau-defilant">
+        <table>
+          <thead><tr><th>Layout</th><th>Principe</th><th>Usage</th></tr></thead>
+          <tbody>
+            <tr><td><code>FlowLayout</code></td><td>À la suite, retour à la ligne</td><td>Barre de boutons</td></tr>
+            <tr><td><code>BorderLayout</code></td><td>5 régions, CENTER prend le reste</td><td>Fenêtre principale</td></tr>
+            <tr><td><code>GridLayout</code></td><td>Grille uniforme</td><td>Pavé numérique</td></tr>
+            <tr><td><code>BoxLayout</code></td><td>Un seul axe</td><td>Formulaire vertical</td></tr>
+            <tr><td><code>CardLayout</code></td><td>Une carte visible</td><td>Assistant, multi-écrans</td></tr>
+            <tr><td><code>GridBagLayout</code></td><td>Grille flexible avec contraintes</td><td>Formulaire adaptable</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="texte-petit">Source : diapo 23. Ces six lignes sont le tableau le plus probable de l'interrogation.</p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="q8">
+    <summary>Q8 — Comment obtenir une mise en page complexe ?</summary>
+    <div class="contenu">
+      <p>
+        <strong>Des <code>JPanel</code> imbriqués avec plusieurs <code>LayoutManager</code>s.</strong>
+      </p>
+      <p>
+        La raison : un conteneur n'a qu'<strong>un seul</strong> layout actif. Pour combiner plusieurs
+        dispositions, il faut plusieurs conteneurs.
+      </p>
+      <p class="texte-petit">C'est la question d'autoévaluation du chapitre (diapo 49).</p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="q9">
+    <summary>Q9 — Pourquoi éviter <code>setLayout(null)</code> ?</summary>
+    <div class="contenu">
+      <p>
+        Parce que les positions sont figées en pixels : le changement de <strong>DPI</strong>, de
+        <strong>police</strong> ou de <strong>langue</strong> casse toute la mise en page. Le résultat
+        est un « écran figé ». De plus, le redimensionnement de la fenêtre n'a plus aucun effet.
+      </p>
+      <p class="texte-petit">Source : diapo 31, qualifié d'anti-pattern par le support.</p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="q10">
+    <summary>Q10 — Que doit-on faire en premier dans <code>paintComponent</code> ?</summary>
+    <div class="contenu">
+      <p>
+        <strong>Appeler <code>super.paintComponent(g)</code>.</strong> Sans cela, l'ancien dessin n'est
+        jamais effacé et les formes s'accumulent à chaque cycle de peinture.
+      </p>
+      <p>
+        Ensuite, <code>(Graphics2D) g</code> pour l'API avancée, puis le lissage, puis le dessin.
+        Et <code>repaint()</code> après toute modification de données.
+      </p>
+      <p class="texte-petit">Source : diapo 34.</p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="q11">
+    <summary>Q11 — Différence entre <code>JCheckBox</code> et <code>JRadioButton</code> ?</summary>
+    <div class="contenu">
+      <p>
+        <code>JCheckBox</code> permet une sélection <strong>multiple</strong> : 0, 1 ou plusieurs cases.
+        <code>JRadioButton</code> est <strong>exclusif</strong> : un seul bouton du groupe peut être
+        sélectionné, et l'exclusivité est assurée par un <strong><code>ButtonGroup</code></strong>.
+      </p>
+      <p>
+        Point essentiel : le <code>ButtonGroup</code> est <strong>invisible</strong>. Les boutons doivent
+        <strong>aussi</strong> être ajoutés au panneau pour s'afficher.
+      </p>
+      <p class="texte-petit">Source : diapo 38.</p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="q12">
+    <summary>Q12 — Comment alimenter un <code>JTable</code>, et pourquoi un modèle sur mesure ?</summary>
+    <div class="contenu">
+      <p>
+        Le plus simple est <code>DefaultTableModel</code>. Le plus correct est
+        <code>AbstractTableModel</code>, qui demande d'implémenter <code>getRowCount()</code>,
+        <code>getColumnCount()</code> et <code>getValueAt()</code>.
+      </p>
+      <p><strong>Pourquoi le modèle sur mesure :</strong></p>
+      <ul style="margin:.3rem 0 0">
+        <li>il conserve les <strong>objets métier</strong> et non des chaînes ;</li>
+        <li><code>getColumnClass()</code> rend le <strong>tri numérique correct</strong> (sinon « 100 » se classe avant « 9 ») ;</li>
+        <li><code>isCellEditable()</code> garantit la <strong>lecture seule</strong> ;</li>
+        <li>on peut récupérer l'objet d'une ligne sans le reconstituer.</li>
+      </ul>
+      <p class="texte-petit">Source : diapos 41 et 42.</p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="q13">
+    <summary>Q13 — Que faut-il faire avant toute opération sur un tableau trié ?</summary>
+    <div class="contenu">
+      <p>
+        <strong>Convertir l'indice de vue en indice de modèle</strong> avec
+        <code>table.convertRowIndexToModel(ligneVue)</code>, et <strong>tester
+        <code>getSelectedRow() == -1</code></strong> au préalable.
+      </p>
+      <p>
+        Sinon, après un tri, l'opération porte sur un autre enregistrement que celui sélectionné — sans
+        aucune erreur signalée.
+      </p>
+      <p class="texte-petit">Source : diapo 42, signalé comme « piège ».</p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="q14">
+    <summary>Q14 — Quelles sont les trois exigences d'une bonne validation ?</summary>
+    <div class="contenu">
+      <ol style="margin:.2rem 0 0">
+        <li>Un message <strong>précis</strong> — pas « erreur de saisie », mais ce qui est attendu.</li>
+        <li><code>requestFocusInWindow()</code> sur le champ fautif, pour placer le curseur.</li>
+        <li>Une bordure rouge <strong>et</strong> un texte — <strong>jamais la couleur seule</strong>
+          <span class="texte-petit">(exigence d'accessibilité ; la diapo 45 applique les deux,
+          sans l'énoncer sous cette forme)</span>.</li>
+      </ol>
+      <p style="margin-top:.5rem">
+        <strong>Pourquoi la couleur seule est insuffisante :</strong> un daltonien peut ne pas la
+        distinguer, et une couleur ne dit pas <em>ce qui</em> est faux.
+      </p>
+      <p class="texte-petit">Source : diapo 45.</p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="q15">
+    <summary>Q15 — Pourquoi utiliser une classe <code>Action</code> plutôt qu'un <code>ActionListener</code> ?</summary>
+    <div class="contenu">
+      <p>
+        Parce qu'une <code>Action</code> est <strong>réutilisable</strong> : le même objet peut alimenter
+        un élément de menu, un bouton de barre d'outils et un raccourci clavier, avec un libellé, une
+        icône et un état d'activation <strong>partagés</strong>.
+      </p>
+      <p>
+        Conséquence : impossible que le menu et la barre d'outils divergent, et un
+        <code>setEnabled(false)</code> désactive les trois à la fois.
+      </p>
+      <p class="texte-petit">Source : diapo 43.</p>
+    </div>
+  </details>
+
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">Comment réviser ces quinze questions</span>
+    <p>
+      Répondez d'abord <strong>à l'écrit, sans regarder</strong>. Puis comparez. La différence entre
+      « je connais » et « je sais formuler » est exactement celle que mesure une épreuve écrite.
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<!-- ⑨ CHECKLIST                                                       -->
+<!-- ================================================================ -->
+<section id="r9">
+  <h2><span class="num-section">⑨</span> Checklist avant l'épreuve</h2>
+
+  <p>
+    Cochez ce que vous savez faire <strong>sans aide</strong>. Ce qui reste non coché indique ce qu'il
+    faut reprendre — et la section correspondante.
+  </p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">A. Concepts</span>
+    <ul style="list-style:none;padding:0;margin:.3rem 0 0">
+      <li>☐ Citer les <strong>4 principes</strong> ergonomiques et le <strong>cycle en 4 étapes</strong> <span class="texte-petit">(§1.1)</span></li>
+      <li>☐ Expliquer la différence <strong>AWT / Swing</strong> et l'héritage des layouts <span class="texte-petit">(§1.2)</span></li>
+      <li>☐ Décrire <strong>l'arbre</strong> d'une interface Swing <span class="texte-petit">(§1.3)</span></li>
+      <li>☐ Expliquer le <strong>MVC adapté</strong> de Swing <span class="texte-petit">(§1.3.3)</span></li>
+      <li>☐ Énoncer les <strong>5 règles de l'EDT</strong> <span class="texte-petit">(§1.4.2)</span></li>
+    </ul>
+  </div>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">B. Layouts</span>
+    <ul style="list-style:none;padding:0;margin:.3rem 0 0">
+      <li>☐ Réciter les <strong>6 layouts</strong> avec principe et usage <span class="texte-petit">(§1.6)</span></li>
+      <li>☐ Savoir lequel est le <strong>défaut</strong> de <code>JPanel</code> et de <code>contentPane</code></li>
+      <li>☐ Expliquer le piège de <strong><code>CENTER</code></strong> et celui du <strong>composant unique par région</strong></li>
+      <li>☐ Distinguer <strong>Strut</strong> (fixe) et <strong>Glue</strong> (extensible)</li>
+      <li>☐ Écrire un <strong><code>GridBagLayout</code></strong> avec une fabrique de contraintes</li>
+      <li>☐ Justifier pourquoi <strong><code>setLayout(null)</code></strong> est un anti-pattern</li>
+    </ul>
+  </div>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">C. Code</span>
+    <ul style="list-style:none;padding:0;margin:.3rem 0 0">
+      <li>☐ Écrire le <strong>squelette complet</strong> d'une fenêtre, dans le bon ordre <span class="texte-petit">(§1.4)</span></li>
+      <li>☐ Écrire un <strong><code>paintComponent</code></strong> avec les trois obligations <span class="texte-petit">(§1.8)</span></li>
+      <li>☐ Écrire un <strong><code>AbstractTableModel</code></strong> complet <span class="texte-petit">(§1.11.2)</span></li>
+      <li>☐ Écrire une <strong><code>Action</code></strong> partagée menu + barre d'outils <span class="texte-petit">(§1.12)</span></li>
+      <li>☐ Écrire une <strong>validation</strong> respectant les trois règles <span class="texte-petit">(§1.14)</span></li>
+      <li>☐ Écrire un <strong><code>CardLayout</code></strong> avec constantes de nom <span class="texte-petit">(§1.6.5)</span></li>
+    </ul>
+  </div>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">D. Pièges</span>
+    <ul style="list-style:none;padding:0;margin:.3rem 0 0">
+      <li>☐ <code>setVisible(true)</code> <strong>en dernier</strong></li>
+      <li>☐ <code>JScrollPane</code> : le composant <strong>au constructeur</strong></li>
+      <li>☐ <code>super.paintComponent(g)</code> <strong>en premier</strong></li>
+      <li>☐ <code>repaint()</code> / <code>fireTableDataChanged()</code> après tout changement</li>
+      <li>☐ <code>ButtonGroup</code> <strong>+</strong> <code>panneau.add()</code></li>
+      <li>☐ <code>convertRowIndexToModel</code> <strong>avant</strong> toute opération sur une table triée</li>
+    </ul>
+  </div>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">E. Avant de rendre une copie</span>
+    <ul style="list-style:none;padding:0;margin:.3rem 0 0">
+      <li>☐ La <strong>casse des noms</strong> d'API est exacte (<code>JPanel</code>, <code>BorderLayout</code>, <code>paintComponent</code>)</li>
+      <li>☐ Chaque affirmation technique peut être <strong>rattachée à une section du cours</strong></li>
+      <li>☐ Les tableaux comparatifs sont <strong>complets</strong> (au moins 3 lignes)</li>
+      <li>☐ Les questions de code comportent un <strong>exemple court</strong>, pas seulement une phrase</li>
+    </ul>
+  </div>
+
+  <div class="encadre encadre--exemple">
+    <span class="titre-encadre">Le dernier mot</span>
+    <p>
+      Si vous ne devez retenir qu'une phrase de tout ce chapitre :
+    </p>
+    <p style="margin-top:.6rem;font-size:1.05rem">
+      <strong>Une interface Swing est un arbre de conteneurs, chacun avec son propre layout, dont les
+      données vivent dans des modèles séparés et dont tout le rendu passe par l'EDT.</strong>
+    </p>
+    <p style="margin-top:.6rem">
+      Tout le reste en découle : les six layouts, <code>paintComponent</code>, <code>JTable</code>,
+      et même la règle « pas de requête SQL sur l'EDT ».
+    </p>
+  </div>
+
+  <nav class="nav-bas" aria-label="Navigation dans le chapitre">
+  <div class="wrap">
+    <a href="chapitre-01-programme-integrateur.html">
+      <span class="dir">Page précédente</span>
+      <span class="titre-lien">③ Programme intégrateur</span>
+    </a>
+    <a href="index.html">
+      <span class="dir">Accueil</span>
+      <span class="titre-lien">Toutes les fiches</span>
+    </a>
+    <a href="chapitre-01-evaluation.html" class="suivant">
+      <span class="dir">Page suivante</span>
+      <span class="titre-lien">⑤ Évaluation notée sur 20</span>
+    </a>
+  </div>
+</nav>
+</section>
+
+</main>
+
+<footer class="pied">
+  <div class="wrap">
+    <p>
+      Chapitre 1 — Révision · source : <code>Cours Partie 1.pdf</code> p. 8-65 et
+      <code>Java_Avancee_IFRI P1.pptx</code> diapos 10-49.
+    </p>
+  </div>
+</footer>
+
+<button type="button" class="retour-haut" aria-label="Revenir en haut">▲</button>
+
+<script>
+/* ../assets/js/navigation.js (incorporé) */
+/* ==========================================================================
+   navigation.js — interactions de lecture
+   Responsabilités :
+     1. Barre de progression de lecture
+     2. Bouton « retour en haut »
+     3. Ouverture / fermeture des sections dépliables (mémorisation)
+     4. Bouton « copier » des blocs de code
+     5. Coloration syntaxique Java minimale (aucune bibliothèque)
+     6. Numérotation des lignes de code
+     7. Sommaire actif (surlignage de la section visible)
+     8. Accès au sommaire depuis la barre de navigation
+   Aucune dépendance externe. Aucune requête réseau.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  /* ---------------------------------------------------------------- */
+  /* Utilitaires                                                       */
+  /* ---------------------------------------------------------------- */
+  const $  = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+
+  /** Accès à localStorage protégé : certains navigateurs le refusent en file:// */
+  const stockage = {
+    dispo: (function () {
+      try {
+        const k = '__test__';
+        window.localStorage.setItem(k, '1');
+        window.localStorage.removeItem(k);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    })(),
+    lire(cle, defaut) {
+      if (!this.dispo) return defaut;
+      try {
+        const v = window.localStorage.getItem(cle);
+        return v === null ? defaut : JSON.parse(v);
+      } catch (e) { return defaut; }
+    },
+    ecrire(cle, valeur) {
+      if (!this.dispo) return false;
+      try {
+        window.localStorage.setItem(cle, JSON.stringify(valeur));
+        return true;
+      } catch (e) { return false; }
+    }
+  };
+
+  /* ---------------------------------------------------------------- */
+  /* 1. Barre de progression de lecture                                */
+  /* ---------------------------------------------------------------- */
+  function initBarreLecture() {
+    const barre = $('.barre-lecture');
+    if (!barre) return;
+    let planifie = false;
+
+    function maj() {
+      const h = document.documentElement;
+      const total = h.scrollHeight - h.clientHeight;
+      const ratio = total > 0 ? (h.scrollTop || document.body.scrollTop) / total : 0;
+      barre.style.width = Math.min(100, Math.max(0, ratio * 100)) + '%';
+      planifie = false;
+    }
+    window.addEventListener('scroll', function () {
+      if (!planifie) { planifie = true; window.requestAnimationFrame(maj); }
+    }, { passive: true });
+    maj();
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 2. Bouton retour en haut                                          */
+  /* ---------------------------------------------------------------- */
+  function initRetourHaut() {
+    const btn = $('.retour-haut');
+    if (!btn) return;
+    window.addEventListener('scroll', function () {
+      btn.classList.toggle('visible', window.scrollY > 600);
+    }, { passive: true });
+    btn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 3. Sections dépliables : mémoriser l'état ouvert/fermé            */
+  /* ---------------------------------------------------------------- */
+  function initDepliables() {
+    const cle = 'eaj_depliables_' + (document.body.dataset.page || 'page');
+    const etats = stockage.lire(cle, {});
+    const tous = $$('details[id]');
+
+    tous.forEach(function (d) {
+      if (Object.prototype.hasOwnProperty.call(etats, d.id)) {
+        d.open = !!etats[d.id];
+      }
+      d.addEventListener('toggle', function () {
+        etats[d.id] = d.open;
+        stockage.ecrire(cle, etats);
+      });
+    });
+
+    // Ouvrir automatiquement le niveau 1 (l'essentiel) des notions
+    $$('details.niveau--1').forEach(function (d) {
+      if (!Object.prototype.hasOwnProperty.call(etats, d.id)) d.open = true;
+    });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 4. Bouton « copier » sur les blocs de code                        */
+  /* ---------------------------------------------------------------- */
+  function initCopier() {
+    $$('.bloc-code').forEach(function (bloc) {
+      const pre = $('pre', bloc);
+      const btn = $('.btn-copier', bloc);
+      if (!pre || !btn) return;
+
+      btn.addEventListener('click', function () {
+        // On restitue le texte SANS les numéros de ligne ni les balises de couleur
+        const lignes = $$('.ln', pre);
+        let texte;
+        if (lignes.length) {
+          texte = lignes.map(function (l) {
+            // .ln contient éventuellement des spans de coloration
+            return l.textContent;
+          }).join('\n');
+        } else {
+          texte = pre.textContent;
+        }
+
+        function ok() {
+          const avant = btn.textContent;
+          btn.textContent = '✓ Copié';
+          btn.dataset.etat = 'ok';
+          setTimeout(function () {
+            btn.textContent = avant;
+            delete btn.dataset.etat;
+          }, 1600);
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(texte).then(ok).catch(function () { repli(texte, ok); });
+        } else {
+          repli(texte, ok);
+        }
+      });
+    });
+
+    /** Repli pour file:// ou navigateurs anciens */
+    function repli(texte, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = texte;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); cb(); } catch (e) { alert('Copie impossible sur ce navigateur.'); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 5. Coloration syntaxique Java minimale                            */
+  /* ---------------------------------------------------------------- */
+  const MOTS_CLES = ('abstract assert boolean break byte case catch char class const continue default do double else ' +
+    'enum extends final finally float for goto if implements import instanceof int interface long native new ' +
+    'package private protected public return short static strictfp super switch synchronized this throw throws ' +
+    'transient try void volatile while var record yield sealed permits ' +
+    'ALTER AND AS BY CREATE DATABASE DELETE DESC DISTINCT DROP FROM GROUP HAVING IN INNER INSERT INTO ' +
+    'IS JOIN LEFT LIKE LIMIT NOT NULL ON OR ORDER OUTER PRIMARY REFERENCES SELECT SET TABLE UNION UNIQUE ' +
+    'UPDATE USE VALUES WHERE CHECK CONSTRAINT ENGINE AUTO_INCREMENT').split(' ');
+  const TYPES = ('String Integer Double Float Long Boolean Character Object List ArrayList Map HashMap Set HashSet ' +
+    'Optional Connection PreparedStatement Statement ResultSet DriverManager SQLException Exception ' +
+    'JFrame JPanel JButton JLabel JTextField JTextArea JTable JScrollPane JSplitPane JTabbedPane JComboBox ' +
+    'JList JCheckBox JRadioButton ButtonGroup JOptionPane JDialog JFileChooser JProgressBar JSlider JSpinner ' +
+    'BorderLayout FlowLayout GridLayout BoxLayout CardLayout GridBagLayout GridBagConstraints Insets ' +
+    'ActionListener MouseAdapter WindowAdapter SwingWorker Timer Action AbstractAction DefaultTableModel ' +
+    'AbstractTableModel TableRowSorter Graphics Graphics2D Color Font BorderFactory UIManager Properties ' +
+    'LocalDate BigDecimal DefaultListModel Component JComponent Container ' +
+    'CallableStatement DatabaseMetaData ResultSetMetaData Types Date Time Timestamp ServiceLoader ' +
+    'ClassNotFoundException IOException InputStream FileInputStream AbstractAction JMenuItem Frame ' +
+    'ExecutorService Collections Arrays Function Consumer Runnable Thread RuntimeException ' +
+    'ExceptionInInitializerError NoSuchElementException').split(' ');
+
+  const RE_KW   = new RegExp('\\b(' + MOTS_CLES.join('|') + ')\\b', 'g');
+  const RE_TYPE = new RegExp('\\b(' + TYPES.join('|') + ')\\b', 'g');
+
+  /**
+   * Colore une ligne Java déjà échappée en HTML.
+   * Ordre des traitements : chaînes → commentaires → annotations → nombres → types → mots-clés.
+   * Les chaînes passent EN PREMIER : sans cela, les « // » d'une URL JDBC
+   * (« jdbc:mysql://localhost… ») seraient pris pour un commentaire et
+   * colorieraient toute la fin de la ligne.
+   * On travaille sur du texte échappé, en protégeant les portions déjà colorées.
+   */
+  function colorerLigne(texte) {
+    // Sécurité : on échappe d'abord
+    let s = texte.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    const morceaux = [];               // portions déjà traitées, remplacées par des jetons
+    // ⚠️ Le jeton ne doit contenir AUCUN chiffre ni lettre : la passe « nombres »
+    // puis les passes « types » et « mots-clés » travaillent sur le texte du jeton.
+    // Un index numérique serait colorié à son tour, le jeton ne serait plus
+    // reconnu à la restitution, et le fragment de code disparaîtrait silencieusement.
+    // On encode donc l'index dans un caractère de la zone à usage privé.
+    function proteger(html) {
+      morceaux.push(html);
+      return '\u0000' + String.fromCharCode(0xE000 + morceaux.length - 1) + '\u0000';
+    }
+
+    /* Chaînes de caractères (gère les échappements \" ) */
+    s = s.replace(/("(?:\\.|[^"\\])*")/g, function (m) {
+      return proteger('<span class="tok-str">' + m + '</span>');
+    });
+
+    /* Caractères '...' */
+    s = s.replace(/('(?:\\.|[^'\\])')/g, function (m) {
+      return proteger('<span class="tok-str">' + m + '</span>');
+    });
+
+    /* Commentaire de ligne (on s'arrête à la fin de la ligne) */
+    s = s.replace(/(\/\/[^\n]*)/g, function (m) {
+      return proteger('<span class="tok-com">' + m + '</span>');
+    });
+
+    /* Commentaire de bloc, sur une ou plusieurs lignes */
+    s = s.replace(/(\/\*[\s\S]*?\*\/)/g, function (m) {
+      return proteger('<span class="tok-com">' + m + '</span>');
+    });
+
+    /* Annotations */
+    s = s.replace(/(@[A-Za-z_][A-Za-z0-9_]*)/g, function (m) {
+      return proteger('<span class="tok-ann">' + m + '</span>');
+    });
+
+    /* Nombres */
+    s = s.replace(/\b(\d+\.?\d*[fFdDlL]?)\b/g, function (m) {
+      return proteger('<span class="tok-num">' + m + '</span>');
+    });
+
+    /* Types */
+    s = s.replace(RE_TYPE, function (m) {
+      return proteger('<span class="tok-type">' + m + '</span>');
+    });
+
+    /* Mots-clés */
+    s = s.replace(RE_KW, function (m) {
+      return proteger('<span class="tok-kw">' + m + '</span>');
+    });
+
+    /* On restitue les protections (une passe suffit : pas de protection imbriquée) */
+    s = s.replace(/\u0000([\uE000-\uF8FF])\u0000/g, function (_, c) {
+      return morceaux[c.charCodeAt(0) - 0xE000];
+    });
+
+    return s;
+  }
+
+  function initColoration() {
+    $$('.bloc-code pre code').forEach(function (code) {
+      // Le contenu source est dans un <template> ou directement en texte
+      const source = code.textContent.replace(/\t/g, '    ');
+      const lignes = source.split('\n');
+
+      // On retire une éventuelle ligne vide finale
+      if (lignes.length && lignes[lignes.length - 1].trim() === '') lignes.pop();
+
+      code.innerHTML = lignes.map(function (l) {
+        return '<span class="ln">' + (l === '' ? '&nbsp;' : colorerLigne(l)) + '</span>';
+      }).join('');
+      code.parentElement.parentElement.classList.add('avec-num');
+    });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 6. Surlignage des lignes indiquées (data-hl="3,4,5")              */
+  /* ---------------------------------------------------------------- */
+  function initSurlignage() {
+    $$('.bloc-code[data-hl]').forEach(function (bloc) {
+      const cibles = (bloc.dataset.hl || '').split(',').map(function (n) { return parseInt(n, 10); });
+      const lignes = $$('.ln', bloc);
+      cibles.forEach(function (n) {
+        if (lignes[n - 1]) lignes[n - 1].classList.add('hl');
+      });
+    });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 7. Sommaire : surligner la section visible                        */
+  /* ---------------------------------------------------------------- */
+  function initSommaireActif() {
+    const liens = $$('.sommaire a[href^="#"]');
+    if (!liens.length || !('IntersectionObserver' in window)) return;
+
+    const parId = {};
+    liens.forEach(function (a) { parId[a.getAttribute('href').slice(1)] = a; });
+
+    const observateur = new IntersectionObserver(function (entrees) {
+      entrees.forEach(function (e) {
+        if (e.isIntersecting) {
+          liens.forEach(function (a) { a.style.fontWeight = ''; });
+          const a = parId[e.target.id];
+          if (a) a.style.fontWeight = '700';
+        }
+      });
+    }, { rootMargin: '-15% 0px -75% 0px' });
+
+    $$('section[id]').forEach(function (s) { observateur.observe(s); });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 8. Déplier le sommaire au clic sur un lien interne                */
+  /* ---------------------------------------------------------------- */
+  function initSommaireAuto() {
+    // Si l'URL contient une ancre, on ouvre le sommaire pour situer la notion
+    if (window.location.hash) {
+      const som = $('details.sommaire');
+      if (som) som.open = true;
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Démarrage                                                         */
+  /* ---------------------------------------------------------------- */
+  function demarrer() {
+    initColoration();
+    initSurlignage();
+    initCopier();
+    initBarreLecture();
+    initRetourHaut();
+    initDepliables();
+    initSommaireActif();
+    initSommaireAuto();
+
+    if (!stockage.dispo) {
+      const avis = $('[data-avert-stockage]');
+      if (avis) avis.hidden = false;
+    }
+
+    // Exposer les utilitaires aux autres scripts
+    window.EAJ = {
+      stockage: stockage,
+      $: $,
+      $$: $$
+    };
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', demarrer);
+  } else {
+    demarrer();
+  }
+})();
+
+</script>
+<script>
+/* ../assets/js/progression.js (incorporé) */
+/* ==========================================================================
+   progression.js — suivi de lecture et export / import de l'état global
+   Ne suppose JAMAIS localStorage disponible.
+   ========================================================================== */
+
+(function () {
+  'use strict';
+
+  const $  = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+
+  const CLE = 'eaj_progression_v1';
+  const CLE_HISTORIQUE = 'eaj_quiz_historique_v1';
+
+  const DISPO = (function () {
+    try {
+      const k = '__eaj_p__';
+      window.localStorage.setItem(k, '1');
+      window.localStorage.removeItem(k);
+      return true;
+    } catch (e) { return false; }
+  })();
+
+  function lire() {
+    if (!DISPO) return { pages: {} };
+    try {
+      const v = JSON.parse(window.localStorage.getItem(CLE) || 'null');
+      return (v && typeof v === 'object' && v.pages) ? v : { pages: {} };
+    } catch (e) { return { pages: {} }; }
+  }
+
+  function ecrire(obj) {
+    if (!DISPO) return false;
+    try { window.localStorage.setItem(CLE, JSON.stringify(obj)); return true; }
+    catch (e) { return false; }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Marquer la page courante comme lue                                  */
+  /* ------------------------------------------------------------------ */
+  function marquerLue() {
+    const id = document.body.dataset.page;
+    if (!id || !DISPO) return;
+    const p = lire();
+    // On enregistre la première visite ; les visites suivantes ne changent rien
+    if (!p.pages[id]) {
+      p.pages[id] = { vuLe: new Date().toISOString(), visites: 1 };
+    } else {
+      p.pages[id].visites = (p.pages[id].visites || 1) + 1;
+      p.pages[id].derniereVisite = new Date().toISOString();
+    }
+    ecrire(p);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Afficher l'état de progression sur la page d'accueil                */
+  /* ------------------------------------------------------------------ */
+  function peindreEtatIndex() {
+    const cibles = $$('[data-page-id]');
+    if (!cibles.length) return;
+    const p = lire();
+
+    cibles.forEach(function (el) {
+      const id = el.dataset.pageId;
+      const info = p.pages[id];
+      const temoin = $('.temoin', el);
+      if (info && temoin) {
+        temoin.textContent = '●';
+        temoin.style.color = 'var(--vert)';
+        temoin.title = 'Page consultée le ' + new Date(info.vuLe).toLocaleDateString('fr-FR');
+      } else if (temoin) {
+        temoin.textContent = '○';
+        temoin.style.color = 'var(--gris-300)';
+        temoin.title = 'Page non encore consultée';
+      }
+    });
+
+    // Compteur global
+    const compteur = $('#compteur-pages');
+    if (compteur) {
+      const total = cibles.length;
+      const vues = cibles.filter(function (c) { return p.pages[c.dataset.pageId]; }).length;
+      compteur.textContent = vues + ' / ' + total + ' pages consultées';
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Export / import de la progression complète (hors quiz)              */
+  /* ------------------------------------------------------------------ */
+  function exporterTout() {
+    let historique = [];
+    if (DISPO) {
+      try { historique = JSON.parse(window.localStorage.getItem(CLE_HISTORIQUE) || '[]'); } catch (e) { historique = []; }
+    }
+    const donnees = {
+      application: 'ESPACE-APPRENTISSAGE-JAVA',
+      version: 1,
+      exporteLe: new Date().toISOString(),
+      progression: lire(),
+      historiqueQuiz: Array.isArray(historique) ? historique : []
+    };
+    const json = JSON.stringify(donnees, null, 2);
+    const nom = 'progression-java-' + new Date().toISOString().slice(0, 10) + '.json';
+
+    try {
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = nom;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 800);
+      message('Export généré : ' + nom);
+    } catch (e) {
+      const zone = $('#zone-export');
+      if (zone) {
+        zone.hidden = false;
+        const ta = $('#texte-export', zone) || zone.appendChild(document.createElement('textarea'));
+        ta.value = json;
+        ta.style.width = '100%';
+        ta.rows = 10;
+        ta.select();
+        message('Téléchargement indisponible : copiez le texte ci-dessous.');
+      }
+    }
+  }
+
+  function importerTout(fichier) {
+    if (!fichier) return;
+    const fr = new FileReader();
+    fr.onload = function () {
+      let d;
+      try { d = JSON.parse(fr.result); }
+      catch (e) { alert('Fichier illisible : JSON invalide.'); return; }
+
+      if (!d || (!d.progression && !d.historiqueQuiz)) {
+        alert('Ce fichier ne contient ni progression ni historique.');
+        return;
+      }
+
+      const actuels = lire();
+      const nbActuels = Object.keys(actuels.pages || {}).length;
+      const nbNouveaux = d.progression && d.progression.pages ? Object.keys(d.progression.pages).length : 0;
+
+      const question = nbActuels
+        ? 'Vous avez ' + nbActuels + ' page(s) dans votre progression actuelle.\n\n' +
+          'L\'import de ' + nbNouveaux + ' page(s) et de ' +
+          (Array.isArray(d.historiqueQuiz) ? d.historiqueQuiz.length : 0) + ' tentative(s) de quiz\n' +
+          'VA REMPLACER votre progression actuelle.\n\nContinuer ?\n\n' +
+          '(Annuler ne modifie rien.)'
+        : 'Importer ' + nbNouveaux + ' page(s) et ' +
+          (Array.isArray(d.historiqueQuiz) ? d.historiqueQuiz.length : 0) + ' tentative(s) ?';
+
+      if (!confirm(question)) return;
+
+      if (!DISPO) {
+        alert('Import impossible : le stockage du navigateur est indisponible.');
+        return;
+      }
+
+      try {
+        if (d.progression && d.progression.pages) {
+          window.localStorage.setItem(CLE, JSON.stringify({ pages: d.progression.pages }));
+        }
+        if (Array.isArray(d.historiqueQuiz)) {
+          window.localStorage.setItem(CLE_HISTORIQUE, JSON.stringify(d.historiqueQuiz));
+        }
+        message('✓ Import terminé.');
+        peindreEtatIndex();
+      } catch (e) {
+        alert('Import échoué : ' + (e && e.name === 'QuotaExceededError'
+          ? 'le stockage est plein.' : 'erreur d\'écriture dans le stockage.'));
+      }
+    };
+    fr.onerror = function () { alert('Impossible de lire le fichier.'); };
+    fr.readAsText(fichier);
+  }
+
+  function effacerTout() {
+    if (!DISPO) { alert('Stockage indisponible sur ce navigateur.'); return; }
+    if (!confirm('Effacer TOUTE la progression et TOUT l\'historique de quiz enregistrés sur cet appareil ?\n\n' +
+                 'Cette action est irréversible. Exportez d\'abord si vous voulez conserver vos données.')) return;
+    try {
+      window.localStorage.removeItem(CLE);
+      window.localStorage.removeItem(CLE_HISTORIQUE);
+      message('Progression effacée.');
+      peindreEtatIndex();
+    } catch (e) { alert('Effacement impossible.'); }
+  }
+
+  function message(txt) {
+    const z = $('#avis-progression');
+    if (!z) return;
+    z.hidden = false;
+    z.textContent = txt;
+    setTimeout(function () { z.hidden = true; }, 5000);
+  }
+
+  /* ------------------------------------------------------------------ */
+  function init() {
+    if (!DISPO) {
+      const avis = $('[data-avert-stockage]');
+      if (avis) avis.hidden = false;
+    } else {
+      marquerLue();
+    }
+
+    peindreEtatIndex();
+
+    const b1 = $('#btn-export-tout');
+    if (b1) b1.addEventListener('click', exporterTout);
+
+    const b2 = $('#champ-import-tout');
+    if (b2) {
+      b2.addEventListener('change', function () {
+        importerTout(b2.files[0]);
+        b2.value = '';
+      });
+    }
+
+    const b3 = $('#btn-effacer-tout');
+    if (b3) b3.addEventListener('click', effacerTout);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+
+</script>
+</body>
+</html>

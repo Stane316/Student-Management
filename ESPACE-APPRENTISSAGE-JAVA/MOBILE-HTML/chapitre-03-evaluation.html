@@ -1,0 +1,3453 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapitre 3 — Évaluation notée sur 20 | Espace d'apprentissage Java</title>
+<meta name="description" content="Évaluation du chapitre 3 JDBC : 40 questions, 11 types, 4 niveaux, modes entraînement et évaluation, note sur 20, corrections détaillées.">
+<style>
+/* ../assets/css/styles.css (incorporé) */
+/* ==========================================================================
+   ESPACE-APPRENTISSAGE-JAVA — feuille de styles commune
+   Approche : mobile-first. Les media queries n'ajoutent QUE du confort desktop.
+   Aucune dépendance externe : pas de police distante, pas de CDN.
+   ========================================================================== */
+
+/* ---------- 1. Jetons de conception ---------- */
+:root {
+  /* Palette bleue */
+  --bleu-900: #0d2137;
+  --bleu-800: #14304d;
+  --bleu-700: #1b4166;
+  --bleu-600: #1e5f9e;
+  --bleu-500: #2578c4;
+  --bleu-400: #4a9be0;
+  --bleu-200: #a9cdf0;
+  --bleu-100: #dbeafb;
+  --bleu-050: #f0f6fd;
+
+  /* Neutres */
+  --gris-900: #16202b;
+  --gris-700: #38434f;
+  --gris-500: #6b7683;
+  --gris-300: #c9d2dc;
+  --gris-200: #e2e8ef;
+  --gris-100: #f2f5f9;
+  --blanc: #ffffff;
+
+  /* Sémantiques */
+  --vert: #127a52;
+  --vert-clair: #e6f6ef;
+  --orange: #a55a00;
+  --orange-clair: #fdf1e0;
+  --rouge: #b4232f;
+  --rouge-clair: #fdecee;
+  --violet: #5b3a9e;
+  --violet-clair: #f1ecfb;
+
+  /* Typographie */
+  --police: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+            "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+          "Liberation Mono", monospace;
+
+  /* Rythme */
+  --rayon: 10px;
+  --rayon-sm: 6px;
+  --ombre: 0 1px 3px rgba(13, 33, 55, .10), 0 1px 2px rgba(13, 33, 55, .06);
+  --ombre-md: 0 4px 14px rgba(13, 33, 55, .10);
+  --largeur-max: 60rem;
+}
+
+/* ---------- 2. Réinitialisation douce ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  /* Compense la barre de navigation collante lors du saut vers une ancre */
+  scroll-padding-top: 4.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+body {
+  margin: 0;
+  font-family: var(--police);
+  font-size: 1rem;          /* 16 px minimum : lisible sur téléphone */
+  line-height: 1.65;
+  color: var(--gris-900);
+  background: var(--gris-100);
+  overflow-x: hidden;        /* pas de défilement horizontal général */
+}
+
+/* ---------- 3. Typographie ---------- */
+h1, h2, h3, h4 { line-height: 1.25; color: var(--bleu-900); margin: 0 0 .6em; font-weight: 700; }
+h1 { font-size: 1.6rem; letter-spacing: -.01em; }
+h2 { font-size: 1.3rem; margin-top: 2em; padding-bottom: .35em; border-bottom: 2px solid var(--bleu-100); }
+h3 { font-size: 1.1rem; margin-top: 1.6em; color: var(--bleu-800); }
+h4 { font-size: 1rem; margin-top: 1.2em; color: var(--gris-700); }
+
+p { margin: 0 0 1em; }
+p:last-child { margin-bottom: 0; }
+
+a { color: var(--bleu-600); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { color: var(--bleu-500); }
+
+strong { color: var(--bleu-900); font-weight: 700; }
+code, kbd, samp { font-family: var(--mono); font-size: .92em; }
+
+/* Code en ligne */
+p code, li code, td code, th code, dt code, dd code {
+  background: var(--bleu-050);
+  color: var(--bleu-800);
+  border: 1px solid var(--bleu-100);
+  border-radius: 4px;
+  padding: .1em .34em;
+  /* Pas de nowrap : une commande ou une expression longue doit pouvoir se
+     replier sur un écran de 375 px au lieu de déborder de la page. */
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* Les identifiants de l'API sont longs et sans espace : sans cela, le navigateur
+   coupait « ActionListener » en deux au milieu du mot. La colonne s'élargit et le
+   tableau défile horizontalement, au lieu de mutiler les noms de classes. */
+th code, td code {
+  word-break: normal;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+/* Exception : une cellule de code longue peut se replier si elle est seule. */
+td code.seule { white-space: normal; overflow-wrap: anywhere; }
+/* Une cellule contenant un très long extrait de code (ex. une commande complète)
+   ne peut pas tenir sur une ligne, même avec nowrap : sans cette règle, le tableau
+   déborde du conteneur au lieu de défiler.
+   La classe est portée par la CELLULE (td class="longue") : c'est la cellule qui doit
+   se replier, et le <code> qu'elle contient avec elle — sinon la cellule impose sa
+   largeur au tableau (chapitre 3 : page large de 760 px sur un écran de 390 px). */
+td.longue { white-space: normal; overflow-wrap: anywhere; }
+td.longue code { white-space: normal; overflow-wrap: anywhere; }
+td code.longue { white-space: normal; overflow-wrap: anywhere; }
+
+ul, ol { margin: 0 0 1em; padding-left: 1.35em; }
+li { margin-bottom: .4em; }
+li::marker { color: var(--bleu-500); }
+
+abbr[title] { text-decoration: underline dotted; cursor: help; }
+
+/* ---------- 4. En-tête de page ---------- */
+.site-header {
+  background: linear-gradient(160deg, var(--bleu-800), var(--bleu-600));
+  color: var(--blanc);
+  padding: 1.5rem 1rem 1.35rem;
+}
+.site-header .wrap { max-width: var(--largeur-max); margin: 0 auto; }
+
+.fil { font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; opacity: .85; margin-bottom: .45rem; }
+.site-header h1 { color: var(--blanc); font-size: 1.45rem; margin: 0 0 .3rem; }
+.site-header .sous-titre { font-size: .92rem; opacity: .92; margin: 0; }
+
+.badge-chapitre {
+  display: inline-block;
+  background: rgba(255, 255, 255, .18);
+  border: 1px solid rgba(255, 255, 255, .3);
+  border-radius: 999px;
+  padding: .18rem .7rem;
+  font-size: .76rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  margin-bottom: .6rem;
+}
+
+/* ---------- 5. Navigation ---------- */
+.nav-chapitre {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--blanc);
+  border-bottom: 1px solid var(--gris-200);
+  box-shadow: 0 2px 8px rgba(13, 33, 55, .06);
+}
+.nav-chapitre .wrap {
+  max-width: var(--largeur-max);
+  margin: 0 auto;
+  display: flex;
+  gap: .4rem;
+  padding: .5rem .75rem;
+  overflow-x: auto;                    /* défilement local des onglets */
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.nav-chapitre .wrap::-webkit-scrollbar { display: none; }
+
+.nav-chapitre a {
+  flex: 0 0 auto;
+  padding: .55rem .85rem;
+  border-radius: var(--rayon-sm);
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--gris-700);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .15s, color .15s;
+}
+.nav-chapitre a:hover { background: var(--bleu-050); color: var(--bleu-700); }
+.nav-chapitre a[aria-current="page"] {
+  background: var(--bleu-600);
+  color: var(--blanc);
+}
+
+/* ---------- 6. Conteneur principal ---------- */
+main {
+  max-width: var(--largeur-max);
+  margin: 0 auto;
+  padding: 1.35rem 1rem 4rem;
+}
+
+/* ---------- 7. Sections et ancres ---------- */
+section { margin-bottom: 2.4rem; scroll-margin-top: 4.5rem; }
+
+.num-section {
+  display: inline-block;
+  min-width: 1.8em;
+  color: var(--bleu-500);
+  font-variant-numeric: tabular-nums;
+}
+
+.ref-source {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin: 0 0 .9rem;
+  font-size: .78rem;
+}
+.ref-source span {
+  background: var(--gris-100);
+  border: 1px solid var(--gris-200);
+  border-radius: 999px;
+  padding: .12rem .6rem;
+  color: var(--gris-700);
+  font-weight: 600;
+}
+.ref-source span.slide-absente {
+  background: var(--orange-clair);
+  border-color: #f0d3a8;
+  color: var(--orange);
+}
+
+/* ---------- 8. Sommaire ---------- */
+.sommaire {
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  padding: 1rem 1.1rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--ombre);
+}
+.sommaire > summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--bleu-800);
+  font-size: 1rem;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.75rem;            /* cible tactile de 44 px */
+}
+.sommaire > summary::-webkit-details-marker { display: none; }
+.sommaire > summary::before {
+  content: "☰";
+  color: var(--bleu-500);
+  font-size: 1.1rem;
+}
+.sommaire[open] > summary { margin-bottom: .8rem; padding-bottom: .6rem; border-bottom: 1px solid var(--gris-200); }
+.sommaire ol { margin: 0; padding-left: 1.2em; }
+.sommaire li { margin-bottom: .3em; font-size: .93rem; }
+.sommaire a { text-decoration: none; }
+.sommaire a:hover { text-decoration: underline; }
+.sommaire .sous { padding-left: 1em; font-size: .88rem; color: var(--gris-500); }
+
+/* ---------- 9. Encadrés pédagogiques ---------- */
+.encadre {
+  border-left: 4px solid var(--bleu-400);
+  background: var(--bleu-050);
+  border-radius: 0 var(--rayon-sm) var(--rayon-sm) 0;
+  padding: .9rem 1rem;
+  margin: 1.2rem 0;
+}
+.encadre > .titre-encadre {
+  display: block;
+  font-weight: 700;
+  font-size: .82rem;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  margin-bottom: .45rem;
+  color: var(--bleu-700);
+}
+.encadre p:last-child, .encadre ul:last-child, .encadre ol:last-child { margin-bottom: 0; }
+
+/* Variantes sémantiques */
+.encadre--definition { border-left-color: var(--bleu-600); background: var(--bleu-050); }
+.encadre--definition > .titre-encadre { color: var(--bleu-700); }
+
+.encadre--exemple { border-left-color: var(--vert); background: var(--vert-clair); }
+.encadre--exemple > .titre-encadre { color: var(--vert); }
+
+.encadre--remarque { border-left-color: var(--gris-500); background: var(--gris-100); }
+.encadre--remarque > .titre-encadre { color: var(--gris-700); }
+
+.encadre--piege { border-left-color: var(--rouge); background: var(--rouge-clair); }
+.encadre--piege > .titre-encadre { color: var(--rouge); }
+
+.encadre--astuce { border-left-color: var(--orange); background: var(--orange-clair); }
+.encadre--astuce > .titre-encadre { color: var(--orange); }
+
+.encadre--approfondir { border-left-color: var(--violet); background: var(--violet-clair); }
+.encadre--approfondir > .titre-encadre { color: var(--violet); }
+
+/* ---------- 10. Niveaux de lecture ---------- */
+.niveau {
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  background: var(--blanc);
+  margin: 1.1rem 0;
+  overflow: hidden;
+}
+.niveau > summary {
+  cursor: pointer;
+  padding: .8rem 1rem;
+  font-weight: 700;
+  font-size: .92rem;
+  color: var(--bleu-800);
+  background: var(--gris-100);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .55rem;
+}
+.niveau > summary::-webkit-details-marker { display: none; }
+.niveau > summary::after {
+  content: "▾";
+  margin-left: auto;
+  color: var(--bleu-500);
+  transition: transform .2s;
+}
+.niveau[open] > summary::after { transform: rotate(180deg); }
+.niveau[open] > summary { border-bottom: 1px solid var(--gris-200); }
+.niveau > .contenu { padding: .9rem 1rem; }
+
+.niveau--1 { border-color: var(--bleu-200); }
+.niveau--1 > summary { background: var(--bleu-100); }
+.niveau--2 > summary::before { content: "◐"; }
+.niveau--3 > summary::before { content: "◔"; }
+
+.pastille-niveau {
+  display: inline-block;
+  background: var(--bleu-600);
+  color: var(--blanc);
+  border-radius: 999px;
+  font-size: .7rem;
+  padding: .1rem .55rem;
+  letter-spacing: .05em;
+}
+
+/* L'essentiel mis en avant */
+.essentiel {
+  background: linear-gradient(180deg, var(--bleu-050), var(--blanc));
+  border: 2px solid var(--bleu-200);
+  border-radius: var(--rayon);
+  padding: 1rem 1.1rem;
+  margin: 1.2rem 0;
+}
+.essentiel > .titre-encadre { color: var(--bleu-700); }
+
+/* ---------- 11. Blocs de code ---------- */
+.bloc-code {
+  margin: 1.2rem 0;
+  border-radius: var(--rayon);
+  overflow: hidden;
+  border: 1px solid var(--gris-300);
+  background: #0f1b2a;
+}
+.bloc-code > .entete-code {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .5rem .75rem;
+  background: #16263a;
+  border-bottom: 1px solid #223749;
+  color: var(--bleu-200);
+  font-family: var(--mono);
+  font-size: .78rem;
+}
+.bloc-code > .entete-code .nom-fichier { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bloc-code > .entete-code .btn-copier {
+  margin-left: auto;
+  flex: 0 0 auto;
+  background: #223749;
+  border: 1px solid #33506b;
+  color: var(--bleu-100);
+  border-radius: var(--rayon-sm);
+  padding: .3rem .65rem;
+  font-size: .75rem;
+  font-family: var(--police);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s;
+  /* accessibilité tactile : 2.75rem = 44 px, y compris sur les écrans étroits */
+  min-height: 2.75rem;
+  min-width: 4.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.bloc-code > .entete-code .btn-copier:hover { background: #2d4a67; }
+.bloc-code > .entete-code .btn-copier[data-etat="ok"] { background: var(--vert); border-color: var(--vert); color: var(--blanc); }
+
+.bloc-code { max-width: 100%; }        /* ne dépasse jamais la colonne */
+.bloc-code pre {
+  margin: 0;
+  padding: .85rem .9rem;
+  max-width: 100%;
+  overflow-x: auto;              /* défilement LOCAL du code uniquement */
+  -webkit-overflow-scrolling: touch;
+  font-family: var(--mono);
+  font-size: .8rem;              /* plus petit sur mobile pour tenir */
+  line-height: 1.55;
+  color: #d6e2ef;
+  tab-size: 4;
+}
+.bloc-code code { font-size: inherit; background: none; border: none; padding: 0; white-space: pre; }
+
+/* Coloration syntaxique minimale, faite par JS (aucune bibliothèque) */
+.tok-kw   { color: #7fb3ff; font-weight: 600; }  /* mots-clés */
+.tok-type { color: #6fd3b0; }                    /* types */
+.tok-str  { color: #e6b673; }                    /* chaînes */
+.tok-com  { color: #6b8299; font-style: italic; }/* commentaires */
+.tok-num  { color: #d98cc8; }                    /* nombres */
+.tok-ann  { color: #b0a0e8; }                    /* annotations */
+.tok-met  { color: #9fd0f5; }                    /* méthodes */
+
+/* Numérotation des lignes */
+.bloc-code.avec-num pre code {
+  counter-reset: ligne;
+  display: block;
+}
+.bloc-code.avec-num pre code .ln {
+  display: block;
+  counter-increment: ligne;
+  padding-left: 3em;
+  position: relative;
+  min-height: 1.55em;
+}
+.bloc-code.avec-num pre code .ln::before {
+  content: counter(ligne);
+  position: absolute;
+  left: 0;
+  width: 2.2em;
+  text-align: right;
+  color: #4a6178;
+  user-select: none;
+}
+
+/* Ligne mise en évidence */
+.ln.hl { background: rgba(127, 179, 255, .12); border-left: 2px solid var(--bleu-400); }
+
+/* Légende associée au code */
+.legende-code {
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+  color: var(--gris-700);
+  background: var(--gris-100);
+  border: 1px solid var(--gris-200);
+  border-top: none;
+  border-radius: 0 0 var(--rayon) var(--rayon);
+  padding: .7rem .9rem;
+  margin: -1.2rem 0 1.2rem;
+}
+.legende-code ol { margin: .4rem 0 0; padding-left: 1.3em; }
+.legende-code li { margin-bottom: .25em; }
+.legende-code .n { font-family: var(--mono); font-weight: 700; color: var(--bleu-600); }
+/* Les identifiants cités dans une légende peuvent être longs : on autorise la coupure,
+   sinon un nom d'API dépasse la largeur d'un téléphone de 320 px. */
+.legende-code code { white-space: normal; overflow-wrap: anywhere; }
+
+/* ---------- 12. Tableaux ---------- */
+.tableau-defilant {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 1.1rem 0;
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  background: var(--blanc);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: .88rem;
+  min-width: 30rem;              /* force le défilement local, pas la page */
+}
+
+caption {
+  caption-side: top;
+  text-align: left;
+  font-weight: 700;
+  font-size: .85rem;
+  color: var(--bleu-700);
+  padding: .6rem .8rem .2rem;
+}
+th, td {
+  padding: .55rem .7rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--gris-200);
+}
+thead th {
+  background: var(--bleu-050);
+  color: var(--bleu-800);
+  font-size: .82rem;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  position: sticky;
+  top: 0;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:nth-child(even) { background: #fbfcfe; }
+td.center, th.center { text-align: center; }
+
+/* ---------- 13. Diagrammes SVG ---------- */
+figure.diagramme {
+  margin: 1.4rem 0;
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  padding: 1rem .8rem;
+  text-align: center;
+}
+figure.diagramme svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+
+/* Un schéma détaillé réduit à la largeur d'un téléphone devient illisible
+   (textes de 4 px). On le laisse donc à sa taille lisible et on fait défiler
+   SON conteneur : la page, elle, ne défile jamais horizontalement. */
+.schema-defilant {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: .25rem;
+}
+.schema-defilant > svg { min-width: 560px; }
+.schema-defilant::-webkit-scrollbar { height: 6px; }
+.schema-defilant::-webkit-scrollbar-thumb { background: var(--gris-300); border-radius: 3px; }
+
+@media (min-width: 700px) {
+  .schema-defilant > svg { min-width: 0; width: 100%; }
+}
+figure.diagramme figcaption {
+  font-size: .84rem;
+  color: var(--gris-500);
+  margin-top: .7rem;
+  text-align: left;
+}
+
+/* ---------- 14. Quiz ---------- */
+.quiz-entete {
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--ombre);
+}
+.quiz-mode {
+  display: flex;
+  gap: .5rem;
+  margin: .8rem 0;
+  flex-wrap: wrap;
+}
+.quiz-mode button {
+  flex: 1 1 8rem;
+  padding: .7rem .8rem;
+  border: 2px solid var(--gris-300);
+  background: var(--blanc);
+  border-radius: var(--rayon-sm);
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--gris-700);
+  cursor: pointer;
+  transition: all .15s;
+}
+.quiz-mode button:hover { border-color: var(--bleu-400); color: var(--bleu-700); }
+.quiz-mode button[aria-pressed="true"] {
+  border-color: var(--bleu-600);
+  background: var(--bleu-600);
+  color: var(--blanc);
+}
+
+.quiz-barre {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  font-size: .85rem;
+  color: var(--gris-700);
+  flex-wrap: wrap;
+}
+.barre-progression {
+  flex: 1 1 8rem;
+  height: .55rem;
+  background: var(--gris-200);
+  border-radius: 999px;
+  overflow: hidden;
+  min-width: 6rem;
+}
+.barre-progression > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--bleu-500), var(--bleu-400));
+  width: 0;
+  transition: width .3s;
+}
+
+.question {
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  padding: 1rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--ombre);
+}
+.question.correcte { border-left: 5px solid var(--vert); }
+.question.incorrecte { border-left: 5px solid var(--rouge); }
+.question.partielle { border-left: 5px solid var(--orange); }
+
+.question > .entete-question {
+  display: flex;
+  gap: .55rem;
+  align-items: baseline;
+  margin-bottom: .7rem;
+}
+.question .num-question {
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--bleu-500);
+  font-size: .85rem;
+  flex: 0 0 auto;
+}
+.question .niveau-q {
+  font-size: .68rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  padding: .1rem .5rem;
+  border-radius: 999px;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+.niveau-q.n1 { background: var(--bleu-100); color: var(--bleu-700); }
+.niveau-q.n2 { background: var(--vert-clair); color: var(--vert); }
+.niveau-q.n3 { background: var(--orange-clair); color: var(--orange); }
+.niveau-q.n4 { background: var(--violet-clair); color: var(--violet); }
+
+.question .enonce { font-weight: 600; color: var(--bleu-900); margin-bottom: .8rem; }
+.question .enonce .code-inline { font-family: var(--mono); font-size: .9em; background: var(--bleu-050); padding: .1em .3em; border-radius: 4px; }
+
+/* Réponses */
+.choix { list-style: none; margin: 0; padding: 0; }
+.choix li { margin-bottom: .45rem; }
+.choix label {
+  display: flex;
+  gap: .6rem;
+  align-items: flex-start;
+  padding: .65rem .7rem;
+  border: 2px solid var(--gris-200);
+  border-radius: var(--rayon-sm);
+  cursor: pointer;
+  font-size: .92rem;
+  line-height: 1.45;
+  transition: border-color .15s, background .15s;
+  min-height: 2.75rem;            /* cible tactile confortable */
+}
+.choix label:hover { border-color: var(--bleu-400); background: var(--bleu-050); }
+.choix input {
+  margin: .15rem 0 0;
+  flex: 0 0 auto;
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--bleu-600);
+}
+.choix input:checked + span { font-weight: 600; }
+
+.choix label.est-correcte { border-color: var(--vert); background: var(--vert-clair); }
+.choix label.est-fausse { border-color: var(--rouge); background: var(--rouge-clair); }
+.choix label.est-choisie-fausse { border-color: var(--rouge); background: var(--rouge-clair); }
+
+/* Question ouverte */
+textarea.reponse-libre {
+  width: 100%;
+  min-height: 6rem;
+  font-family: var(--police);
+  font-size: .92rem;
+  line-height: 1.5;
+  padding: .65rem .7rem;
+  border: 2px solid var(--gris-200);
+  border-radius: var(--rayon-sm);
+  resize: vertical;
+}
+textarea.reponse-libre:focus { border-color: var(--bleu-500); outline: none; }
+
+/* Correction */
+.correction {
+  margin-top: .85rem;
+  padding: .85rem .9rem;
+  background: var(--gris-100);
+  border-radius: var(--rayon-sm);
+  border-left: 4px solid var(--bleu-400);
+  font-size: .9rem;
+}
+.correction > .verdict {
+  font-weight: 700;
+  display: block;
+  margin-bottom: .4rem;
+}
+.correction > .verdict.bon { color: var(--vert); }
+.correction > .verdict.mauvais { color: var(--rouge); }
+.correction > .verdict.moyen { color: var(--orange); }
+.correction dl { margin: .5rem 0 0; }
+.correction dt { font-weight: 700; font-size: .82rem; text-transform: uppercase; letter-spacing: .03em; color: var(--gris-700); margin-top: .6rem; }
+.correction dd { margin: .15rem 0 0; }
+
+.indice {
+  margin-top: .6rem;
+  font-size: .88rem;
+  background: var(--orange-clair);
+  border-left: 4px solid var(--orange);
+  border-radius: 0 var(--rayon-sm) var(--rayon-sm) 0;
+  padding: .6rem .75rem;
+}
+
+/* Boutons d'action */
+.actions-quiz {
+  display: flex;
+  gap: .6rem;
+  flex-wrap: wrap;
+  margin: 1.5rem 0;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  padding: .75rem 1.15rem;
+  min-height: 2.85rem;          /* tactile */
+  border: none;
+  border-radius: var(--rayon-sm);
+  font-family: var(--police);
+  font-size: .93rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s, transform .1s;
+  text-decoration: none;
+}
+.btn:active { transform: scale(.98); }
+.btn--principal { background: var(--bleu-600); color: var(--blanc); }
+.btn--principal:hover { background: var(--bleu-500); color: var(--blanc); }
+.btn--secondaire { background: var(--blanc); color: var(--bleu-700); border: 2px solid var(--gris-300); }
+.btn--secondaire:hover { border-color: var(--bleu-400); background: var(--bleu-050); }
+.btn--discret { background: transparent; color: var(--gris-700); border: 1px solid var(--gris-300); font-weight: 600; }
+.btn--danger { background: var(--rouge); color: var(--blanc); }
+.btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+/* Résultat */
+.resultat-quiz {
+  background: var(--blanc);
+  border: 2px solid var(--bleu-400);
+  border-radius: var(--rayon);
+  padding: 1.2rem;
+  margin: 1.5rem 0;
+  text-align: center;
+}
+.resultat-quiz .note {
+  font-size: 2.6rem;
+  font-weight: 800;
+  color: var(--bleu-700);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.resultat-quiz .note small { font-size: 1rem; color: var(--gris-500); font-weight: 600; }
+.resultat-quiz .mention { font-size: 1rem; font-weight: 700; margin-top: .4rem; }
+.resultat-quiz .detail { font-size: .88rem; color: var(--gris-700); margin-top: .6rem; }
+
+.grille-resultats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: .6rem;
+  margin-top: 1rem;
+}
+.grille-resultats div {
+  background: var(--gris-100);
+  border-radius: var(--rayon-sm);
+  padding: .6rem;
+  font-size: .8rem;
+}
+.grille-resultats strong { display: block; font-size: 1.25rem; color: var(--bleu-700); }
+
+/* Historique */
+table.historique { font-size: .82rem; min-width: 26rem; }
+.historique .vide { color: var(--gris-500); font-style: italic; padding: 1rem; text-align: center; }
+
+/* ---------- 15. Navigation bas de page ---------- */
+.nav-bas {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: .7rem;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--gris-300);
+}
+.nav-bas a {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  padding: .8rem .9rem;
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon-sm);
+  text-decoration: none;
+  color: var(--gris-900);
+  transition: border-color .15s, box-shadow .15s;
+}
+.nav-bas a:hover { border-color: var(--bleu-400); box-shadow: var(--ombre-md); }
+.nav-bas .dir { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--gris-500); font-weight: 700; }
+.nav-bas .titre-lien { font-weight: 700; color: var(--bleu-700); font-size: .92rem; }
+.nav-bas .suivant { text-align: right; }
+
+/* ---------- 16. Pied de page ---------- */
+.pied {
+  border-top: 1px solid var(--gris-200);
+  background: var(--blanc);
+  padding: 1.2rem 1rem;
+  font-size: .8rem;
+  color: var(--gris-500);
+}
+.pied .wrap { max-width: var(--largeur-max); margin: 0 auto; }
+.pied a { color: var(--bleu-600); }
+
+/* ---------- 17. Barre de progression de lecture ---------- */
+.barre-lecture {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--bleu-400), var(--bleu-600));
+  width: 0;
+  z-index: 100;
+  transition: width .1s linear;
+  pointer-events: none;
+}
+
+/* ---------- 18. Bouton retour en haut ---------- */
+.retour-haut {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--bleu-600);
+  color: var(--blanc);
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  box-shadow: var(--ombre-md);
+  display: none;
+  z-index: 60;
+  align-items: center;
+  justify-content: center;
+}
+.retour-haut.visible { display: flex; }
+
+/* ---------- 19. Page d'accueil / index ---------- */
+.hero-index {
+  background: linear-gradient(160deg, var(--bleu-800), var(--bleu-600));
+  color: var(--blanc);
+  padding: 2rem 1rem 2.2rem;
+}
+.hero-index .wrap { max-width: var(--largeur-max); margin: 0 auto; }
+.hero-index h1 { color: var(--blanc); font-size: 1.6rem; margin-bottom: .5rem; }
+.hero-index p { font-size: .95rem; opacity: .93; max-width: 44rem; }
+
+.grille-cartes {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.carte {
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  padding: 1.1rem;
+  box-shadow: var(--ombre);
+}
+.carte h3 { margin-top: 0; font-size: 1.05rem; }
+.carte .statut {
+  display: inline-block;
+  font-size: .72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  padding: .15rem .55rem;
+  border-radius: 999px;
+  margin-bottom: .6rem;
+}
+.statut--pret { background: var(--vert-clair); color: var(--vert); }
+.statut--attente { background: var(--orange-clair); color: var(--orange); }
+.statut--none { background: var(--gris-200); color: var(--gris-700); }
+
+.liste-pages { list-style: none; margin: .8rem 0 0; padding: 0; }
+.liste-pages li { margin-bottom: .45rem; }
+.liste-pages a {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .6rem .7rem;
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon-sm);
+  text-decoration: none;
+  color: var(--gris-900);
+  font-size: .9rem;
+  transition: background .15s, border-color .15s;
+  min-height: 2.75rem;
+}
+.liste-pages a:hover { background: var(--bleu-050); border-color: var(--bleu-400); }
+.liste-pages .num {
+  flex: 0 0 auto;
+  width: 1.6rem;
+  height: 1.6rem;
+  display: grid;
+  place-items: center;
+  background: var(--bleu-100);
+  color: var(--bleu-700);
+  border-radius: 50%;
+  font-size: .78rem;
+  font-weight: 700;
+  font-family: var(--mono);
+}
+.liste-pages .desc { display: block; font-size: .78rem; color: var(--gris-500); font-weight: 400; }
+
+.carte--desactivee { opacity: .62; }
+.liste-pages .desactive { color: var(--gris-500); cursor: not-allowed; }
+
+/* ---------- 20. Utilitaires ---------- */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+.texte-petit { font-size: .85rem; color: var(--gris-500); }
+.mt-0 { margin-top: 0; }
+.mb-0 { margin-bottom: 0; }
+.nowrap { white-space: nowrap; }
+
+/* Un <select> se dimensionne sur son option la plus longue : sans min-width:0,
+   il refuse de rétrécir dans un conteneur flex et déborde de l'écran. */
+.quiz-entete select { min-width: 0; max-width: 100%; }
+select, input[type="text"], input[type="file"], textarea { max-width: 100%; }
+
+/* La navigation du chapitre peut se replier : à 320 px, cinq libellés
+   numérotés ne tiennent pas sur une seule ligne. On compacte d'abord, on
+   replie seulement si nécessaire — les cinq pages restent ainsi visibles
+   sans défilement horizontal caché. */
+.nav-chapitre .wrap { flex-wrap: wrap; row-gap: .1rem; }
+.nav-chapitre a { flex: 0 1 auto; }
+
+@media (max-width: 480px) {
+  .nav-chapitre .wrap { padding: .35rem .5rem; gap: .25rem; }
+  /* 2.6rem = 41,6 px de haut : cible tactile confortable (> 40 px) sur téléphone */
+  .nav-chapitre a { padding: .48rem .5rem; font-size: .8rem; min-height: 2.6rem;
+                    display: inline-flex; align-items: center; }
+  /* la navigation collante est plus haute sur mobile : on décale les ancres */
+  section, #zone-resultat, .question { scroll-margin-top: 7rem; }
+}
+.centre { text-align: center; }
+
+/* ---------- 21. Media queries (confort desktop uniquement) ---------- */
+@media (min-width: 640px) {
+  body { font-size: 1.0625rem; }
+  .site-header { padding: 2rem 1.5rem 1.8rem; }
+  .site-header h1 { font-size: 1.85rem; }
+  main { padding: 2rem 1.5rem 5rem; }
+  h1 { font-size: 1.9rem; }
+  h2 { font-size: 1.5rem; }
+  h3 { font-size: 1.2rem; }
+  .bloc-code pre { font-size: .86rem; }
+  .grille-cartes { grid-template-columns: repeat(2, 1fr); }
+  .nav-bas { grid-template-columns: 1fr 1fr; }
+  .nav-bas .suivant { grid-column: 2; }
+  .hero-index { padding: 3rem 1.5rem; }
+  .hero-index h1 { font-size: 2.2rem; }
+}
+
+@media (min-width: 900px) {
+  .grille-cartes { grid-template-columns: repeat(3, 1fr); }
+  .bloc-code pre { font-size: .875rem; }
+}
+
+/* ---------- 22. Impression ---------- */
+@media print {
+  .nav-chapitre, .barre-lecture, .retour-haut, .btn-copier, .actions-quiz, .quiz-mode { display: none !important; }
+  body { background: #fff; font-size: 11pt; }
+  .bloc-code { border: 1px solid #999; }
+  .bloc-code pre { background: #f7f7f7; color: #111; }
+  .niveau, .sommaire { border: 1px solid #ccc; }
+  .niveau > .contenu { display: block !important; }
+  a { color: #000; text-decoration: underline; }
+  section { page-break-inside: avoid; }
+}
+
+</style>
+</head>
+<body data-page="ch3-evaluation" data-chapitre="3" data-quiz="1">
+
+<div class="barre-lecture" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="wrap">
+    <span class="badge-chapitre">Chapitre 3 · JDBC et bases de données</span>
+    <p class="fil">Évaluation</p>
+    <h1>Évaluation du chapitre 3</h1>
+    <p class="sous-titre">
+      40 questions, 11 types, 4 niveaux. Note sur 20, corrections justifiées, historique
+      et export des résultats.
+    </p>
+  </div>
+</header>
+
+<nav class="nav-chapitre" aria-label="Pages du chapitre 3">
+  <div class="wrap">
+    <a href="chapitre-03-cours.html">① Cours</a>
+    <a href="chapitre-03-applications.html">② Applications</a>
+    <a href="chapitre-03-programme-integrateur.html">③ Programme</a>
+    <a href="chapitre-03-revision.html">④ Révision</a>
+    <a href="chapitre-03-evaluation.html" aria-current="page">⑤ Évaluation</a>
+  </div>
+</nav>
+
+<main>
+
+<div id="avis-stockage" class="encadre encadre--piege" hidden></div>
+<div class="encadre encadre--exemple" id="avis-quiz" hidden></div>
+
+<!-- ======================= PANNEAU DE CONTRÔLE ======================= -->
+<section id="controles">
+  <h2 class="mt-0">Choisir son mode</h2>
+
+  <div class="quiz-entete">
+    <p id="info-bareme" class="texte-petit" style="margin:0 0 .6rem"></p>
+
+    <div class="quiz-mode" role="group" aria-label="Mode d'évaluation">
+      <button type="button" data-mode="entrainement" aria-pressed="true">
+        Entraînement
+      </button>
+      <button type="button" data-mode="evaluation" aria-pressed="false">
+        Évaluation
+      </button>
+    </div>
+
+    <p id="explication-mode" class="texte-petit" style="margin:0 0 .9rem">
+      Entraînement : chaque question est corrigée dès que vous cliquez sur « Vérifier ».
+      Les indices sont disponibles. Prenez votre temps.
+    </p>
+
+    <div style="display:flex;gap:.7rem;flex-wrap:wrap;align-items:center">
+      <label for="filtre-niveau" style="font-size:.88rem;font-weight:600;color:var(--gris-700)">
+        Niveau :
+      </label>
+      <select id="filtre-niveau"
+              style="padding:.6rem .7rem;border:2px solid var(--gris-200);border-radius:6px;font-size:.9rem;min-height:2.75rem;flex:1 1 12rem">
+        <option value="0">Tous les niveaux (40 questions)</option>
+        <option value="1">Niveau 1 — Connaissance (12 questions · 12 points)</option>
+        <option value="2">Niveau 2 — Compréhension (10 questions · 10 points)</option>
+        <option value="3">Niveau 3 — Application (8 questions · 16 points)</option>
+        <option value="4">Niveau 4 — Analyse (6 questions · 12 points + 4 ouvertes)</option>
+      </select>
+    </div>
+
+    <div class="actions-quiz" style="margin:1rem 0 0">
+      <button type="button" class="btn btn--principal" id="btn-demarrer">
+        Commencer la série
+      </button>
+      <button type="button" class="btn btn--secondaire" id="btn-terminer" disabled>
+        Terminer et voir ma note
+      </button>
+    </div>
+  </div>
+
+  <div class="quiz-barre" style="margin-bottom:1.2rem">
+    <div class="barre-progression" aria-hidden="true"><span id="barre-quiz"></span></div>
+    <span id="compteur-quiz">0 / 0 traitée</span>
+  </div>
+
+  <div class="encadre encadre--remarque">
+    <span class="titre-encadre">Les onze types de questions</span>
+    <p style="font-size:.88rem">
+      QCM à réponse unique · QCM à réponses multiples · vrai/faux · appariement · texte à trous ·
+      remise en ordre · lecture de code · détection d'erreur · réponse courte · analyse ouverte ·
+      programme à compléter.
+    </p>
+    <p class="texte-petit" style="margin-top:.5rem">
+      Les questions à réponses multiples accordent un <strong>crédit partiel</strong> : une bonne
+      réponse trouvée compte, une fausse cochée la retire. Il faut donc cocher juste, pas cocher tout.
+      Les huit questions de niveau 3 valent 2 points chacune : elles demandent d'écrire ou de lire
+      du code, pas de le reconnaître.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">Comment la note est calculée</span>
+    <p>
+      <code>note = (points obtenus ÷ points totaux de la série) × 20</code>, arrondie au demi-point.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Les questions ouvertes sont exclues du barème</strong> : elles ne peuvent pas être
+      notées automatiquement. Elles sont présentées avec une grille de critères, et vous vous
+      évaluez vous-même. Le résultat final indique combien de questions sont concernées.
+    </p>
+    <p style="margin-top:.5rem" class="texte-petit">
+      Cette série compte <strong>50 points notés</strong> exactement, répartis sur
+      <strong>36 questions</strong>, plus <strong>4 questions ouvertes</strong> hors barème.
+      Une série complète d'un seul niveau donne : niveau 1 → <strong>5 / 20</strong> (12 points
+      sur 50) · niveau 2 → <strong>4 / 20</strong> (10 points) · niveau 3 →
+      <strong>6,5 / 20</strong> (16 points) · niveau 4 → <strong>5 / 20</strong> (12 points).
+      L'arrondi au demi-point explique que la somme des quatre fasse 20,5 et non 20 : les notes ne
+      s'additionnent pas, chaque série est ramenée séparément sur 20.
+    </p>
+  </div>
+</section>
+
+<!-- ======================= ZONE DE RÉSULTAT ======================= -->
+<section id="resultat">
+  <div id="zone-resultat" aria-live="polite"></div>
+</section>
+
+<!-- ======================= QUESTIONS ======================= -->
+<section id="questions">
+  <h2>Questions</h2>
+  <div id="zone-questions">
+    <p class="texte-petit centre" style="padding:2rem 0">
+      Choisissez un mode et un niveau, puis cliquez sur « Commencer la série ».
+    </p>
+  </div>
+</section>
+
+<!-- ======================= HISTORIQUE ======================= -->
+<section id="historique">
+  <h2>Mon historique</h2>
+  <p class="texte-petit">
+    Enregistré uniquement sur cet appareil. Exportez régulièrement : c'est le seul moyen de
+    transférer vos résultats sur un autre appareil.
+  </p>
+
+  <div class="tableau-defilant">
+    <table class="historique">
+      <caption>Tentatives enregistrées sur cet appareil</caption>
+      <thead>
+        <tr><th>Date</th><th>Mode</th><th>Niveau</th><th class="center">Questions</th><th class="center">Note</th></tr>
+      </thead>
+      <tbody id="zone-historique">
+        <tr><td colspan="5" class="vide">Aucune tentative enregistrée pour le moment.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="actions-quiz">
+    <button type="button" class="btn btn--principal" id="btn-exporter">
+      ⬇ Exporter mes résultats
+    </button>
+    <label class="btn btn--secondaire" for="champ-import" style="cursor:pointer">
+      ⬆ Importer un fichier
+      <input type="file" id="champ-import" accept=".json,application/json" class="sr-only">
+    </label>
+    <button type="button" class="btn btn--discret" id="btn-effacer">
+      Effacer l'historique
+    </button>
+  </div>
+
+  <div id="zone-export-manuel" hidden style="margin-top:1rem">
+    <p class="texte-petit">
+      Le téléchargement direct n'est pas disponible sur ce navigateur. Sélectionnez le texte
+      ci-dessous, copiez-le et enregistrez-le dans un fichier <code>.json</code>.
+    </p>
+    <textarea id="texte-export" rows="8" class="reponse-libre"
+              style="font-family:var(--mono);font-size:.75rem"></textarea>
+    <button type="button" class="btn btn--secondaire" id="btn-copier-export" style="margin-top:.6rem">
+      Copier le texte
+    </button>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">L'import remplace, il ne fusionne pas</span>
+    <p>
+      Importer un fichier <strong>écrase</strong> l'historique présent sur cet appareil. Une confirmation
+      vous indique le nombre d'entrées concernées avant tout écrasement. Si vous voulez conserver les
+      deux, exportez d'abord.
+    </p>
+  </div>
+</section>
+
+<nav class="nav-bas" aria-label="Navigation dans le chapitre">
+  <div class="wrap">
+    <a href="chapitre-03-revision.html">
+      <span class="dir">Page précédente</span>
+      <span class="titre-lien">④ Fiche de révision — neuf rubriques</span>
+    </a>
+    <a href="index.html" class="suivant">
+      <span class="dir">Retour</span>
+      <span class="titre-lien">Accueil de l'espace d'apprentissage</span>
+    </a>
+  </div>
+</nav>
+
+</main>
+
+<footer class="pied">
+  <div class="wrap">
+    <p>
+      Chapitre 3 — Évaluation · 40 questions (36 notées sur 50 points, 4 ouvertes) · les
+      références renvoient aux pages 82 à 93 du PDF <code>Cours Partie 1.pdf</code>. Les mesures
+      citées dans les corrections (2 lignes injectées, 70 000 F, 1,82 à 12,30 ms, 2 009 ms) ont été
+      obtenues en exécutant les programmes du chapitre sur MariaDB 11.8.9 ; elles ne figurent pas
+      dans le support et sont signalées comme telles.
+    </p>
+  </div>
+</footer>
+
+<button type="button" class="retour-haut" aria-label="Revenir en haut">▲</button>
+
+<!-- ================================================================ -->
+<!-- BANQUE DE QUESTIONS                                              -->
+<!-- ================================================================ -->
+<script>
+/* ==========================================================================
+   Banque de questions — CHAPITRE 3 : Java et les bases de données (JDBC)
+   40 questions · 11 types · 4 niveaux · 50 points notés + 4 questions ouvertes
+   Source principale : Cours Partie 1.pdf, pages 82 à 93.
+
+   Toute réponse est vérifiable dans le PDF ; les compléments extérieurs au
+   support sont signalés dans l'explication par la mention « hors support ».
+   Les mesures citées (2 lignes, 0 ligne, 70 000 F, 1,82 à 12,30 ms) ont été
+   obtenues en exécutant réellement les programmes du chapitre sur MariaDB 11.8.9.
+   ========================================================================== */
+window.BANQUE_QUESTIONS = [
+
+/* ======================================================================
+   NIVEAU 1 — CONNAISSANCE  (10 questions × 1 point = 10 points)
+   ====================================================================== */
+
+{
+  id: 'c1a', type: 'qcm', niveau: 1, points: 1,
+  enonce: `Que désigne l'acronyme JDBC ?`,
+  choix: [
+    { texte: `Java Database Connectivity`, correcte: true },
+    { texte: `Java Data Binding Component`, correcte: false },
+    { texte: `Java Driver Base Connector`, correcte: false },
+    { texte: `Java Distributed Database Client`, correcte: false }
+  ],
+  explication: `JDBC signifie <em>Java Database Connectivity</em>. C'est l'API standard de Java — packages <code>java.sql</code> et <code>javax.sql</code> — qui permet d'accéder à des bases de données relationnelles de façon uniforme (support, p. 82).`,
+  reference: `PDF p. 82`
+},
+
+{
+  id: 'c1b', type: 'qcm', niveau: 1, points: 1,
+  enonce: `Quel est le rôle du pilote (<em>driver</em>) JDBC ?`,
+  choix: [
+    { texte: `Il traduit les appels de l'API JDBC vers le protocole propre au SGBD.`, correcte: true },
+    { texte: `Il affiche les résultats dans une fenêtre Swing.`, correcte: false },
+    { texte: `Il remplace le serveur de base de données quand celui-ci est absent.`, correcte: false },
+    { texte: `Il vérifie la syntaxe SQL avant de l'envoyer, mais ne communique pas avec la base.`, correcte: false }
+  ],
+  explication: `Le support écrit : « un pilote propre à chaque SGBD traduit les appels vers le protocole de la base » (p. 82). C'est ce qui rend l'API uniforme : le code Java ne change pas, seul le pilote change.`,
+  reference: `PDF p. 82`
+},
+
+{
+  id: 'c1c', type: 'qcm', niveau: 1, points: 1,
+  enonce: `Quelle est la première des six étapes d'un accès JDBC ?`,
+  choix: [
+    { texte: `Disposer du pilote dans le <em>classpath</em>.`, correcte: true },
+    { texte: `Ouvrir une <code>Connection</code>.`, correcte: false },
+    { texte: `Écrire la requête SQL.`, correcte: false },
+    { texte: `Créer un <code>ResultSet</code>.`, correcte: false }
+  ],
+  explication: `L'ordre du support (p. 82) est : pilote → <code>Connection</code> → <code>Statement</code>/<code>PreparedStatement</code> → exécution → <code>ResultSet</code> → fermeture. Sans le pilote, l'étape 2 échoue avec <code>No suitable driver</code>.`,
+  reference: `PDF p. 82`
+},
+
+{
+  id: 'c1d', type: 'vrai-faux', niveau: 1, points: 1,
+  enonce: `Depuis JDBC 4.0, l'appel <code>Class.forName("com.mysql.cj.jdbc.Driver")</code> n'est plus nécessaire : le pilote se déclare automatiquement.`,
+  reponse: true,
+  explication: `C'est la remarque du support (p. 83) : le pilote se déclare via le mécanisme <code>ServiceLoader</code>. L'appel reste utile dans certains conteneurs web anciens, et comme garde-fou pour obtenir un message d'erreur clair.`,
+  reference: `PDF p. 83`
+},
+
+{
+  id: 'c1e', type: 'qcm', niveau: 1, points: 1,
+  enonce: `Quelle méthode renvoie un <code>ResultSet</code> ?`,
+  choix: [
+    { texte: `<code>executeQuery()</code>`, correcte: true },
+    { texte: `<code>executeUpdate()</code>`, correcte: false },
+    { texte: `<code>prepareStatement()</code>`, correcte: false },
+    { texte: `<code>getConnection()</code>`, correcte: false }
+  ],
+  explication: `<code>executeQuery()</code> sert aux <code>SELECT</code> et renvoie un <code>ResultSet</code>. <code>executeUpdate()</code> sert aux écritures et renvoie un <code>int</code>. Les deux autres méthodes renvoient respectivement un <code>PreparedStatement</code> et une <code>Connection</code>.`,
+  reference: `PDF p. 82 et 84`
+},
+
+{
+  id: 'c1f', type: 'qcm', niveau: 1, points: 1,
+  enonce: `Que représente chaque <code>?</code> dans un <code>PreparedStatement</code> ?`,
+  choix: [
+    { texte: `Un paramètre dont la valeur sera transmise séparément`, correcte: true },
+    { texte: `Un caractère générique de type <code>LIKE</code>`, correcte: false },
+    { texte: `Une colonne facultative du <code>SELECT</code>`, correcte: false },
+    { texte: `Un commentaire ignoré par le serveur`, correcte: false }
+  ],
+  explication: `Le support définit <code>PreparedStatement</code> comme une « requête SQL précompilée contenant des paramètres représentés par des <code>?</code> » (p. 85). Les valeurs sont transmises par <code>setString</code>, <code>setInt</code>, etc.`,
+  reference: `PDF p. 85`
+},
+
+{
+  id: 'c1g', type: 'texte-a-trous', niveau: 1, points: 1,
+  texte: `Pour envoyer une requête paramétrée, on écrit le SQL avec des points d'interrogation puis on crée l'objet avec {{0}}. Pour transmettre une chaîne au premier paramètre, on appelle {{1}} (1, valeur).`,
+  trous: [ { reponse: 'prepareStatement' }, { reponse: 'setString' } ],
+  explication: `Les deux méthodes sont symétriques : <code>cnx.prepareStatement(sql)</code> construit l'ordre, puis <code>ps.setString(1, valeur)</code> renseigne le premier <code>?</code>. Les paramètres sont numérotés à partir de 1.`,
+  reference: `PDF p. 85-86`
+},
+
+{
+  id: 'c1h', type: 'reponse-courte', niveau: 1, points: 1,
+  enonce: `Quelle est la valeur par défaut du mode <code>autoCommit</code> d'une connexion JDBC ? (Répondez par <code>true</code> ou <code>false</code>.)`,
+  accepte: ['true', 'vrai', 'True', 'TRUE'],
+  explication: `Le support écrit : « Par défaut JDBC valide chaque requête immédiatement (auto-commit) » (p. 86). Mesuré : le programme de test du support affiche <code>autoCommit : true</code> à l'ouverture.`,
+  reference: `PDF p. 86`
+},
+
+{
+  id: 'c1i', type: 'appariement', niveau: 1, points: 1,
+  enonce: `Associez chaque type JDBC à son rôle.`,
+  paires: [
+    { gauche: `<code>DriverManager</code>`, droite: `fabrique de connexions à partir d'une URL` },
+    { gauche: `<code>Connection</code>`, droite: `session ouverte avec la base` },
+    { gauche: `<code>ResultSet</code>`, droite: `curseur sur les lignes d'un <code>SELECT</code>` },
+    { gauche: `<code>CallableStatement</code>`, droite: `appel de procédures stockées` }
+  ],
+  explication: `Ces quatre lignes viennent du tableau du support (p. 82), qui en compte huit. Les quatre autres sont <code>Statement</code>, <code>PreparedStatement</code>, <code>ResultSetMetaData</code> et <code>SQLException</code>.`,
+  reference: `PDF p. 82`
+},
+
+{
+  id: 'c1j', type: 'ordre', niveau: 1, points: 1,
+  enonce: `Remettez dans l'ordre les six étapes d'un accès JDBC.`,
+  elements: [
+    `Disposer du pilote dans le <em>classpath</em>.`,
+    `Ouvrir une <code>Connection</code>.`,
+    `Créer un <code>Statement</code> ou un <code>PreparedStatement</code>.`,
+    `Exécuter la requête (<code>executeQuery</code> ou <code>executeUpdate</code>).`,
+    `Exploiter le <code>ResultSet</code>.`,
+    `Fermer les ressources (automatiquement avec <code>try-with-resources</code>).`
+  ],
+  explication: `C'est l'ordre exact du support (p. 82). Mnémotechnique : P‑O‑C‑E‑E‑F (Pilote, Ouvrir, Créer, Exécuter, Exploiter, Fermer).`,
+  reference: `PDF p. 82`
+},
+
+{
+  id: 'c1k', type: 'qcm', niveau: 1, points: 1,
+  enonce: `Quel package Java contient les classes de l'API JDBC ?`,
+  choix: [
+    { texte: `<code>java.sql</code>`, correcte: true },
+    { texte: `<code>java.db</code>`, correcte: false },
+    { texte: `<code>javax.swing.sql</code>`, correcte: false },
+    { texte: `<code>java.jdbc</code>`, correcte: false }
+  ],
+  explication: `Toutes les classes utilisées dans le chapitre (<code>Connection</code>, <code>Statement</code>, <code>ResultSet</code>, <code>SQLException</code>…) viennent de <code>java.sql</code>. Le pool de connexions viendra, lui, de <code>javax.sql</code>.`,
+  reference: `PDF p. 82`
+},
+
+{
+  id: 'c1l', type: 'vrai-faux', niveau: 1, points: 1,
+  enonce: `Le nom de la base, l'hôte et le port figurent dans l'URL JDBC.`,
+  reponse: true,
+  explication: `L'URL du support le montre : <code>jdbc:mysql://localhost:3306/gestion_scolaire</code> — protocole, sous-protocole, hôte, port, base, puis les options après <code>?</code> (p. 84).`,
+  reference: `PDF p. 84`
+},
+
+/* ======================================================================
+   NIVEAU 2 — COMPRÉHENSION  (9 questions × 1 point = 9 points)
+   ====================================================================== */
+
+{
+  id: 'c2a', type: 'qcm', niveau: 2, points: 1,
+  enonce: `Pourquoi la concaténation d'une saisie utilisateur dans une requête est-elle dangereuse ?`,
+  choix: [
+    { texte: `Parce que la saisie peut contenir du SQL qui change le sens de la requête (injection).`, correcte: true },
+    { texte: `Parce que la requête devient plus lente à compiler.`, correcte: false },
+    { texte: `Parce que les accents sont alors mal encodés.`, correcte: false },
+    { texte: `Parce que le pilote refuse les chaînes de plus de 100 caractères.`, correcte: false }
+  ],
+  explication: `Le support prend l'exemple de <code>' OR '1'='1</code> : la condition devient toujours vraie et l'authentification est contournée (p. 84). Reproduit sur une vraie base : la version concaténée renvoie 2 lignes à un attaquant qui ne connaît aucun mot de passe.`,
+  reference: `PDF p. 84-85`
+},
+
+{
+  id: 'c2b', type: 'qcm', niveau: 2, points: 1,
+  enonce: `Que signifie le mot « précompilée » dans la définition de <code>PreparedStatement</code> ?`,
+  choix: [
+    { texte: `La requête est analysée et préparée une fois ; les exécutions suivantes n'envoient que les valeurs.`, correcte: true },
+    { texte: `La requête est vérifiée par le compilateur Java avant l'exécution.`, correcte: false },
+    { texte: `Le résultat de la requête est mis en cache et n'est plus relu depuis la base.`, correcte: false },
+    { texte: `La requête est écrite dans un fichier <code>.class</code> par <code>javac</code>.`, correcte: false }
+  ],
+  explication: `C'est l'origine du gain de performance cité par le support : « la requête est aussi plus performante quand elle est exécutée plusieurs fois » (p. 85). Le plan d'exécution est réutilisé.`,
+  reference: `PDF p. 85`
+},
+
+{
+  id: 'c2c', type: 'vrai-faux', niveau: 2, points: 1,
+  enonce: `Un <code>UPDATE</code> dont le <code>WHERE</code> ne correspond à aucune ligne lève une <code>SQLException</code>.`,
+  reponse: false,
+  explication: `Il ne lève aucune exception : <code>executeUpdate()</code> renvoie simplement <code>0</code>. C'est précisément pourquoi le support vérifie <code>if (debit.executeUpdate() != 1) throw new SQLException(...)</code> dans l'exemple du virement (p. 86).`,
+  reference: `PDF p. 85-86`
+},
+
+{
+  id: 'c2d', type: 'qcm-multiple', niveau: 2, points: 1,
+  enonce: `Quelles affirmations décrivent correctement les transactions ? (Plusieurs réponses.)`,
+  choix: [
+    { texte: `Une transaction est un tout atomique : tout ou rien.`, correcte: true },
+    { texte: `<code>commit()</code> valide les modifications ; <code>rollback()</code> les annule.`, correcte: true },
+    { texte: `Pour grouper des ordres, il faut appeler <code>setAutoCommit(false)</code>.`, correcte: true },
+    { texte: `Le mode auto-commit est désactivé par défaut.`, correcte: false },
+    { texte: `Un <code>rollback()</code> fonctionne même sur une table du moteur MyISAM.`, correcte: false }
+  ],
+  explication: `Le support précise que le mode par défaut est l'auto-commit (p. 86). Le dernier point est faux : il faut un moteur transactionnel, d'où <code>ENGINE=InnoDB</code> dans le script. Hors support : le support ne mentionne pas MyISAM explicitement, mais écrit bien <code>ENGINE=InnoDB</code>.`,
+  reference: `PDF p. 86`
+},
+
+{
+  id: 'c2e', type: 'appariement', niveau: 2, points: 1,
+  enonce: `Associez chaque lettre d'ACID à sa signification.`,
+  paires: [
+    { gauche: `A`, droite: `Atomicité : tout ou rien` },
+    { gauche: `C`, droite: `Cohérence : les contraintes restent vraies` },
+    { gauche: `I`, droite: `Isolation : les transactions simultanées ne se voient pas` },
+    { gauche: `D`, droite: `Durabilité : une fois validé, c'est écrit pour toujours` }
+  ],
+  explication: `ACID est l'acronyme donné par le support dans la définition d'une transaction (p. 86) : Atomicité, Cohérence, Isolation, Durabilité.`,
+  reference: `PDF p. 86`
+},
+
+{
+  id: 'c2f', type: 'lecture-code', niveau: 2, points: 1,
+  codeFichier: 'Extrait A',
+  code: `String sql = "SELECT * FROM etudiant WHERE nom LIKE ?";
+try (Connection cnx = Database.getConnection();
+     PreparedStatement ps = cnx.prepareStatement(sql)) {
+    ps.setString(1, "%" + motif + "%");
+    try (ResultSet rs = ps.executeQuery()) {
+        while (rs.next()) { /* … */ }
+    }
+}`,
+  enonce: `Cet extrait est-il correct et sûr ?`,
+  choix: [
+    { texte: `Oui : les valeurs passent par un paramètre, et les <code>%</code> font partie de la valeur.`, correcte: true },
+    { texte: `Non : <code>LIKE</code> ne peut pas être utilisé avec un <code>?</code>.`, correcte: false },
+    { texte: `Non : il faudrait concaténer les <code>%</code> dans la requête pour que le filtre fonctionne.`, correcte: false },
+    { texte: `Non : il manque un <code>finally</code> pour fermer la connexion.`, correcte: false }
+  ],
+  explication: `Le seul point délicat est l'emplacement des <code>%</code> : ils doivent être ajoutés à la <em>valeur</em> (<code>ps.setString(1, "%" + motif + "%")</code>), jamais à la requête. La requête reste <code>LIKE ?</code>. Le <code>try-with-resources</code> ferme tout.`,
+  reference: `PDF p. 85-86`
+},
+
+{
+  id: 'c2g', type: 'detection-erreur', niveau: 2, points: 1,
+  codeFichier: 'Extrait B — ce code pose problème',
+  code: `String sql = "DELETE FROM etudiant WHERE id = ?";
+try (Connection cnx = Database.getConnection();
+     PreparedStatement ps = cnx.prepareStatement(sql)) {
+    ps.setInt(1, id);
+    ps.executeUpdate();
+} // l'utilisateur n'est pas informé du résultat`,
+  enonce: `Quel défaut présente ce code ?`,
+  choix: [
+    { texte: `La valeur renvoyée par <code>executeUpdate()</code> est ignorée : on ne sait pas si une ligne a été supprimée.`, correcte: true },
+    { texte: `Il faut concaténer l'identifiant pour que le <code>DELETE</code> fonctionne.`, correcte: false },
+    { texte: `<code>setInt</code> ne peut pas être utilisé avec un <code>?</code>.`, correcte: false },
+    { texte: `Il manque un <code>commit()</code>, donc rien n'est supprimé.`, correcte: false }
+  ],
+  explication: `<code>executeUpdate()</code> renvoie le nombre de lignes affectées : <code>0</code> signifie « aucun identifiant trouvé », sans aucune exception. Un code qui ignore ce retour laisse croire que la suppression a eu lieu.`,
+  reference: `PDF p. 85-86`
+},
+
+{
+  id: 'c2h', type: 'texte-a-trous', niveau: 2, points: 1,
+  texte: `Une transaction se déroule en trois temps. On désactive d'abord la validation automatique avec {{0}}(false). En cas de succès on appelle {{1}}() ; en cas d'erreur, on appelle {{2}}() dans le bloc <code>catch</code>.`,
+  trous: [ { reponse: 'setAutoCommit' }, { reponse: 'commit' }, { reponse: 'rollback' } ],
+  explication: `C'est l'enchaînement du support (p. 86), qu'il résume par « Faux – Fait – Vrai » : <code>setAutoCommit(false)</code> → <code>commit()</code> → <code>setAutoCommit(true)</code>.`,
+  reference: `PDF p. 86`
+},
+
+{
+  id: 'c2i', type: 'reponse-courte', niveau: 2, points: 1,
+  enonce: `Quel est le rôle de la méthode <code>mapper()</code> dans un DAO JDBC ? (Une phrase.)`,
+  accepte: ['transformer une ligne', 'convertir une ligne', 'traduire une ligne', 'transformer le resultset', 'convertir le resultset', 'ligne en objet', 'resultat en objet', 'traduire le resultat', 'convertir une ligne en objet'],
+  explication: `Le <code>mapper()</code> traduit <strong>une ligne</strong> du <code>ResultSet</code> en <strong>un objet</strong> Java. Le support le montre dans <code>EtudiantDAOJdbc</code> (p. 87) : toutes les méthodes de lecture passent par lui, ce qui évite de dupliquer la lecture des sept colonnes.`,
+  reference: `PDF p. 87`
+},
+
+{
+  id: 'c2j', type: 'vrai-faux', niveau: 2, points: 1,
+  enonce: `Un <code>ResultSet</code> contient toutes les lignes du <code>SELECT</code> en mémoire, sous forme de liste.`,
+  reponse: false,
+  explication: `C'est un <strong>curseur</strong> : il pointe sur une ligne à la fois et avance avec <code>next()</code>. C'est pourquoi il faut lire les valeurs avant de passer à la ligne suivante, et pourquoi la fermeture du <code>ResultSet</code> est indispensable.`,
+  reference: `PDF p. 84`
+},
+
+/* ======================================================================
+   NIVEAU 3 — APPLICATION  (8 questions × 2 points = 16 points)
+   ====================================================================== */
+
+{
+  id: 'c3a', type: 'completer-programme', niveau: 3, points: 2,
+  codeFichier: 'Chargement depuis la base — compléter',
+  code: `try (Connection cnx = Database.getConnection();
+     PreparedStatement ps = cnx.prepareStatement(
+         "SELECT id, nom FROM etudiant WHERE nom LIKE ?")) {
+    ps.{{0}}(1, "%" + motif + "%");
+    try (ResultSet rs = ps.{{1}}()) {
+        while (rs.{{2}}()) {
+            System.out.println(rs.getString("nom"));
+        }
+    }
+}`,
+  trous: [ { reponse: 'setString' }, { reponse: 'executeQuery' }, { reponse: 'next' } ],
+  explication: `Trois gestes : <code>setString</code> renseigne le premier <code>?</code>, <code>executeQuery</code> exécute le <code>SELECT</code> et renvoie le curseur, <code>next</code> avance d'une ligne et renvoie <code>false</code> à la fin.`,
+  reference: `PDF p. 84-85`
+},
+
+{
+  id: 'c3b', type: 'lecture-code', niveau: 3, points: 2,
+  codeFichier: 'Extrait C',
+  code: `try (Connection cnx = Database.getConnection()) {
+    boolean autoCommitInitial = cnx.getAutoCommit();
+    cnx.setAutoCommit(false);
+    try (PreparedStatement debit = cnx.prepareStatement(
+            "UPDATE compte SET solde = solde - ? WHERE numero = ?")) {
+        debit.setBigDecimal(1, montant);
+        debit.setString(2, source);
+        if (debit.executeUpdate() != 1) throw new SQLException("Compte source introuvable");
+        cnx.commit();
+    } catch (SQLException e) {
+        cnx.rollback();
+        throw e;
+    } finally {
+        cnx.setAutoCommit(autoCommitInitial);
+    }
+}`,
+  enonce: `Que fait la ligne <code>if (debit.executeUpdate() != 1)</code> ?`,
+  choix: [
+    { texte: `Elle transforme un échec silencieux (0 ligne touchée) en exception, afin de déclencher le <code>rollback</code>.`, correcte: true },
+    { texte: `Elle vérifie que le montant est positif.`, correcte: false },
+    { texte: `Elle compte les lignes de la table <code>compte</code>.`, correcte: false },
+    { texte: `Elle est inutile : <code>executeUpdate()</code> lève déjà une exception si aucune ligne ne correspond.`, correcte: false }
+  ],
+  explication: `<code>executeUpdate()</code> ne lève rien quand aucune ligne ne correspond : il renvoie <code>0</code>. Sans ce test, le <code>commit()</code> validerait une transaction vide et le code prétendrait avoir viré l'argent.`,
+  reference: `PDF p. 86`
+},
+
+{
+  id: 'c3c', type: 'detection-erreur', niveau: 3, points: 2,
+  codeFichier: 'Extrait D — deux ordres, une seule transaction ?',
+  code: `try (Connection cnx = Database.getConnection();
+     PreparedStatement debit = cnx.prepareStatement(
+         "UPDATE compte SET solde = solde - ? WHERE numero = ?");
+     PreparedStatement credit = cnx.prepareStatement(
+         "UPDATE compte SET solde = solde + ? WHERE numero = ?")) {
+
+    debit.setBigDecimal(1, montant);  debit.setString(2, source);
+    debit.executeUpdate();
+
+    credit.setBigDecimal(1, montant); credit.setString(2, destination);
+    credit.executeUpdate();
+}`,
+  enonce: `Quel est le défaut de ce virement ?`,
+  choix: [
+    { texte: `Il n'y a aucune transaction : si le crédit échoue, le débit reste enregistré.`, correcte: true },
+    { texte: `Il faut deux connexions différentes, une par ordre SQL.`, correcte: false },
+    { texte: `Les deux <code>PreparedStatement</code> ne peuvent pas être ouverts dans le même <code>try</code>.`, correcte: false },
+    { texte: `Il manque un <code>commit()</code> à la fin, donc rien n'est enregistré.`, correcte: false }
+  ],
+  explication: `En auto-commit (le mode par défaut), chaque <code>executeUpdate()</code> est validé immédiatement. Mesure du chapitre : le total des soldes passe de 70 000 à 65 000 F — 5 000 F ont disparu.`,
+  reference: `PDF p. 86`
+},
+
+{
+  id: 'c3d', type: 'qcm', niveau: 3, points: 2,
+  enonce: `Vous devez insérer un étudiant et récupérer l'identifiant attribué par <code>AUTO_INCREMENT</code>. Quelle est la bonne façon de faire ?`,
+  choix: [
+    { texte: `Créer le <code>PreparedStatement</code> avec <code>Statement.RETURN_GENERATED_KEYS</code>, puis lire <code>getGeneratedKeys()</code>.`, correcte: true },
+    { texte: `Exécuter un second <code>SELECT MAX(id) FROM etudiant</code>.`, correcte: false },
+    { texte: `Lire <code>rs.getInt("id")</code> sur le <code>ResultSet</code> renvoyé par <code>executeUpdate()</code>.`, correcte: false },
+    { texte: `Utiliser <code>LAST_INSERT_ID()</code> dans la clause <code>VALUES</code> du <code>INSERT</code>.`, correcte: false }
+  ],
+  explication: `C'est la technique du support (p. 85-86). <code>SELECT MAX(id)</code> est faux dès que deux insertions sont concurrentes, et <code>executeUpdate()</code> ne renvoie pas de <code>ResultSet</code>.`,
+  reference: `PDF p. 85-86`
+},
+
+{
+  id: 'c3e', type: 'completer-programme', niveau: 3, points: 2,
+  codeFichier: 'Appel de procédure stockée — compléter',
+  code: `try (CallableStatement cs = cnx.prepareCall("{call moyenne_filiere(?, ?)}")) {
+    cs.setInt(1, idFiliere);
+    cs.{{0}}(2, Types.DECIMAL);
+    cs.execute();
+    BigDecimal moyenne = cs.{{1}}(2);
+}`,
+  trous: [ { reponse: 'registerOutParameter' }, { reponse: 'getBigDecimal' } ],
+  explication: `Le paramètre de sortie doit être <strong>déclaré</strong> avant l'exécution avec <code>registerOutParameter</code>, puis lu après avec la méthode du bon type : <code>getBigDecimal</code>. Mesuré sur la procédure <code>moyenne_filiere(1)</code> : 15.38.`,
+  reference: `PDF p. 90`
+},
+
+{
+  id: 'c3f', type: 'lecture-code', niveau: 3, points: 2,
+  codeFichier: 'Extrait E — dans un écouteur Swing',
+  code: `boutonRafraichir.addActionListener(e -> {
+    modele.setDonnees(dao.trouverTous());   // requête JDBC
+});`,
+  enonce: `Que se passe-t-il si la base met deux secondes à répondre ?`,
+  choix: [
+    { texte: `L'interface est figée pendant deux secondes : la requête s'exécute dans l'EDT.`, correcte: true },
+    { texte: `La requête est automatiquement déplacée dans un thread de fond par Swing.`, correcte: false },
+    { texte: `Une <code>SQLException</code> est levée, car une requête ne peut pas s'exécuter dans l'EDT.`, correcte: false },
+    { texte: `Rien de particulier : seule la <code>JTable</code> est repeinte plus tard.`, correcte: false }
+  ],
+  explication: `C'est la bonne pratique n°1 du chapitre 2, que le support rappelle en 3.9.2 (p. 89) : la requête va dans <code>doInBackground()</code>, l'affichage dans <code>done()</code>. Mesure du chapitre : 2009 ms de gel dans l'écouteur, 108 ms hors EDT.`,
+  reference: `PDF p. 89`
+},
+
+{
+  id: 'c3g', type: 'reponse-courte', niveau: 3, points: 2,
+  enonce: `Quel <code>SQLState</code> obtiendrez-vous en insérant un matricule qui viole la contrainte <code>UNIQUE</code> ? (Donnez les cinq caractères.)`,
+  accepte: ['23000', '23 000', 'SQLState 23000'],
+  explication: `Les violations de contrainte sont dans la famille <code>23</code> ; MySQL renvoie exactement <code>23000</code> (mesuré lors du test de doublon). Le message, lui, nomme la contrainte : <code>Duplicate entry...</code>.`,
+  reference: `Hors support (mesure du chapitre), mais cohérent avec la contrainte UNIQUE du script p. 81`
+},
+
+{
+  id: 'c3h', type: 'qcm-multiple', niveau: 3, points: 2,
+  enonce: `Que faut-il faire pour qu'un virement soit vraiment atomique ? (Plusieurs réponses.)`,
+  choix: [
+    { texte: `Appeler <code>setAutoCommit(false)</code> avant les deux <code>UPDATE</code>.`, correcte: true },
+    { texte: `Vérifier le nombre de lignes renvoyé par chaque <code>executeUpdate()</code>.`, correcte: true },
+    { texte: `Appeler <code>rollback()</code> dans le bloc <code>catch</code>.`, correcte: true },
+    { texte: `Utiliser une table du moteur <code>InnoDB</code>.`, correcte: true },
+    { texte: `Ouvrir une nouvelle connexion pour chaque <code>UPDATE</code>.`, correcte: false },
+    { texte: `Appeler <code>commit()</code> après le premier <code>UPDATE</code>, puis après le second.`, correcte: false }
+  ],
+  explication: `Une transaction appartient à <strong>une</strong> connexion : ouvrir deux connexions crée deux transactions indépendantes. Et un <code>commit</code> après le premier ordre rend le second non annulable.`,
+  reference: `PDF p. 86`
+},
+
+/* ======================================================================
+   NIVEAU 4 — ANALYSE  (9 questions × 1,67 pt ≈ 15 points, arrondi 6,0/20)
+   ====================================================================== */
+
+{
+  id: 'c4a', type: 'qcm', niveau: 4, points: 2,
+  enonce: `Une application utilise correctement des <code>PreparedStatement</code> partout, mais construit le nom de la colonne de tri par concaténation : <code>ORDER BY " + colonne</code>. Que peut-on dire ?`,
+  choix: [
+    { texte: `La faille reste possible : un nom de colonne ne peut pas être un <code>?</code>, il faut une liste blanche.`, correcte: true },
+    { texte: `C'est sans risque : la colonne vient du programme, pas de l'utilisateur.`, correcte: false },
+    { texte: `C'est sans risque : <code>ORDER BY</code> n'accepte que des entiers.`, correcte: false },
+    { texte: `Le pilote transforme automatiquement le nom en paramètre.`, correcte: false }
+  ],
+  explication: `Les <code>?</code> ne remplacent que des <strong>valeurs</strong>. Un nom de colonne ou de table doit être choisi dans une liste fermée, écrite dans le code. Hors support : le support ne traite pas ce cas, mais c'est la conséquence directe de sa règle.`,
+  reference: `Hors support — conséquence du §3.6`
+},
+
+{
+  id: 'c4b', type: 'detection-erreur', niveau: 4, points: 2,
+  codeFichier: 'Extrait F — dans done()',
+  code: `@Override
+protected void done() {
+    try {
+        modele.setDonnees(get());
+    } catch (Exception ex) {
+        JOptionPane.showMessageDialog(null, "Erreur : " + ex.getMessage());
+    }
+}`,
+  enonce: `Quel défaut présente le message d'erreur affiché ?`,
+  choix: [
+    { texte: `Il affiche l'<code>ExecutionException</code> qui emballe la vraie cause : il faut <code>ex.getCause().getMessage()</code>.`, correcte: true },
+    { texte: `Il ne devrait pas y avoir de <code>try</code> dans <code>done()</code>.`, correcte: false },
+    { texte: `<code>get()</code> ne peut pas être appelé dans <code>done()</code>.`, correcte: false },
+    { texte: `Il faut appeler <code>getCause()</code> sur la <code>SQLException</code> et non sur l'exception attrapée.`, correcte: false }
+  ],
+  explication: `<code>SwingWorker.get()</code> relance l'échec de <code>doInBackground()</code> sous forme d'<code>ExecutionException</code>. Afficher <code>getMessage()</code> produit donc <code>java.lang.RuntimeException: …</code> au lieu du message métier.`,
+  reference: `PDF p. 89-90`
+},
+
+{
+  id: 'c4c', type: 'qcm', niveau: 4, points: 2,
+  enonce: `Quel est l'effet du <code>try-with-resources</code> sur trois ressources ouvertes dans l'ordre Connection, PreparedStatement, ResultSet ?`,
+  choix: [
+    { texte: `Elles sont fermées dans l'ordre inverse : ResultSet, puis PreparedStatement, puis Connection.`, correcte: true },
+    { texte: `Elles sont fermées dans l'ordre d'ouverture : Connection d'abord.`, correcte: false },
+    { texte: `Seule la dernière est fermée ; les deux autres sont libérées par le ramasse-miettes.`, correcte: false },
+    { texte: `Elles sont fermées uniquement si aucune exception n'est levée.`, correcte: false }
+  ],
+  explication: `Le <code>try-with-resources</code> ferme dans l'ordre <strong>inverse</strong> de la déclaration, et <strong>même en cas d'exception</strong>. Une exception de fermeture est ajoutée en <em>suppressed</em>, elle ne masque pas la cause réelle.`,
+  reference: `PDF p. 82 et 91`
+},
+
+{
+  id: 'c4d', type: 'qcm-multiple', niveau: 4, points: 2,
+  enonce: `Quels éléments du code changent si l'on passe de MySQL à PostgreSQL ? (Plusieurs réponses.)`,
+  choix: [
+    { texte: `L'URL JDBC.`, correcte: true },
+    { texte: `Le JAR du pilote placé dans le classpath.`, correcte: true },
+    { texte: `Les instructions de création des tables (types, auto-incrément).`, correcte: true },
+    { texte: `La signature des méthodes du DAO.`, correcte: false },
+    { texte: `Le code de l'interface Swing.`, correcte: false },
+    { texte: `L'utilisation de <code>PreparedStatement</code> avec des <code>?</code>.`, correcte: false }
+  ],
+  explication: `C'est le bénéfice annoncé par le support : « on peut changer de base de données sans toucher à l'interface » (p. 87). Ce qui change est l'URL, le pilote et le dialecte SQL ; l'API JDBC et le DAO restent identiques.`,
+  reference: `PDF p. 87 et 90`
+},
+
+{
+  id: 'c4e', type: 'ordre', niveau: 4, points: 2,
+  enonce: `Remettez dans l'ordre les opérations d'une insertion sécurisée qui renvoie la clé générée.`,
+  elements: [
+    `Ouvrir la connexion avec <code>Database.getConnection()</code>.`,
+    `Préparer l'ordre avec <code>cnx.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)</code>.`,
+    `Renseigner chaque <code>?</code> avec <code>setString</code>, <code>setBigDecimal</code>…`,
+    `Appeler <code>ps.executeUpdate()</code>.`,
+    `Lire la clé avec <code>ps.getGeneratedKeys()</code>.`,
+    `Fermer les ressources (automatiquement par le <code>try-with-resources</code>).`
+  ],
+  explication: `L'ordre suit les six étapes du support, avec la particularité de l'insertion : <code>RETURN_GENERATED_KEYS</code> se déclare <em>à la préparation</em>, et <code>getGeneratedKeys()</code> se lit <em>après</em> l'exécution.`,
+  reference: `PDF p. 82 et 85-86`
+},
+
+{
+  id: 'c4f', type: 'ouverte', niveau: 4, points: 0,
+  enonce: `Un camarade affirme : « puisque j'utilise des <code>PreparedStatement</code> partout, ma requête de connexion est sûre, même si je concatène le nom de la table ». Rédigez une réponse argumentée.`,
+  criteres: [
+    `Vous rappelez que <code>?</code> ne remplace qu'une valeur, jamais un identifiant de table ou de colonne.`,
+    `Vous expliquez qu'une liste blanche écrite dans le code est la seule parade pour un nom d'objet.`,
+    `Vous distinguez « données » (paramétrables) et « structure » (non paramétrable).`,
+    `Vous précisez la conséquence : une injection par nom de table peut viser une autre table que celle prévue.`,
+    `Votre réponse est structurée : affirmation, contre-argument, solution.`
+  ],
+  reponseModele: `<p>L'affirmation est fausse, mais la nuance est importante. Les <code>?</code> ne peuvent remplacer que des <strong>valeurs</strong> : le pilote envoie la structure de la requête une fois pour toutes, avant de connaître les valeurs. Un nom de table fait partie de la structure ; il ne peut donc pas être un paramètre.</p>
+<p>Conséquence : si le nom de table est concaténé depuis une saisie, l'attaquant peut viser une autre table — par exemple <code>etudiant UNION SELECT … FROM utilisateur</code>, ou simplement une table dont il devine le nom.</p>
+<p>La solution n'est pas un filtrage de caractères, mais une <strong>liste blanche</strong> : <code>Set.of("etudiant", "filiere")</code>, et on refuse tout ce qui n'y figure pas. C'est peu de code et cela ferme la porte.</p>`,
+  explication: `Le support énonce la règle des <code>?</code> mais ne traite pas le cas des identifiants. La réponse attendue est donc une application de sa règle, pas une citation.`,
+  reference: `Hors support — application du §3.6`
+},
+
+{
+  id: 'c4g', type: 'ouverte', niveau: 4, points: 0,
+  enonce: `Expliquez pourquoi le patron DAO améliore aussi la testabilité du code, et non seulement la portabilité entre bases.`,
+  criteres: [
+    `Vous rappelez que le DAO est défini par une interface.`,
+    `Vous montrez qu'une seconde implémentation (en mémoire) peut remplacer la première sans base ni pilote.`,
+    `Vous reliez cela à la possibilité de tester l'interface Swing hors ligne.`,
+    `Vous citez la conséquence : les tests deviennent rapides et reproductibles.`,
+    `Vous restez cohérent avec la définition du support (le SQL n'est que dans le DAO).`
+  ],
+  reponseModele: `<p>Le DAO est une <strong>interface</strong> plus une implémentation. L'interface est le point de substitution : on peut écrire une implémentation qui stocke les étudiants dans une <code>ArrayList</code>, sans pilote ni serveur.</p>
+<p>L'interface Swing reçoit alors un objet qui respecte le contrat et ne voit aucune différence. On peut donc tester les boutons, la validation et le modèle de tableau <strong>sans base de données</strong> : les tests sont rapides, reproductibles, et ne dépendent pas d'un serveur démarré.</p>
+<p>Le support met en avant la portabilité entre SGBD ; la testabilité est un bénéfice du même mécanisme, simplement moins souvent cité.</p>`,
+  explication: `Le support ne parle que du changement de base (p. 87). L'argument de testabilité est un complément, à présenter comme tel.`,
+  reference: `Hors support — conséquence du §3.8`
+},
+
+{
+  id: 'c4h', type: 'ouverte', niveau: 4, points: 0,
+  enonce: `On vous demande de rendre une application de bureau « plus robuste face aux coupures réseau ». Décrivez trois mesures concrètes, en justifiant chacune.`,
+  criteres: [
+    `Vous proposez un pool de connexions et vous justifiez par le coût d'ouverture mesuré (1,82 à 12,30 ms).`,
+    `Vous proposez de traiter les écritures hors de l'EDT (<code>SwingWorker</code>) et vous expliquez pourquoi le gel rend le diagnostic difficile.`,
+    `Vous proposez de gérer explicitement les erreurs de connexion (SQLState 08xxx) et d'afficher un message actionnable.`,
+    `Vous mentionnez la vérification du nombre de lignes affectées et l'usage de transactions pour les opérations multiples.`,
+    `Vous distinguez les mesures qui évitent la panne de celles qui la rendent visible et réparable.`
+  ],
+  reponseModele: `<p><strong>1. Pool de connexions.</strong> Ouvrir une connexion coûte 1,82 à 12,30 ms en local, davantage sur un réseau : un pool supprime ces ouvertures répétées et évite d'épuiser <code>max_connections</code>.</p>
+<p><strong>2. Écritures hors de l'EDT.</strong> Un accès réseau lent fige l'interface ; l'utilisateur clique plusieurs fois et déclenche des opérations en double. Un <code>SwingWorker</code> avec bouton désactivé règle les deux problèmes.</p>
+<p><strong>3. Erreurs de connexion explicites.</strong> Un <code>SQLState</code> en <code>08</code> signifie « problème de communication » et non « données invalides ». L'écran doit proposer « réessayer » plutôt qu'afficher une pile d'appels.</p>
+<p>À quoi s'ajoutent la vérification du nombre de lignes affectées (<code>0</code> = rien n'a été fait, sans erreur) et l'usage de transactions pour toute opération en plusieurs ordres.</p>`,
+  explication: `Réponse de synthèse : elle mobilise 3.7 (transactions), 3.9 (Swing) et 3.10.3 (pool). Les mesures citées sont celles du chapitre.`,
+  reference: `PDF p. 86-90`
+}
+,
+{
+  id: 'c4i', type: 'ouverte', niveau: 4, points: 0,
+  enonce: `Le ZIP fourni par le professeur ne contient pas le connecteur dans <code>lib/</code> et lit un <code>config.properties</code> par chemin relatif. Expliquez les conséquences de chacun de ces deux défauts, et comment les corriger.`,
+  criteres: [
+    `Vous expliquez que sans le JAR, la compilation échoue ou l'exécution lève <code>No suitable driver</code>.`,
+    `Vous rappelez que le pilote doit être présent à la compilation et à l'exécution.`,
+    `Vous expliquez qu'un chemin relatif dépend du répertoire de lancement du programme.`,
+    `Vous proposez une correction concrète : JAR dans <code>lib/</code> et option <code>-cp</code>, plus chemin résolu par rapport au fichier ou variable d'environnement.`,
+    `Vous reliez le second défaut à la nécessité de ne pas mettre le mot de passe dans le code.`
+  ],
+  reponseModele: `<p><strong>Défaut 1 — connecteur absent.</strong> Sans le JAR <code>mysql-connector-j</code>, <code>javac</code> ne trouve pas les classes… en réalité il les trouve, puisque le code n'utilise que <code>java.sql</code> : la compilation passe, et c'est à l'<strong>exécution</strong> que <code>DriverManager</code> échoue avec <code>No suitable driver found for jdbc:mysql://…</code>. Il faut placer le JAR dans <code>lib/</code> et l'ajouter au <code>classpath</code>.</p>
+<p><strong>Défaut 2 — chemin relatif.</strong> Un chemin relatif est résolu depuis le répertoire courant : lancer le programme depuis un autre dossier et le fichier n'est plus trouvé (<code>FileNotFoundException</code>). Il faut résoudre le chemin par rapport à l'emplacement du programme, ou passer un chemin absolu par une variable d'environnement.</p>
+<p>Corriger ces deux points ne dispense pas de garder le mot de passe hors du code : le fichier de configuration est là pour cela, mais il ne doit pas être versionné.</p>`,
+  explication: `Ces trois défauts ont été relevés en inspectant le ZIP du professeur. Le support ne les signale pas : ils sont présentés comme des constats, pas comme des affirmations du cours.`,
+  reference: `Hors support — constat sur le ZIP fourni`
+}
+,
+{
+  id: 'c4j', type: 'detection-erreur', niveau: 4, points: 2,
+  codeFichier: "Extrait G — lecture d'une moyenne facultative",
+  code: `double moyenne = rs.getDouble("moyenne");
+String mention = moyenne >= 16 ? "Très bien"
+               : moyenne >= 14 ? "Bien" : "Passable";`,
+  enonce: `La colonne <code>moyenne</code> est nullable en base. Quel défaut présente cet extrait ?`,
+  choix: [
+    { texte: `Sur une valeur NULL, <code>getDouble</code> renvoie <code>0.0</code> : l'étudiant non noté obtient « Passable ».`, correcte: true },
+    { texte: `Il faut entourer chaque <code>getDouble</code> d'un <code>try</code>.`, correcte: false },
+    { texte: `Un <code>ResultSet</code> ne peut pas être lu deux fois dans la même boucle.`, correcte: false },
+    { texte: `<code>getDouble</code> renvoie <code>Double</code>, la comparaison est donc impossible.`, correcte: false }
+  ],
+  explication: `Les méthodes primitives (<code>getDouble</code>, <code>getInt</code>) ne peuvent pas renvoyer <code>null</code> : le pilote renvoie la valeur par défaut du type. Mesure du chapitre : <code>getDouble</code> sur NULL renvoie bien <code>0.0</code>, tandis que <code>getString</code> renvoie <code>null</code> et <code>getObject</code> renvoie <code>null</code>. Il faut appeler <code>wasNull()</code> juste après la lecture.`,
+  reference: `Mesure du chapitre (§3.6), cohérente avec PDF p. 88`
+}
+
+];
+
+</script>
+
+<script>
+/* ../assets/js/navigation.js (incorporé) */
+/* ==========================================================================
+   navigation.js — interactions de lecture
+   Responsabilités :
+     1. Barre de progression de lecture
+     2. Bouton « retour en haut »
+     3. Ouverture / fermeture des sections dépliables (mémorisation)
+     4. Bouton « copier » des blocs de code
+     5. Coloration syntaxique Java minimale (aucune bibliothèque)
+     6. Numérotation des lignes de code
+     7. Sommaire actif (surlignage de la section visible)
+     8. Accès au sommaire depuis la barre de navigation
+   Aucune dépendance externe. Aucune requête réseau.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  /* ---------------------------------------------------------------- */
+  /* Utilitaires                                                       */
+  /* ---------------------------------------------------------------- */
+  const $  = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+
+  /** Accès à localStorage protégé : certains navigateurs le refusent en file:// */
+  const stockage = {
+    dispo: (function () {
+      try {
+        const k = '__test__';
+        window.localStorage.setItem(k, '1');
+        window.localStorage.removeItem(k);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    })(),
+    lire(cle, defaut) {
+      if (!this.dispo) return defaut;
+      try {
+        const v = window.localStorage.getItem(cle);
+        return v === null ? defaut : JSON.parse(v);
+      } catch (e) { return defaut; }
+    },
+    ecrire(cle, valeur) {
+      if (!this.dispo) return false;
+      try {
+        window.localStorage.setItem(cle, JSON.stringify(valeur));
+        return true;
+      } catch (e) { return false; }
+    }
+  };
+
+  /* ---------------------------------------------------------------- */
+  /* 1. Barre de progression de lecture                                */
+  /* ---------------------------------------------------------------- */
+  function initBarreLecture() {
+    const barre = $('.barre-lecture');
+    if (!barre) return;
+    let planifie = false;
+
+    function maj() {
+      const h = document.documentElement;
+      const total = h.scrollHeight - h.clientHeight;
+      const ratio = total > 0 ? (h.scrollTop || document.body.scrollTop) / total : 0;
+      barre.style.width = Math.min(100, Math.max(0, ratio * 100)) + '%';
+      planifie = false;
+    }
+    window.addEventListener('scroll', function () {
+      if (!planifie) { planifie = true; window.requestAnimationFrame(maj); }
+    }, { passive: true });
+    maj();
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 2. Bouton retour en haut                                          */
+  /* ---------------------------------------------------------------- */
+  function initRetourHaut() {
+    const btn = $('.retour-haut');
+    if (!btn) return;
+    window.addEventListener('scroll', function () {
+      btn.classList.toggle('visible', window.scrollY > 600);
+    }, { passive: true });
+    btn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 3. Sections dépliables : mémoriser l'état ouvert/fermé            */
+  /* ---------------------------------------------------------------- */
+  function initDepliables() {
+    const cle = 'eaj_depliables_' + (document.body.dataset.page || 'page');
+    const etats = stockage.lire(cle, {});
+    const tous = $$('details[id]');
+
+    tous.forEach(function (d) {
+      if (Object.prototype.hasOwnProperty.call(etats, d.id)) {
+        d.open = !!etats[d.id];
+      }
+      d.addEventListener('toggle', function () {
+        etats[d.id] = d.open;
+        stockage.ecrire(cle, etats);
+      });
+    });
+
+    // Ouvrir automatiquement le niveau 1 (l'essentiel) des notions
+    $$('details.niveau--1').forEach(function (d) {
+      if (!Object.prototype.hasOwnProperty.call(etats, d.id)) d.open = true;
+    });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 4. Bouton « copier » sur les blocs de code                        */
+  /* ---------------------------------------------------------------- */
+  function initCopier() {
+    $$('.bloc-code').forEach(function (bloc) {
+      const pre = $('pre', bloc);
+      const btn = $('.btn-copier', bloc);
+      if (!pre || !btn) return;
+
+      btn.addEventListener('click', function () {
+        // On restitue le texte SANS les numéros de ligne ni les balises de couleur
+        const lignes = $$('.ln', pre);
+        let texte;
+        if (lignes.length) {
+          texte = lignes.map(function (l) {
+            // .ln contient éventuellement des spans de coloration
+            return l.textContent;
+          }).join('\n');
+        } else {
+          texte = pre.textContent;
+        }
+
+        function ok() {
+          const avant = btn.textContent;
+          btn.textContent = '✓ Copié';
+          btn.dataset.etat = 'ok';
+          setTimeout(function () {
+            btn.textContent = avant;
+            delete btn.dataset.etat;
+          }, 1600);
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(texte).then(ok).catch(function () { repli(texte, ok); });
+        } else {
+          repli(texte, ok);
+        }
+      });
+    });
+
+    /** Repli pour file:// ou navigateurs anciens */
+    function repli(texte, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = texte;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); cb(); } catch (e) { alert('Copie impossible sur ce navigateur.'); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 5. Coloration syntaxique Java minimale                            */
+  /* ---------------------------------------------------------------- */
+  const MOTS_CLES = ('abstract assert boolean break byte case catch char class const continue default do double else ' +
+    'enum extends final finally float for goto if implements import instanceof int interface long native new ' +
+    'package private protected public return short static strictfp super switch synchronized this throw throws ' +
+    'transient try void volatile while var record yield sealed permits ' +
+    'ALTER AND AS BY CREATE DATABASE DELETE DESC DISTINCT DROP FROM GROUP HAVING IN INNER INSERT INTO ' +
+    'IS JOIN LEFT LIKE LIMIT NOT NULL ON OR ORDER OUTER PRIMARY REFERENCES SELECT SET TABLE UNION UNIQUE ' +
+    'UPDATE USE VALUES WHERE CHECK CONSTRAINT ENGINE AUTO_INCREMENT').split(' ');
+  const TYPES = ('String Integer Double Float Long Boolean Character Object List ArrayList Map HashMap Set HashSet ' +
+    'Optional Connection PreparedStatement Statement ResultSet DriverManager SQLException Exception ' +
+    'JFrame JPanel JButton JLabel JTextField JTextArea JTable JScrollPane JSplitPane JTabbedPane JComboBox ' +
+    'JList JCheckBox JRadioButton ButtonGroup JOptionPane JDialog JFileChooser JProgressBar JSlider JSpinner ' +
+    'BorderLayout FlowLayout GridLayout BoxLayout CardLayout GridBagLayout GridBagConstraints Insets ' +
+    'ActionListener MouseAdapter WindowAdapter SwingWorker Timer Action AbstractAction DefaultTableModel ' +
+    'AbstractTableModel TableRowSorter Graphics Graphics2D Color Font BorderFactory UIManager Properties ' +
+    'LocalDate BigDecimal DefaultListModel Component JComponent Container ' +
+    'CallableStatement DatabaseMetaData ResultSetMetaData Types Date Time Timestamp ServiceLoader ' +
+    'ClassNotFoundException IOException InputStream FileInputStream AbstractAction JMenuItem Frame ' +
+    'ExecutorService Collections Arrays Function Consumer Runnable Thread RuntimeException ' +
+    'ExceptionInInitializerError NoSuchElementException').split(' ');
+
+  const RE_KW   = new RegExp('\\b(' + MOTS_CLES.join('|') + ')\\b', 'g');
+  const RE_TYPE = new RegExp('\\b(' + TYPES.join('|') + ')\\b', 'g');
+
+  /**
+   * Colore une ligne Java déjà échappée en HTML.
+   * Ordre des traitements : chaînes → commentaires → annotations → nombres → types → mots-clés.
+   * Les chaînes passent EN PREMIER : sans cela, les « // » d'une URL JDBC
+   * (« jdbc:mysql://localhost… ») seraient pris pour un commentaire et
+   * colorieraient toute la fin de la ligne.
+   * On travaille sur du texte échappé, en protégeant les portions déjà colorées.
+   */
+  function colorerLigne(texte) {
+    // Sécurité : on échappe d'abord
+    let s = texte.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    const morceaux = [];               // portions déjà traitées, remplacées par des jetons
+    // ⚠️ Le jeton ne doit contenir AUCUN chiffre ni lettre : la passe « nombres »
+    // puis les passes « types » et « mots-clés » travaillent sur le texte du jeton.
+    // Un index numérique serait colorié à son tour, le jeton ne serait plus
+    // reconnu à la restitution, et le fragment de code disparaîtrait silencieusement.
+    // On encode donc l'index dans un caractère de la zone à usage privé.
+    function proteger(html) {
+      morceaux.push(html);
+      return '\u0000' + String.fromCharCode(0xE000 + morceaux.length - 1) + '\u0000';
+    }
+
+    /* Chaînes de caractères (gère les échappements \" ) */
+    s = s.replace(/("(?:\\.|[^"\\])*")/g, function (m) {
+      return proteger('<span class="tok-str">' + m + '</span>');
+    });
+
+    /* Caractères '...' */
+    s = s.replace(/('(?:\\.|[^'\\])')/g, function (m) {
+      return proteger('<span class="tok-str">' + m + '</span>');
+    });
+
+    /* Commentaire de ligne (on s'arrête à la fin de la ligne) */
+    s = s.replace(/(\/\/[^\n]*)/g, function (m) {
+      return proteger('<span class="tok-com">' + m + '</span>');
+    });
+
+    /* Commentaire de bloc, sur une ou plusieurs lignes */
+    s = s.replace(/(\/\*[\s\S]*?\*\/)/g, function (m) {
+      return proteger('<span class="tok-com">' + m + '</span>');
+    });
+
+    /* Annotations */
+    s = s.replace(/(@[A-Za-z_][A-Za-z0-9_]*)/g, function (m) {
+      return proteger('<span class="tok-ann">' + m + '</span>');
+    });
+
+    /* Nombres */
+    s = s.replace(/\b(\d+\.?\d*[fFdDlL]?)\b/g, function (m) {
+      return proteger('<span class="tok-num">' + m + '</span>');
+    });
+
+    /* Types */
+    s = s.replace(RE_TYPE, function (m) {
+      return proteger('<span class="tok-type">' + m + '</span>');
+    });
+
+    /* Mots-clés */
+    s = s.replace(RE_KW, function (m) {
+      return proteger('<span class="tok-kw">' + m + '</span>');
+    });
+
+    /* On restitue les protections (une passe suffit : pas de protection imbriquée) */
+    s = s.replace(/\u0000([\uE000-\uF8FF])\u0000/g, function (_, c) {
+      return morceaux[c.charCodeAt(0) - 0xE000];
+    });
+
+    return s;
+  }
+
+  function initColoration() {
+    $$('.bloc-code pre code').forEach(function (code) {
+      // Le contenu source est dans un <template> ou directement en texte
+      const source = code.textContent.replace(/\t/g, '    ');
+      const lignes = source.split('\n');
+
+      // On retire une éventuelle ligne vide finale
+      if (lignes.length && lignes[lignes.length - 1].trim() === '') lignes.pop();
+
+      code.innerHTML = lignes.map(function (l) {
+        return '<span class="ln">' + (l === '' ? '&nbsp;' : colorerLigne(l)) + '</span>';
+      }).join('');
+      code.parentElement.parentElement.classList.add('avec-num');
+    });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 6. Surlignage des lignes indiquées (data-hl="3,4,5")              */
+  /* ---------------------------------------------------------------- */
+  function initSurlignage() {
+    $$('.bloc-code[data-hl]').forEach(function (bloc) {
+      const cibles = (bloc.dataset.hl || '').split(',').map(function (n) { return parseInt(n, 10); });
+      const lignes = $$('.ln', bloc);
+      cibles.forEach(function (n) {
+        if (lignes[n - 1]) lignes[n - 1].classList.add('hl');
+      });
+    });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 7. Sommaire : surligner la section visible                        */
+  /* ---------------------------------------------------------------- */
+  function initSommaireActif() {
+    const liens = $$('.sommaire a[href^="#"]');
+    if (!liens.length || !('IntersectionObserver' in window)) return;
+
+    const parId = {};
+    liens.forEach(function (a) { parId[a.getAttribute('href').slice(1)] = a; });
+
+    const observateur = new IntersectionObserver(function (entrees) {
+      entrees.forEach(function (e) {
+        if (e.isIntersecting) {
+          liens.forEach(function (a) { a.style.fontWeight = ''; });
+          const a = parId[e.target.id];
+          if (a) a.style.fontWeight = '700';
+        }
+      });
+    }, { rootMargin: '-15% 0px -75% 0px' });
+
+    $$('section[id]').forEach(function (s) { observateur.observe(s); });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 8. Déplier le sommaire au clic sur un lien interne                */
+  /* ---------------------------------------------------------------- */
+  function initSommaireAuto() {
+    // Si l'URL contient une ancre, on ouvre le sommaire pour situer la notion
+    if (window.location.hash) {
+      const som = $('details.sommaire');
+      if (som) som.open = true;
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Démarrage                                                         */
+  /* ---------------------------------------------------------------- */
+  function demarrer() {
+    initColoration();
+    initSurlignage();
+    initCopier();
+    initBarreLecture();
+    initRetourHaut();
+    initDepliables();
+    initSommaireActif();
+    initSommaireAuto();
+
+    if (!stockage.dispo) {
+      const avis = $('[data-avert-stockage]');
+      if (avis) avis.hidden = false;
+    }
+
+    // Exposer les utilitaires aux autres scripts
+    window.EAJ = {
+      stockage: stockage,
+      $: $,
+      $$: $$
+    };
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', demarrer);
+  } else {
+    demarrer();
+  }
+})();
+
+</script>
+<script>
+/* ../assets/js/quiz.js (incorporé) */
+/* ==========================================================================
+   quiz.js — moteur d'évaluation
+   11 types de questions · 4 niveaux · 2 modes · note sur 20 · historique
+   Aucune dépendance externe. localStorage traité comme NON FIABLE.
+   ========================================================================== */
+
+(function () {
+  'use strict';
+
+  /* ====================================================================== */
+  /* 0. Utilitaires                                                          */
+  /* ====================================================================== */
+  const $  = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function normaliser(s) {
+    return String(s)
+      .toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')   // sans accents
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  }
+  function melanger(t) {
+    const a = t.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  /* Stockage protégé ------------------------------------------------------ */
+  const STOCKAGE_DISPO = (function () {
+    try {
+      const k = '__eaj_test__';
+      window.localStorage.setItem(k, '1');
+      window.localStorage.removeItem(k);
+      return true;
+    } catch (e) { return false; }
+  })();
+
+  const CLE_HISTORIQUE = 'eaj_quiz_historique_v1';
+
+  function lireHistorique() {
+    if (!STOCKAGE_DISPO) return [];
+    try {
+      const brut = window.localStorage.getItem(CLE_HISTORIQUE);
+      if (!brut) return [];
+      const v = JSON.parse(brut);
+      return Array.isArray(v) ? v : [];
+    } catch (e) { return []; }
+  }
+  function ecrireHistorique(arr) {
+    if (!STOCKAGE_DISPO) return { ok: false, raison: 'stockage-indisponible' };
+    try {
+      window.localStorage.setItem(CLE_HISTORIQUE, JSON.stringify(arr));
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, raison: e && e.name === 'QuotaExceededError' ? 'quota' : 'inconnue' };
+    }
+  }
+
+  /* ====================================================================== */
+  /* 1. État global du quiz                                                  */
+  /* ====================================================================== */
+  const etat = {
+    banque: [],
+    mode: 'entrainement',        // 'entrainement' | 'evaluation'
+    niveauFiltre: 0,             // 0 = tous
+    questions: [],               // questions tirées
+    reponses: {},                // id -> réponse de l'utilisateur
+    validees: {},                // id -> bool (correction déjà révélée)
+    terminee: false,
+    debut: null,
+    ordresAffiches: {},          // ordre initial des questions « remise en ordre »
+    ecouteursInstalles: false
+  };
+
+  /* ====================================================================== */
+  /* 2. Rendu d'une question selon son type                                  */
+  /* ====================================================================== */
+
+  /* --- 2.1 Énoncé + éventuel bloc de code --- */
+  function rendreEnonce(q) {
+    // Un énoncé de texte à trous peut porter les trous lui-même : dans ce cas
+    // le corps interactif l'affiche déjà rempli, on ne le réaffiche pas avec
+    // ses marqueurs {{n}} bruts.
+    let texte = q.enonce;
+    if (q.type === 'texte-a-trous' && q.texte === undefined) {
+      texte = 'Complétez le texte ci-dessous.';
+    }
+    let html = '<div class="enonce">' + texte + '</div>';
+    // Le programme à compléter est rendu interactif dans le corps : inutile de
+    // l'afficher une seconde fois, en version statique et criblée de marqueurs.
+    if (q.code && q.type !== 'completer-programme') {
+      html += '<div class="bloc-code avec-num" style="margin:.6rem 0">' +
+              '<div class="entete-code"><span class="nom-fichier">' + esc(q.codeFichier || 'Extrait de code') + '</span></div>' +
+              '<pre><code>' + esc(q.code).split('\n').map(function (l) {
+                return '<span class="ln">' + (l === '' ? '&nbsp;' : esc(l)) + '</span>';
+              }).join('') + '</code></pre></div>';
+    }
+    return html;
+  }
+
+  /* --- 2.2 Rendu du corps interactif selon le type --- */
+  function rendreCorps(q) {
+    const id = q.id;
+    const rep = etat.reponses[id];
+
+    switch (q.type) {
+
+      /* ---------- TYPE 1 : QCM à réponse unique ---------- */
+      case 'qcm':
+        return '<ul class="choix" role="radiogroup">' +
+          q.choix.map(function (c, i) {
+            const sel = rep === i;
+            return '<li><label><input type="radio" name="q_' + id + '" value="' + i + '"' +
+                   (sel ? ' checked' : '') + ' data-q="' + id + '">' +
+                   '<span>' + c.texte + '</span></label></li>';
+          }).join('') + '</ul>';
+
+      /* ---------- TYPE 2 : QCM à réponses multiples ---------- */
+      case 'qcm-multiple':
+        return '<ul class="choix">' +
+          q.choix.map(function (c, i) {
+            const sel = Array.isArray(rep) && rep.indexOf(i) !== -1;
+            return '<li><label><input type="checkbox" name="q_' + id + '_' + i + '" value="' + i + '"' +
+                   (sel ? ' checked' : '') + ' data-qmulti="' + id + '">' +
+                   '<span>' + c.texte + '</span></label></li>';
+          }).join('') + '</ul>';
+
+      /* ---------- TYPE 3 : VRAI / FAUX ---------- */
+      case 'vrai-faux':
+        return '<ul class="choix">' +
+          [['Vrai', true], ['Faux', false]].map(function (p) {
+            const sel = rep === p[1];
+            return '<li><label><input type="radio" name="q_' + id + '" value="' + p[1] + '"' +
+                   (sel ? ' checked' : '') + ' data-q="' + id + '">' +
+                   '<span>' + p[0] + '</span></label></li>';
+          }).join('') + '</ul>';
+
+      /* ---------- TYPE 4 : APPARIEMENT ---------- */
+      case 'appariement': {
+        const droite = melanger(q.paires.map(function (p, i) { return { i: i, texte: p.droite }; }));
+        let h = '<p class="texte-petit">Associez chaque élément de gauche à sa correspondance.</p><div class="appariement">';
+        q.paires.forEach(function (p, i) {
+          const choixActuel = rep && rep[i] !== undefined ? rep[i] : '';
+          h += '<div class="ligne-appariement" style="display:flex;gap:.5rem;align-items:flex-start;margin-bottom:.5rem;flex-wrap:wrap">' +
+               '<div style="flex:1 1 45%;min-width:9rem;font-size:.9rem;padding-top:.55rem">' + p.gauche + '</div>' +
+               '<select data-appariement="' + id + '" data-gauche="' + i + '" ' +
+               'style="flex:1 1 45%;min-width:9rem;padding:.6rem;border:2px solid var(--gris-200);border-radius:6px;font-size:.88rem;min-height:2.7rem">' +
+               '<option value="">— choisir —</option>' +
+               droite.map(function (d) {
+                 return '<option value="' + d.i + '"' + (String(choixActuel) === String(d.i) ? ' selected' : '') + '>' + d.texte + '</option>';
+               }).join('') +
+               '</select></div>';
+        });
+        return h + '</div>';
+      }
+
+      /* ---------- TYPE 5 : TEXTE À TROUS ---------- */
+      case 'texte-a-trous': {
+        // Le support du texte à trous peut être `texte` (corps séparé)
+        // ou `enonce` (une seule consigne porteuse des trous).
+        let texte = (q.texte !== undefined) ? q.texte : q.enonce;
+        q.trous.forEach(function (t, i) {
+          const val = rep && rep[i] !== undefined ? esc(rep[i]) : '';
+          texte = texte.replace('{{' + i + '}}',
+            '<input type="text" class="trou" data-trou="' + id + '" data-index="' + i + '" value="' + val + '" ' +
+            'placeholder="…" autocomplete="off" spellcheck="false" ' +
+            'style="width:' + Math.max(6, (t.reponse || '').length + 1.5) + 'ch;font-family:var(--mono);font-size:.88rem;' +
+            'padding:.4rem .5rem;border:2px solid var(--bleu-200);border-radius:5px;background:var(--bleu-050)">');
+        });
+        return '<div style="font-size:.93rem;line-height:2.1">' + texte + '</div>';
+      }
+
+      /* ---------- TYPE 6 : REMISE EN ORDRE ---------- */
+      case 'ordre': {
+        // L'ordre affiché doit être STABLE d'un rendu à l'autre : on le mémorise
+        if (!etat.ordresAffiches[id]) {
+          etat.ordresAffiches[id] = melanger(q.elements.map(function (_, i) { return i; }));
+        }
+        const ordreAffiche = rep && rep.ordre ? rep.ordre : etat.ordresAffiches[id];
+        let h = '<p class="texte-petit">Remettez ces éléments dans le bon ordre. Utilisez les flèches.</p><ul class="liste-ordre" style="list-style:none;padding:0">';
+        ordreAffiche.forEach(function (idx, pos) {
+          h += '<li style="display:flex;align-items:center;gap:.5rem;background:var(--blanc);border:1px solid var(--gris-200);' +
+               'border-radius:6px;padding:.5rem .6rem;margin-bottom:.4rem;font-size:.88rem">' +
+               '<span style="flex:0 0 1.5rem;font-family:var(--mono);font-weight:700;color:var(--bleu-500)">' + (pos + 1) + '.</span>' +
+               '<span style="flex:1">' + q.elements[idx] + '</span>' +
+               '<button type="button" class="btn-deplacer" data-ordre="' + id + '" data-pos="' + pos + '" data-dir="-1" ' +
+               'style="border:1px solid var(--gris-300);background:var(--blanc);border-radius:4px;width:2.2rem;height:2.2rem;cursor:pointer"' +
+               (pos === 0 ? ' disabled' : '') + ' aria-label="Monter">▲</button>' +
+               '<button type="button" class="btn-deplacer" data-ordre="' + id + '" data-pos="' + pos + '" data-dir="1" ' +
+               'style="border:1px solid var(--gris-300);background:var(--blanc);border-radius:4px;width:2.2rem;height:2.2rem;cursor:pointer"' +
+               (pos === ordreAffiche.length - 1 ? ' disabled' : '') + ' aria-label="Descendre">▼</button></li>';
+        });
+        return h + '</ul>';
+      }
+
+      /* ---------- TYPE 7 : LECTURE DE CODE (choix) ---------- */
+      case 'lecture-code':
+        return rendreCorps({ ...q, type: 'qcm' });
+
+      /* ---------- TYPE 8 : DÉTECTION D'ERREUR (choix) ---------- */
+      case 'detection-erreur':
+        return rendreCorps({ ...q, type: 'qcm' });
+
+      /* ---------- TYPE 9 : RÉPONSE COURTE ---------- */
+      case 'reponse-courte':
+        return '<div>' +
+          '<input type="text" class="trou" data-courte="' + id + '" value="' + esc(rep || '') + '" ' +
+          'placeholder="Votre réponse en un mot ou une courte expression" autocomplete="off" spellcheck="false" ' +
+          'style="width:100%;padding:.65rem .7rem;border:2px solid var(--gris-200);border-radius:6px;font-size:.92rem;min-height:2.75rem">' +
+          (q.aide ? '<p class="texte-petit" style="margin:.4rem 0 0">' + q.aide + '</p>' : '') +
+          '</div>';
+
+      /* ---------- TYPE 10 : ANALYSE OUVERTE (grille) ---------- */
+      case 'ouverte':
+        return '<div>' +
+          '<p class="texte-petit" style="margin-bottom:.4rem">Rédigez votre réponse, puis comparez-la à la grille de critères. ' +
+          '<strong>Aucune note automatique</strong> : c\'est vous qui évaluez.</p>' +
+          '<textarea class="reponse-libre" data-ouverte="' + id + '" placeholder="Votre réponse…">' + esc(rep || '') + '</textarea></div>';
+
+      /* ---------- TYPE 11 : COMPLÉTER UN PROGRAMME ---------- */
+      case 'completer-programme': {
+        let src = q.code;
+        q.trous.forEach(function (t, i) {
+          const val = rep && rep[i] !== undefined ? esc(rep[i]) : '';
+          src = src.replace('{{' + i + '}}',
+            '<input type="text" class="trou" data-trou="' + id + '" data-index="' + i + '" value="' + val + '" ' +
+            'placeholder="?" autocomplete="off" spellcheck="false" ' +
+            'style="width:' + Math.max(5, (Array.isArray(t.reponses) ? t.reponses[0] : t.reponse).length + 1.5) + 'ch;' +
+            'font-family:var(--mono);font-size:.85rem;padding:.15rem .35rem;border:2px solid #7fb3ff;border-radius:4px;' +
+            'background:#16263a;color:#fff">');
+        });
+        return '<div class="bloc-code" style="margin:.6rem 0"><div class="entete-code">' +
+               '<span class="nom-fichier">' + esc(q.codeFichier || 'Programme à compléter') + '</span></div>' +
+               '<pre style="white-space:pre-wrap;word-break:break-word"><code style="white-space:pre-wrap">' + src + '</code></pre></div>';
+      }
+
+      default:
+        return '<p>Type de question non pris en charge : ' + esc(q.type) + '</p>';
+    }
+  }
+
+  /* ====================================================================== */
+  /* 3. Correction d'une question                                            */
+  /* ====================================================================== */
+
+  /** Renvoie { points: number, sur: number, verdict: 'bon'|'moyen'|'mauvais', detail: html } */
+  function corriger(q) {
+    const rep = etat.reponses[q.id];
+    const sur = q.points;
+    let points = 0, detail = '', verdict = 'mauvais';
+
+    switch (q.type) {
+
+      case 'qcm': case 'lecture-code': case 'detection-erreur': {
+        if (rep === undefined || rep === null) {
+          detail = 'Aucune réponse donnée.';
+          break;
+        }
+        const bonne = q.choix.findIndex(function (c) { return c.correcte; });
+        if (rep === bonne) { points = sur; verdict = 'bon'; }
+        detail = '<dt>Bonne réponse</dt><dd>' + q.choix[bonne].texte + '</dd>';
+        if (rep !== bonne) {
+          detail += '<dt>Votre réponse</dt><dd>' + q.choix[rep].texte + '</dd>';
+        }
+        break;
+      }
+
+      case 'vrai-faux': {
+        if (rep === undefined || rep === null) { detail = 'Aucune réponse donnée.'; break; }
+        if (rep === q.reponse) { points = sur; verdict = 'bon'; }
+        detail = '<dt>Bonne réponse</dt><dd>' + (q.reponse ? 'Vrai' : 'Faux') + '</dd>';
+        if (rep !== q.reponse) detail += '<dt>Votre réponse</dt><dd>' + (rep ? 'Vrai' : 'Faux') + '</dd>';
+        break;
+      }
+
+      case 'qcm-multiple': {
+        const attendues = q.choix.map(function (c, i) { return c.correcte ? i : -1; }).filter(function (i) { return i >= 0; });
+        const donnees = Array.isArray(rep) ? rep.slice().sort() : [];
+        const egales = donnees.length === attendues.length && donnees.every(function (v, i) { return v === attendues[i]; });
+        if (egales) { points = sur; verdict = 'bon'; }
+        else {
+          // Crédit partiel : on retire les fausses positives et on compte les bonnes trouvées
+          const bonnesTrouvees = donnees.filter(function (d) { return attendues.indexOf(d) !== -1; }).length;
+          const fausses = donnees.filter(function (d) { return attendues.indexOf(d) === -1; }).length;
+          const brut = (bonnesTrouvees - fausses) / attendues.length;
+          points = Math.max(0, Math.round(brut * sur * 2) / 2);   // arrondi au demi-point
+          verdict = points > 0 ? 'moyen' : 'mauvais';
+        }
+        detail = '<dt>Réponses attendues</dt><dd>' +
+          attendues.map(function (i) { return q.choix[i].texte; }).join('<br>') + '</dd>';
+        break;
+      }
+
+      case 'appariement': {
+        const donnees = rep || {};
+        let bonnes = 0;
+        q.paires.forEach(function (p, i) {
+          if (String(donnees[i]) === String(i)) bonnes++;
+        });
+        points = Math.round((bonnes / q.paires.length) * sur * 2) / 2;
+        verdict = bonnes === q.paires.length ? 'bon' : (bonnes > 0 ? 'moyen' : 'mauvais');
+        detail = '<dt>Correspondances exactes</dt><dd>' +
+          q.paires.map(function (p) { return p.gauche + ' → ' + p.droite; }).join('<br>') + '</dd>' +
+          '<dt>Résultat</dt><dd>' + bonnes + ' / ' + q.paires.length + ' correctes</dd>';
+        break;
+      }
+
+      case 'texte-a-trous': case 'completer-programme': {
+        const donnees = rep || {};
+        let bonnes = 0;
+        const lignes = [];
+        q.trous.forEach(function (t, i) {
+          const attendus = Array.isArray(t.reponses) ? t.reponses : [t.reponse];
+          const donnee = normaliser(donnees[i] === undefined ? '' : donnees[i]);
+          const ok = donnees[i] !== undefined && donnees[i] !== '' &&
+                     attendus.some(function (a) { return normaliser(a) === donnee; });
+          if (ok) bonnes++;
+          lignes.push((ok ? '✅' : '❌') + ' Trou ' + (i + 1) + ' — attendu : <code>' + esc(attendus[0]) + '</code>' +
+                      (donnees[i] ? ' — vous : <code>' + esc(donnees[i]) + '</code>' : ''));
+        });
+        points = Math.round((bonnes / q.trous.length) * sur * 2) / 2;
+        verdict = bonnes === q.trous.length ? 'bon' : (bonnes > 0 ? 'moyen' : 'mauvais');
+        detail = '<dt>Détail</dt><dd>' + lignes.join('<br>') + '</dd>';
+        break;
+      }
+
+      case 'ordre': {
+        const ordreDonne = rep && rep.ordre ? rep.ordre : [];
+        const bonnesPositions = ordreDonne.filter(function (v, i) { return v === i; }).length;
+        points = Math.round((bonnesPositions / q.elements.length) * sur * 2) / 2;
+        verdict = bonnesPositions === q.elements.length ? 'bon' : (bonnesPositions > 0 ? 'moyen' : 'mauvais');
+        detail = '<dt>Ordre correct</dt><dd>' +
+          q.elements.map(function (e, i) { return (i + 1) + '. ' + e; }).join('<br>') + '</dd>';
+        break;
+      }
+
+      case 'reponse-courte': {
+        const donnee = normaliser(rep || '');
+        if (!donnee) { detail = 'Aucune réponse donnée.'; break; }
+        const ok = q.accepte.some(function (a) { return normaliser(a) === donnee; });
+        const proche = !ok && q.accepte.some(function (a) {
+          const na = normaliser(a);
+          return na.indexOf(donnee) !== -1 || donnee.indexOf(na) !== -1;
+        });
+        if (ok) { points = sur; verdict = 'bon'; }
+        else if (proche) { points = Math.round(sur * 0.5 * 2) / 2; verdict = 'moyen'; }
+        detail = '<dt>Réponses acceptées</dt><dd>' + q.accepte.map(esc).join(' · ') + '</dd>';
+        if (proche && !ok) detail += '<dt>Remarque</dt><dd>Votre formulation est proche mais imprécise. Les réponses acceptées sont celles listées ci-dessus.</dd>';
+        break;
+      }
+
+      case 'ouverte': {
+        // Pas de note automatique : auto-évaluation sur grille
+        verdict = 'moyen';
+        points = 0;   // compté à part
+        detail = '<dt>Grille de critères (auto-évaluation)</dt><dd><ul style="margin:.3rem 0 0;padding-left:1.2em">' +
+          q.criteres.map(function (c) { return '<li>' + c + '</li>'; }).join('') + '</ul></dd>' +
+          '<dt>Réponse attendue (repères)</dt><dd>' + q.reponseModele + '</dd>';
+        break;
+      }
+    }
+
+    if (q.explication) {
+      detail += '<dt>Pourquoi</dt><dd>' + q.explication + '</dd>';
+    }
+    if (q.reference) {
+      detail += '<dt>Référence</dt><dd class="texte-petit">' + q.reference + '</dd>';
+    }
+
+    // Les questions ouvertes sont exclues du barème automatique
+    if (q.type === 'ouverte') points = 0;
+
+    return { points: points, sur: sur, verdict: verdict, detail: detail };
+  }
+
+  /* ====================================================================== */
+  /* 4. Affichage de la correction                                           */
+  /* ====================================================================== */
+  function afficherCorrection(q) {
+    const carte = $('#q_' + q.id);
+    if (!carte) return;
+    const ancienne = $('.correction', carte);
+    if (ancienne) ancienne.remove();
+
+    const r = corriger(q);
+    const div = document.createElement('div');
+    div.className = 'correction';
+    let verdictTxt, verdictCls;
+    if (q.type === 'ouverte') { verdictTxt = 'À évaluer vous-même'; verdictCls = 'moyen'; }
+    else if (r.verdict === 'bon') { verdictTxt = 'Correct — ' + r.points + '/' + r.sur; verdictCls = 'bon'; }
+    else if (r.verdict === 'moyen') { verdictTxt = 'Partiellement correct — ' + r.points + '/' + r.sur; verdictCls = 'moyen'; }
+    else { verdictTxt = 'Incorrect — ' + r.points + '/' + r.sur; verdictCls = 'mauvais'; }
+
+    div.innerHTML = '<span class="verdict ' + verdictCls + '">' + verdictTxt + '</span>' +
+                    '<dl>' + r.detail + '</dl>';
+    carte.appendChild(div);
+
+    carte.classList.remove('correcte', 'incorrecte', 'partielle');
+    if (r.verdict === 'bon') carte.classList.add('correcte');
+    else if (r.verdict === 'moyen') carte.classList.add('partielle');
+    else carte.classList.add('incorrecte');
+
+    // Colorer les choix (QCM simple / vrai-faux)
+    if (q.type === 'qcm' || q.type === 'lecture-code' || q.type === 'detection-erreur' || q.type === 'vrai-faux') {
+      $$('.choix label', carte).forEach(function (lab, i) {
+        lab.classList.remove('est-correcte', 'est-fausse', 'est-choisie-fausse');
+        const estBonne = (q.type === 'vrai-faux') ? (i === (q.reponse ? 0 : 1)) : q.choix[i].correcte;
+        const input = $('input', lab);
+        if (estBonne) lab.classList.add('est-correcte');
+        else if (input && input.checked) lab.classList.add('est-choisie-fausse');
+      });
+    }
+    // Colorer les choix multiples
+    if (q.type === 'qcm-multiple') {
+      $$('.choix label', carte).forEach(function (lab, i) {
+        lab.classList.remove('est-correcte', 'est-fausse');
+        const input = $('input', lab);
+        if (q.choix[i].correcte) lab.classList.add('est-correcte');
+        else if (input && input.checked) lab.classList.add('est-fausse');
+      });
+    }
+
+    // Désactiver les contrôles une fois corrigés
+    $$('input, select, textarea, button.btn-deplacer', carte).forEach(function (el) { el.disabled = true; });
+  }
+
+  /* ====================================================================== */
+  /* 5. Calcul de la note                                                    */
+  /* ====================================================================== */
+  function calculerNote() {
+    let total = 0, obtenu = 0, ouvertes = [];
+    const parNiveau = {};
+
+    etat.questions.forEach(function (q) {
+      // Les questions ouvertes ne sont PAS notées automatiquement :
+      // elles sont donc exclues du barème, sinon la note ne pourrait jamais atteindre 20.
+      if (q.type === 'ouverte') {
+        ouvertes.push(q);
+        return;
+      }
+      const r = corriger(q);
+      total += q.points;
+      obtenu += r.points;
+
+      if (!parNiveau[q.niveau]) parNiveau[q.niveau] = { obtenu: 0, total: 0 };
+      parNiveau[q.niveau].total += q.points;
+      parNiveau[q.niveau].obtenu += r.points;
+    });
+
+    // Note sur 20 proportionnelle au barème effectif
+    const note = total > 0 ? (obtenu / total) * 20 : 0;
+    return {
+      obtenu: Math.round(obtenu * 100) / 100,
+      total: total,
+      note: Math.round(note * 2) / 2,          // arrondi au demi-point
+      parNiveau: parNiveau,
+      ouvertes: ouvertes
+    };
+  }
+
+  function mention(note) {
+    if (note >= 18) return 'Excellent';
+    if (note >= 16) return 'Très bien';
+    if (note >= 14) return 'Bien';
+    if (note >= 12) return 'Assez bien';
+    if (note >= 10) return 'Passable — le minimum est acquis';
+    if (note >= 8) return 'Insuffisant — à consolider';
+    return 'Très insuffisant — reprendre le cours';
+  }
+
+  /* ====================================================================== */
+  /* 6. Rendu complet du quiz                                                */
+  /* ====================================================================== */
+  function rendreQuiz() {
+    const zone = $('#zone-questions');
+    if (!zone) return;
+
+    if (!etat.questions.length) {
+      zone.innerHTML = '<p class="texte-petit centre" style="padding:2rem 0">Aucune question pour ce filtre.</p>';
+      return;
+    }
+
+    zone.innerHTML = etat.questions.map(function (q, idx) {
+      return '<article class="question" id="q_' + q.id + '" data-niveau="' + q.niveau + '">' +
+        '<div class="entete-question">' +
+          '<span class="num-question">Q' + (idx + 1) + '</span>' +
+          '<span class="niveau-q n' + q.niveau + '">Niveau ' + q.niveau + '</span>' +
+          '<span class="texte-petit" style="margin-left:auto">' + q.points + ' pt' + (q.points > 1 ? 's' : '') + '</span>' +
+        '</div>' +
+        '<div class="corps-question">' + rendreEnonce(q) + rendreCorps(q) + '</div>' +
+        (etat.mode === 'entrainement' && q.indice ? '<div class="indice" hidden><strong>Indice :</strong> ' + q.indice + '</div>' : '') +
+        (etat.mode === 'entrainement'
+          ? '<div class="actions-question" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem">' +
+            '<button type="button" class="btn btn--secondaire btn-valider" data-valider="' + q.id + '" style="padding:.5rem .9rem;min-height:2.5rem;font-size:.85rem">Vérifier</button>' +
+            (q.indice ? '<button type="button" class="btn btn--discret btn-indice" data-indice="' + q.id + '" style="padding:.5rem .9rem;min-height:2.5rem;font-size:.85rem">Indice</button>' : '') +
+            '</div>'
+          : '') +
+        '</article>';
+    }).join('');
+
+    // Restaurer les corrections déjà révélées (en cas de re-rendu)
+    Object.keys(etat.validees).forEach(function (id) {
+      if (etat.validees[id]) {
+        const q = etat.questions.find(function (x) { return String(x.id) === String(id); });
+        if (q) afficherCorrection(q);
+      }
+    });
+
+    majBarreProgression();
+  }
+
+  /* ====================================================================== */
+  /* 7. Captation des réponses                                               */
+  /* ====================================================================== */
+  function installerEcouteurs() {
+    const zone = $('#zone-questions');
+    if (!zone) return;
+
+    zone.addEventListener('change', function (e) {
+      const t = e.target;
+
+      if (t.dataset.q !== undefined && t.type === 'radio') {
+        // QCM : la valeur est un indice numérique. Vrai/faux : la valeur est
+        // le texte "true" ou "false", que Number() transformerait en NaN
+        // (la question ne pouvait alors jamais être juste).
+        etat.reponses[t.dataset.q] =
+          t.value === 'true'  ? true  :
+          t.value === 'false' ? false :
+          Number(t.value);
+      }
+      else if (t.dataset.qmulti !== undefined && t.type === 'checkbox') {
+        const id = t.dataset.qmulti;
+        if (!Array.isArray(etat.reponses[id])) etat.reponses[id] = [];
+        const v = Number(t.value);
+        const i = etat.reponses[id].indexOf(v);
+        if (t.checked && i === -1) etat.reponses[id].push(v);
+        if (!t.checked && i !== -1) etat.reponses[id].splice(i, 1);
+      }
+      else if (t.dataset.appariement !== undefined) {
+        const id = t.dataset.appariement;
+        if (!etat.reponses[id]) etat.reponses[id] = {};
+        etat.reponses[id][t.dataset.gauche] = t.value;
+      }
+      majBarreProgression();
+    });
+
+    zone.addEventListener('input', function (e) {
+      const t = e.target;
+      if (t.dataset.trou !== undefined) {
+        const id = t.dataset.trou;
+        if (!etat.reponses[id]) etat.reponses[id] = {};
+        etat.reponses[id][t.dataset.index] = t.value;
+      }
+      else if (t.dataset.courte !== undefined) {
+        etat.reponses[t.dataset.courte] = t.value;
+      }
+      else if (t.dataset.ouverte !== undefined) {
+        etat.reponses[t.dataset.ouverte] = t.value;
+      }
+      majBarreProgression();
+    });
+
+    zone.addEventListener('click', function (e) {
+      const t = e.target;
+
+      /* Vérifier une question (mode entraînement) */
+      if (t.dataset.valider !== undefined) {
+        const id = t.dataset.valider;
+        const q = etat.questions.find(function (x) { return String(x.id) === String(id); });
+        if (!q) return;
+        etat.validees[id] = true;
+        afficherCorrection(q);
+        majBarreProgression();
+        return;
+      }
+
+      /* Afficher un indice */
+      if (t.dataset.indice !== undefined) {
+        const carte = $('#q_' + t.dataset.indice);
+        const ind = carte ? $('.indice', carte) : null;
+        if (ind) { ind.hidden = !ind.hidden; t.textContent = ind.hidden ? 'Indice' : 'Masquer l\'indice'; }
+        return;
+      }
+
+      /* Déplacer un élément (remise en ordre) */
+      if (t.dataset.ordre !== undefined) {
+        const id = t.dataset.ordre;
+        const pos = Number(t.dataset.pos);
+        const dir = Number(t.dataset.dir);
+        if (!etat.reponses[id]) {
+          // On part de l'ordre RÉELLEMENT affiché, mémorisé au rendu
+          etat.reponses[id] = { ordre: (etat.ordresAffiches[id] || []).slice() };
+        }
+        const arr = etat.reponses[id].ordre;
+        const cible = pos + dir;
+        if (cible < 0 || cible >= arr.length) return;
+        const tmp = arr[pos]; arr[pos] = arr[cible]; arr[cible] = tmp;
+        rendreCarte(id);
+        return;
+      }
+    });
+  }
+
+  /** Re-rend une seule carte de question sans toucher aux autres */
+  function rendreCarte(id) {
+    const q = etat.questions.find(function (x) { return String(x.id) === String(id); });
+    const carte = $('#q_' + id);
+    if (!q || !carte) return;
+    const corps = $('.corps-question', carte);
+    if (corps) corps.innerHTML = rendreEnonce(q) + rendreCorps(q);
+    if (etat.validees[id]) afficherCorrection(q);
+  }
+
+  /* ====================================================================== */
+  /* 8. Barre de progression du quiz                                         */
+  /* ====================================================================== */
+  function majBarreProgression() {
+    const barre = $('#barre-quiz');
+    const texte = $('#compteur-quiz');
+    if (!barre && !texte) return;
+
+    let repondues = 0;
+    etat.questions.forEach(function (q) {
+      const r = etat.reponses[q.id];
+      let fait = false;
+      if (q.type === 'qcm' || q.type === 'vrai-faux' || q.type === 'lecture-code' || q.type === 'detection-erreur') {
+        fait = r !== undefined && r !== null;
+      } else if (q.type === 'qcm-multiple') {
+        fait = Array.isArray(r) && r.length > 0;
+      } else if (q.type === 'appariement') {
+        fait = r && Object.keys(r).length === q.paires.length;
+      } else if (q.type === 'texte-a-trous' || q.type === 'completer-programme') {
+        fait = r && Object.keys(r).length === q.trous.length;
+      } else if (q.type === 'ordre') {
+        fait = !!r;
+      } else {
+        fait = typeof r === 'string' && r.trim() !== '';
+      }
+      if (fait) repondues++;
+      const carte = $('#q_' + q.id);
+      if (carte) carte.dataset.repondu = fait ? '1' : '0';
+    });
+
+    const pct = etat.questions.length ? (repondues / etat.questions.length) * 100 : 0;
+    if (barre) barre.style.width = pct + '%';
+    if (texte) texte.textContent = repondues + ' / ' + etat.questions.length + ' traitée' + (repondues > 1 ? 's' : '');
+  }
+
+  /* ====================================================================== */
+  /* 9. Terminer le quiz                                                     */
+  /* ====================================================================== */
+  function terminer() {
+    // En mode évaluation : on révèle toutes les corrections d'un coup
+    etat.questions.forEach(function (q) {
+      etat.validees[q.id] = true;
+      afficherCorrection(q);
+    });
+    etat.terminee = true;
+
+    const res = calculerNote();
+    const zone = $('#zone-resultat');
+    if (zone) {
+      const niveauxLibelles = {
+        1: 'Niveau 1 — Connaissance',
+        2: 'Niveau 2 — Compréhension',
+        3: 'Niveau 3 — Application',
+        4: 'Niveau 4 — Analyse'
+      };
+      let grille = '';
+      Object.keys(res.parNiveau).sort().forEach(function (n) {
+        const d = res.parNiveau[n];
+        grille += '<div><strong>' + Math.round(d.obtenu * 10) / 10 + '/' + d.total + '</strong>' +
+                  niveauxLibelles[n] + '</div>';
+      });
+
+      zone.innerHTML =
+        '<div class="resultat-quiz">' +
+          '<div class="note">' + res.note.toString().replace('.', ',') + '<small>/20</small></div>' +
+          '<div class="mention">' + mention(res.note) + '</div>' +
+          '<div class="detail">' + Math.round(res.obtenu * 10) / 10 + ' points sur ' + res.total +
+            ' — mode ' + (etat.mode === 'entrainement' ? 'entraînement' : 'évaluation') + '</div>' +
+          '<div class="grille-resultats">' + grille + '</div>' +
+          (res.ouvertes.length
+            ? '<p class="texte-petit" style="margin-top:1rem">⚠️ ' + res.ouvertes.length +
+              ' question(s) ouverte(s) ne sont pas notées automatiquement : évaluez-vous avec la grille de critères affichée dans la correction.</p>'
+            : '') +
+        '</div>';
+
+      zone.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    enregistrerHistorique(res);
+    afficherHistorique();
+  }
+
+  /* ====================================================================== */
+  /* 10. Historique                                                          */
+  /* ====================================================================== */
+  function enregistrerHistorique(res) {
+    const entree = {
+      date: new Date().toISOString(),
+      chapitre: (document.body.dataset.chapitre || '1'),
+      mode: etat.mode,
+      niveau: etat.niveauFiltre,
+      note: res.note,
+      obtenu: res.obtenu,
+      total: res.total,
+      nbQuestions: etat.questions.length,
+      parNiveau: res.parNiveau
+    };
+    const h = lireHistorique();
+    h.unshift(entree);
+    // On conserve les 60 dernières tentatives
+    const r = ecrireHistorique(h.slice(0, 60));
+    if (!r.ok) signalerStockage(r.raison);
+    return entree;
+  }
+
+  function signalerStockage(raison) {
+    const zone = $('#avis-stockage');
+    if (!zone) return;
+    zone.hidden = false;
+    zone.textContent = raison === 'quota'
+      ? '⚠️ Le stockage du navigateur est plein : l\'historique n\'a pas pu être enregistré. Exportez puis effacez d\'anciennes tentatives.'
+      : '⚠️ Le stockage du navigateur est indisponible (mode navigation privée ou restriction file://). Votre historique ne sera pas conservé après la fermeture. Utilisez « Exporter mes résultats ».';
+  }
+
+  function afficherHistorique() {
+    const zone = $('#zone-historique');
+    if (!zone) return;
+    const h = lireHistorique();
+
+    if (!STOCKAGE_DISPO) {
+      zone.innerHTML = '<tr><td colspan="5" class="vide">Stockage indisponible sur ce navigateur — l\'historique ne peut pas être conservé.</td></tr>';
+      return;
+    }
+    if (!h.length) {
+      zone.innerHTML = '<tr><td colspan="5" class="vide">Aucune tentative enregistrée pour le moment.</td></tr>';
+      return;
+    }
+
+    zone.innerHTML = h.map(function (t) {
+      const d = new Date(t.date);
+      const dateTxt = isNaN(d.getTime()) ? '—' :
+        d.toLocaleDateString('fr-FR') + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      const niveauTxt = t.niveau === 0 ? 'tous' : 'niv. ' + t.niveau;
+      return '<tr>' +
+        '<td class="nowrap">' + esc(dateTxt) + '</td>' +
+        '<td>' + esc(t.mode) + '</td>' +
+        '<td>' + esc(niveauTxt) + '</td>' +
+        '<td class="center">' + t.nbQuestions + '</td>' +
+        '<td class="center"><strong>' + String(t.note).replace('.', ',') + '/20</strong></td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  /* ====================================================================== */
+  /* 11. Export / import                                                     */
+  /* ====================================================================== */
+  function exporter() {
+    const donnees = {
+      application: 'ESPACE-APPRENTISSAGE-JAVA',
+      version: 1,
+      exporteLe: new Date().toISOString(),
+      historique: lireHistorique()
+    };
+    const json = JSON.stringify(donnees, null, 2);
+    const nom = 'resultats-java-' + new Date().toISOString().slice(0, 10) + '.json';
+
+    try {
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nom;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      annoncer('Export généré : ' + nom);
+    } catch (e) {
+      // Repli : afficher le JSON dans une zone de texte sélectionnable
+      const zone = $('#zone-export-manuel');
+      if (zone) {
+        zone.hidden = false;
+        const ta = $('#texte-export', zone);
+        if (ta) { ta.value = json; ta.select(); }
+        annoncer('Téléchargement impossible ici : copiez le texte affiché.');
+      }
+    }
+  }
+
+  function annoncer(msg) {
+    const z = $('#avis-quiz');
+    if (!z) { return; }
+    z.hidden = false;
+    z.textContent = msg;
+    setTimeout(function () { z.hidden = true; }, 5000);
+  }
+
+  function importer(fichier) {
+    if (!fichier) return;
+    const lecteur = new FileReader();
+    lecteur.onload = function () {
+      let donnees;
+      try {
+        donnees = JSON.parse(lecteur.result);
+      } catch (e) {
+        alert('Fichier illisible : ce n\'est pas un JSON valide.');
+        return;
+      }
+
+      if (!donnees || !Array.isArray(donnees.historique)) {
+        alert('Format inattendu : la clé « historique » est absente ou n\'est pas une liste.');
+        return;
+      }
+
+      // Validation minimale de chaque entrée
+      const valides = donnees.historique.filter(function (t) {
+        return t && typeof t.note === 'number' && typeof t.date === 'string';
+      });
+      if (!valides.length) {
+        alert('Aucune entrée exploitable dans ce fichier.');
+        return;
+      }
+      if (valides.length !== donnees.historique.length) {
+        if (!confirm((donnees.historique.length - valides.length) + ' entrée(s) invalide(s) seront ignorée(s). Continuer ?')) return;
+      }
+
+      // ⚠️ Confirmation explicite avant écrasement
+      const actuels = lireHistorique();
+      const msg = actuels.length
+        ? 'Vous avez ' + actuels.length + ' tentative(s) enregistrée(s).\n\n' +
+          'L\'import de ' + valides.length + ' tentative(s) VA ÉCRASER cet historique.\n\n' +
+          'Voulez-vous vraiment remplacer ?\n\n' +
+          '(Annuler conserve votre historique actuel.)'
+        : 'Importer ' + valides.length + ' tentative(s) dans l\'historique ?';
+      if (!confirm(msg)) return;
+
+      const r = ecrireHistorique(valides);
+      if (!r.ok) {
+        alert('Import impossible : ' + (r.raison === 'quota'
+          ? 'le stockage du navigateur est plein.'
+          : 'le stockage du navigateur est indisponible (navigation privée ?).'));
+        return;
+      }
+      afficherHistorique();
+      annoncer('✓ ' + valides.length + ' tentative(s) importée(s).');
+    };
+    lecteur.onerror = function () { alert('Impossible de lire le fichier.'); };
+    lecteur.readAsText(fichier);
+  }
+
+  function effacerHistorique() {
+    const actuels = lireHistorique();
+    if (!actuels.length) { annoncer('Aucune tentative à effacer.'); return; }
+    if (!confirm('Effacer définitivement les ' + actuels.length + ' tentative(s) enregistrée(s) sur cet appareil ?\n\n' +
+                 'Cette action est irréversible. Pensez à exporter avant.')) return;
+    ecrireHistorique([]);
+    afficherHistorique();
+    annoncer('Historique effacé.');
+  }
+
+  /* ====================================================================== */
+  /* 12. Démarrage du quiz                                                   */
+  /* ====================================================================== */
+  function demarrerQuiz() {
+    etat.reponses = {};
+    etat.validees = {};
+    etat.ordresAffiches = {};
+    etat.terminee = false;
+    etat.debut = new Date();
+
+    let pool = etat.banque.slice();
+    if (etat.niveauFiltre > 0) {
+      pool = pool.filter(function (q) { return q.niveau === etat.niveauFiltre; });
+    }
+
+    if (etat.mode === 'evaluation') {
+      // Tirage aléatoire, ordre mélangé, pas d'indice
+      pool = melanger(pool);
+    }
+    etat.questions = pool;
+
+    const zoneResultat = $('#zone-resultat');
+    if (zoneResultat) zoneResultat.innerHTML = '';
+
+    rendreQuiz();
+    if (!etat.ecouteursInstalles) {
+      installerEcouteurs();
+      etat.ecouteursInstalles = true;
+    }
+
+    const btnTerminer = $('#btn-terminer');
+    if (btnTerminer) btnTerminer.disabled = false;
+
+    const anc = $('#zone-questions');
+    if (anc) anc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ====================================================================== */
+  /* 13. Initialisation                                                      */
+  /* ====================================================================== */
+  function init() {
+    if (!document.body.dataset.quiz) return;   // page sans quiz
+
+    // Banque définie par la page : window.BANQUE_QUESTIONS
+    etat.banque = Array.isArray(window.BANQUE_QUESTIONS) ? window.BANQUE_QUESTIONS : [];
+
+    if (!etat.banque.length) {
+      const z = $('#zone-questions');
+      if (z) z.innerHTML = '<p class="correction">Aucune question chargée : la banque est vide.</p>';
+      return;
+    }
+
+    // Contrôle de cohérence du barème (signalé, jamais masqué)
+    const somme = etat.banque.reduce(function (s, q) {
+      return s + (q.type === 'ouverte' ? 0 : q.points);
+    }, 0);
+    const nbOuvertes = etat.banque.filter(function (q) { return q.type === 'ouverte'; }).length;
+    const info = $('#info-bareme');
+    if (info) {
+      info.textContent = etat.banque.length + ' questions · ' + somme +
+        ' points notés automatiquement · note ramenée sur 20' +
+        (nbOuvertes ? ' · ' + nbOuvertes + ' question(s) ouverte(s) hors barème' : '');
+    }
+
+    // Mode
+    $$('.quiz-mode button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        etat.mode = b.dataset.mode;
+        $$('.quiz-mode button').forEach(function (x) {
+          x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+        });
+        const expl = $('#explication-mode');
+        if (expl) {
+          expl.textContent = etat.mode === 'entrainement'
+            ? 'Entraînement : chaque question est corrigée dès que vous cliquez sur « Vérifier ». Les indices sont disponibles. Prenez votre temps.'
+            : 'Évaluation : aucune correction avant la fin. Les questions sont mélangées. Cliquez sur « Terminer et voir ma note » quand vous avez fini.';
+        }
+      });
+    });
+
+    // Filtre de niveau
+    const selNiveau = $('#filtre-niveau');
+    if (selNiveau) {
+      selNiveau.addEventListener('change', function () {
+        etat.niveauFiltre = Number(selNiveau.value);
+      });
+    }
+
+    // Bouton démarrer
+    const btnDemarrer = $('#btn-demarrer');
+    if (btnDemarrer) {
+      btnDemarrer.addEventListener('click', function () {
+        if (etat.terminee) {
+          if (!confirm('Une évaluation est terminée. Démarrer une nouvelle série ?')) return;
+        }
+        demarrerQuiz();
+      });
+    }
+
+    // Bouton terminer
+    const btnTerminer = $('#btn-terminer');
+    if (btnTerminer) {
+      btnTerminer.disabled = true;
+      btnTerminer.addEventListener('click', function () {
+        const restantes = etat.questions.filter(function (q) { return $('#q_' + q.id).dataset.repondu !== '1'; }).length;
+        if (restantes > 0) {
+          if (!confirm(restantes + ' question(s) sans réponse seront comptées comme fausses.\n\nTerminer quand même ?')) return;
+        }
+        terminer();
+      });
+    }
+
+    // Export / import / effacement
+    const btnExport = $('#btn-exporter');
+    if (btnExport) btnExport.addEventListener('click', exporter);
+
+    const champImport = $('#champ-import');
+    if (champImport) {
+      champImport.addEventListener('change', function () {
+        importer(champImport.files[0]);
+        champImport.value = '';    // permet de réimporter le même fichier
+      });
+    }
+
+    const btnEffacer = $('#btn-effacer');
+    if (btnEffacer) btnEffacer.addEventListener('click', effacerHistorique);
+
+    const btnCopierExport = $('#btn-copier-export');
+    if (btnCopierExport) {
+      btnCopierExport.addEventListener('click', function () {
+        const ta = $('#texte-export');
+        if (!ta) return;
+        ta.select();
+        try { document.execCommand('copy'); annoncer('✓ Copié dans le presse-papiers.'); }
+        catch (e) { alert('Copie impossible : sélectionnez le texte manuellement.'); }
+      });
+    }
+
+    afficherHistorique();
+    if (!STOCKAGE_DISPO) signalerStockage('indisponible');
+
+    // Exposition pour débogage / extension
+    window.EAJ_QUIZ = { etat: etat, corriger: corriger, calculerNote: calculerNote };
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+
+</script>
+<script>
+/* ../assets/js/progression.js (incorporé) */
+/* ==========================================================================
+   progression.js — suivi de lecture et export / import de l'état global
+   Ne suppose JAMAIS localStorage disponible.
+   ========================================================================== */
+
+(function () {
+  'use strict';
+
+  const $  = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+
+  const CLE = 'eaj_progression_v1';
+  const CLE_HISTORIQUE = 'eaj_quiz_historique_v1';
+
+  const DISPO = (function () {
+    try {
+      const k = '__eaj_p__';
+      window.localStorage.setItem(k, '1');
+      window.localStorage.removeItem(k);
+      return true;
+    } catch (e) { return false; }
+  })();
+
+  function lire() {
+    if (!DISPO) return { pages: {} };
+    try {
+      const v = JSON.parse(window.localStorage.getItem(CLE) || 'null');
+      return (v && typeof v === 'object' && v.pages) ? v : { pages: {} };
+    } catch (e) { return { pages: {} }; }
+  }
+
+  function ecrire(obj) {
+    if (!DISPO) return false;
+    try { window.localStorage.setItem(CLE, JSON.stringify(obj)); return true; }
+    catch (e) { return false; }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Marquer la page courante comme lue                                  */
+  /* ------------------------------------------------------------------ */
+  function marquerLue() {
+    const id = document.body.dataset.page;
+    if (!id || !DISPO) return;
+    const p = lire();
+    // On enregistre la première visite ; les visites suivantes ne changent rien
+    if (!p.pages[id]) {
+      p.pages[id] = { vuLe: new Date().toISOString(), visites: 1 };
+    } else {
+      p.pages[id].visites = (p.pages[id].visites || 1) + 1;
+      p.pages[id].derniereVisite = new Date().toISOString();
+    }
+    ecrire(p);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Afficher l'état de progression sur la page d'accueil                */
+  /* ------------------------------------------------------------------ */
+  function peindreEtatIndex() {
+    const cibles = $$('[data-page-id]');
+    if (!cibles.length) return;
+    const p = lire();
+
+    cibles.forEach(function (el) {
+      const id = el.dataset.pageId;
+      const info = p.pages[id];
+      const temoin = $('.temoin', el);
+      if (info && temoin) {
+        temoin.textContent = '●';
+        temoin.style.color = 'var(--vert)';
+        temoin.title = 'Page consultée le ' + new Date(info.vuLe).toLocaleDateString('fr-FR');
+      } else if (temoin) {
+        temoin.textContent = '○';
+        temoin.style.color = 'var(--gris-300)';
+        temoin.title = 'Page non encore consultée';
+      }
+    });
+
+    // Compteur global
+    const compteur = $('#compteur-pages');
+    if (compteur) {
+      const total = cibles.length;
+      const vues = cibles.filter(function (c) { return p.pages[c.dataset.pageId]; }).length;
+      compteur.textContent = vues + ' / ' + total + ' pages consultées';
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Export / import de la progression complète (hors quiz)              */
+  /* ------------------------------------------------------------------ */
+  function exporterTout() {
+    let historique = [];
+    if (DISPO) {
+      try { historique = JSON.parse(window.localStorage.getItem(CLE_HISTORIQUE) || '[]'); } catch (e) { historique = []; }
+    }
+    const donnees = {
+      application: 'ESPACE-APPRENTISSAGE-JAVA',
+      version: 1,
+      exporteLe: new Date().toISOString(),
+      progression: lire(),
+      historiqueQuiz: Array.isArray(historique) ? historique : []
+    };
+    const json = JSON.stringify(donnees, null, 2);
+    const nom = 'progression-java-' + new Date().toISOString().slice(0, 10) + '.json';
+
+    try {
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = nom;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 800);
+      message('Export généré : ' + nom);
+    } catch (e) {
+      const zone = $('#zone-export');
+      if (zone) {
+        zone.hidden = false;
+        const ta = $('#texte-export', zone) || zone.appendChild(document.createElement('textarea'));
+        ta.value = json;
+        ta.style.width = '100%';
+        ta.rows = 10;
+        ta.select();
+        message('Téléchargement indisponible : copiez le texte ci-dessous.');
+      }
+    }
+  }
+
+  function importerTout(fichier) {
+    if (!fichier) return;
+    const fr = new FileReader();
+    fr.onload = function () {
+      let d;
+      try { d = JSON.parse(fr.result); }
+      catch (e) { alert('Fichier illisible : JSON invalide.'); return; }
+
+      if (!d || (!d.progression && !d.historiqueQuiz)) {
+        alert('Ce fichier ne contient ni progression ni historique.');
+        return;
+      }
+
+      const actuels = lire();
+      const nbActuels = Object.keys(actuels.pages || {}).length;
+      const nbNouveaux = d.progression && d.progression.pages ? Object.keys(d.progression.pages).length : 0;
+
+      const question = nbActuels
+        ? 'Vous avez ' + nbActuels + ' page(s) dans votre progression actuelle.\n\n' +
+          'L\'import de ' + nbNouveaux + ' page(s) et de ' +
+          (Array.isArray(d.historiqueQuiz) ? d.historiqueQuiz.length : 0) + ' tentative(s) de quiz\n' +
+          'VA REMPLACER votre progression actuelle.\n\nContinuer ?\n\n' +
+          '(Annuler ne modifie rien.)'
+        : 'Importer ' + nbNouveaux + ' page(s) et ' +
+          (Array.isArray(d.historiqueQuiz) ? d.historiqueQuiz.length : 0) + ' tentative(s) ?';
+
+      if (!confirm(question)) return;
+
+      if (!DISPO) {
+        alert('Import impossible : le stockage du navigateur est indisponible.');
+        return;
+      }
+
+      try {
+        if (d.progression && d.progression.pages) {
+          window.localStorage.setItem(CLE, JSON.stringify({ pages: d.progression.pages }));
+        }
+        if (Array.isArray(d.historiqueQuiz)) {
+          window.localStorage.setItem(CLE_HISTORIQUE, JSON.stringify(d.historiqueQuiz));
+        }
+        message('✓ Import terminé.');
+        peindreEtatIndex();
+      } catch (e) {
+        alert('Import échoué : ' + (e && e.name === 'QuotaExceededError'
+          ? 'le stockage est plein.' : 'erreur d\'écriture dans le stockage.'));
+      }
+    };
+    fr.onerror = function () { alert('Impossible de lire le fichier.'); };
+    fr.readAsText(fichier);
+  }
+
+  function effacerTout() {
+    if (!DISPO) { alert('Stockage indisponible sur ce navigateur.'); return; }
+    if (!confirm('Effacer TOUTE la progression et TOUT l\'historique de quiz enregistrés sur cet appareil ?\n\n' +
+                 'Cette action est irréversible. Exportez d\'abord si vous voulez conserver vos données.')) return;
+    try {
+      window.localStorage.removeItem(CLE);
+      window.localStorage.removeItem(CLE_HISTORIQUE);
+      message('Progression effacée.');
+      peindreEtatIndex();
+    } catch (e) { alert('Effacement impossible.'); }
+  }
+
+  function message(txt) {
+    const z = $('#avis-progression');
+    if (!z) return;
+    z.hidden = false;
+    z.textContent = txt;
+    setTimeout(function () { z.hidden = true; }, 5000);
+  }
+
+  /* ------------------------------------------------------------------ */
+  function init() {
+    if (!DISPO) {
+      const avis = $('[data-avert-stockage]');
+      if (avis) avis.hidden = false;
+    } else {
+      marquerLue();
+    }
+
+    peindreEtatIndex();
+
+    const b1 = $('#btn-export-tout');
+    if (b1) b1.addEventListener('click', exporterTout);
+
+    const b2 = $('#champ-import-tout');
+    if (b2) {
+      b2.addEventListener('change', function () {
+        importerTout(b2.files[0]);
+        b2.value = '';
+      });
+    }
+
+    const b3 = $('#btn-effacer-tout');
+    if (b3) b3.addEventListener('click', effacerTout);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+
+</script>
+</body>
+</html>

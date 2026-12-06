@@ -1,0 +1,2509 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapitre 3 — Programme intégrateur JDBC | Espace d'apprentissage Java</title>
+<meta name="description" content="GestionScolaireJdbc.java : programme JDBC complet et commenté du chapitre 3 — connexion, DAO, PreparedStatement, transactions, SwingWorker, JTable.">
+<link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body data-page="ch3-projet" data-chapitre="3">
+
+<div class="barre-lecture" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="wrap">
+    <span class="badge-chapitre">Chapitre 3 · JDBC</span>
+    <p class="fil">Java et les bases de données</p>
+    <h1>Programme intégrateur</h1>
+    <p class="sous-titre">
+      <code>GestionScolaireJdbc.java</code> — un programme complet, compilable et exécutable,
+      qui applique tout le chapitre : connexion, DAO, <code>PreparedStatement</code>,
+      transactions, <code>JTable</code> et <code>SwingWorker</code>.
+    </p>
+  </div>
+</header>
+
+<nav class="nav-chapitre" aria-label="Pages du chapitre 3">
+  <div class="wrap">
+    <a href="cours.html">① Cours</a>
+    <a href="applications.html">② Applications</a>
+    <a href="programme-integrateur.html" aria-current="page">③ Programme</a>
+    <a href="revision.html">④ Révision</a>
+    <a href="evaluation.html">⑤ Évaluation</a>
+  </div>
+</nav>
+
+<main>
+
+<details class="sommaire" id="sommaire">
+  <summary>Sommaire de la page</summary>
+  <ol>
+    <li><a href="#lecture">Comment lire ce programme</a></li>
+    <li><a href="#vue">Vue d'ensemble : 13 classes, 4 modes</a></li>
+    <li><a href="#archi">Architecture : qui appelle qui</a></li>
+    <li><a href="#c1">Classe 1 — <code>Config</code> : aucun secret dans le code</a></li>
+    <li><a href="#c2">Classe 2 — <code>Database</code> : la fabrique de connexions</a></li>
+    <li><a href="#c3">Classe 3 — <code>DaoException</code> : l'exception métier</a></li>
+    <li><a href="#c4">Classes 4 à 6 — les objets métier</a></li>
+    <li><a href="#c5">Classes 7 à 9 — les interfaces DAO</a></li>
+    <li><a href="#c6">Classe 10 — <code>EtudiantDaoJdbc</code> : le SQL en un seul endroit</a></li>
+    <li><a href="#c7">Classe 11 — <code>VirementService</code> : la transaction</a></li>
+    <li><a href="#c8">Classe 12 — <code>Complement</code> : procédures, métadonnées</a></li>
+    <li><a href="#c9">Classe 13 — <code>FenetreScolarite</code> : la base dans Swing</a></li>
+    <li><a href="#c10">Les <code>SwingWorker</code> du programme</a></li>
+    <li><a href="#c11">Création du schéma : le mode <code>init</code></a></li>
+    <li><a href="#preuves">Ce qui a été compilé et exécuté</a></li>
+    <li><a href="#choix">Choix techniques et alternatives écartées</a></li>
+    <li><a href="#ameliorations">Dix améliorations possibles</a></li>
+    <li><a href="#limites">Limites connues</a></li>
+  </ol>
+</details>
+
+
+<section id="lecture">
+  <h2><span class="num-section">§1</span> Comment lire ce programme</h2>
+<p class="ref-source"><span>PDF p. 82-93</span></p>
+
+  <p>
+    Ce programme n'est <strong>pas un énoncé d'exercice</strong> : il est déjà écrit, commenté,
+    compilé et exécuté. Il reprend chaque section du support et lui donne un corps exécutable.
+    Chaque extrait ci-dessous est <strong>copié du fichier réel</strong> — aucun extrait n'a été
+    retapé à la main, ce qui garantit qu'il correspond exactement au code livré dans
+    <code>code-source/chap03/GestionScolaireJdbc.java</code>.
+  </p>
+
+<div class="tableau-defilant">
+<table>
+  <caption>La table des matières du programme, confrontée au support</caption>
+  <thead>
+    <tr>
+      <th>Section du support</th>
+      <th>Où elle est traitée ici</th>
+      <th>Classe(s) du programme</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>3.2 Architecture et 6 étapes</td>
+      <td><a href="#archi">architecture</a></td>
+      <td class="longue">toutes</td>
+    </tr>
+    <tr>
+      <td>3.3 Installation du pilote</td>
+      <td><a href="#c2">Database</a></td>
+      <td class="longue"><code>Database</code></td>
+    </tr>
+    <tr>
+      <td>3.4 Connexion et URL</td>
+      <td><a href="#c1">Config</a> · <a href="#c2">Database</a></td>
+      <td class="longue"><code>Config</code>, <code>Database</code></td>
+    </tr>
+    <tr>
+      <td>3.5 <code>Statement</code> et <code>ResultSet</code></td>
+      <td><a href="#c10">ListeEtudiantsBis</a></td>
+      <td class="longue"><code>ListeEtudiantsBis</code></td>
+    </tr>
+    <tr>
+      <td>3.6 <code>PreparedStatement</code></td>
+      <td><a href="#c6">EtudiantDaoJdbc</a></td>
+      <td class="longue"><code>EtudiantDaoJdbc</code></td>
+    </tr>
+    <tr>
+      <td>3.7 Transactions</td>
+      <td><a href="#c7">VirementService</a></td>
+      <td class="longue"><code>VirementService</code></td>
+    </tr>
+    <tr>
+      <td>3.8 Patron DAO</td>
+      <td><a href="#c5">interfaces</a> · <a href="#c6">implémentation</a></td>
+      <td class="longue"><code>EtudiantDAO</code>, <code>EtudiantDaoJdbc</code></td>
+    </tr>
+    <tr>
+      <td>3.9 Lien avec Swing</td>
+      <td><a href="#c9">FenetreScolarite</a></td>
+      <td class="longue"><code>EtudiantTableModel</code>, <code>FenetreScolarite</code></td>
+    </tr>
+    <tr>
+      <td>3.10 Compléments</td>
+      <td><a href="#c8">Complement</a></td>
+      <td class="longue"><code>Complement</code>, <code>MesureConnexions</code></td>
+    </tr>
+    <tr>
+      <td>TP 3.1 à 3.4</td>
+      <td><a href="#c11">mode init</a> · <a href="#c9">interface</a></td>
+      <td class="longue">tous</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  <div class="encadre encadre--remarque">
+    <span class="titre-encadre">Ce programme affiche-t-il une fenêtre chez vous&nbsp;?</span>
+    <p>
+      Oui, avec le mode <code>swing</code>. En revanche, dans l'environnement où ce support a été
+      produit il n'y a <strong>aucun serveur graphique</strong> : le mode <code>swing</code> y lève
+      une <code>HeadlessException</code>. Aucune fenêtre n'a donc été vue ni contrôlée ici.
+      Tout le reste — connexion, DAO, transactions, import — a été <strong>réellement exécuté</strong>
+      sur une base MariaDB 11.8.9, et le mode <code>verif</code> affiche
+      <strong>21 contrôles OK sur 21</strong>.
+    </p>
+  </div>
+</section>
+
+
+<section id="vue">
+  <h2><span class="num-section">§2</span> Vue d'ensemble : 13 classes, 4 modes</h2>
+<p class="ref-source"><span>PDF p. 82-93</span></p>
+
+  <p>
+    Le programme tient dans <strong>un seul fichier</strong> de 1 778 lignes : c'est un choix
+    assumé, pour que vous puissiez le lire, le compiler et le déplacer d'un bloc. Les 13 classes
+    internes sont néanmoins <strong>rangées par responsabilité</strong>, exactement comme si elles
+    étaient dans des paquets séparés — la section suivante donne la correspondance.
+  </p>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Les 13 classes internes et leur rôle</caption>
+  <thead>
+    <tr>
+      <th>Classe</th>
+      <th>Rôle</th>
+      <th>Section du support</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>Config</code></td>
+      <td>lit les paramètres de connexion sans secret en dur</td>
+      <td class="nowrap">3.4 · TP 3.1</td>
+    </tr>
+    <tr>
+      <td><code>Database</code></td>
+      <td>fabrique de connexions + garde-fou sur le pilote</td>
+      <td class="nowrap">3.3 · 3.4</td>
+    </tr>
+    <tr>
+      <td><code>DaoException</code></td>
+      <td>exception métier, non vérifiée</td>
+      <td class="nowrap">3.8</td>
+    </tr>
+    <tr>
+      <td><code>Etudiant</code></td>
+      <td>objet métier, avec <code>BigDecimal</code> pour la moyenne</td>
+      <td class="nowrap">3.8</td>
+    </tr>
+    <tr>
+      <td><code>Filiere</code></td>
+      <td>objet métier minimal (id + libellé)</td>
+      <td class="nowrap">3.8</td>
+    </tr>
+    <tr>
+      <td><code>Compte</code></td>
+      <td>objet métier du TP 3.4</td>
+      <td class="nowrap">3.7 · TP 3.4</td>
+    </tr>
+    <tr>
+      <td><code>EtudiantDAO</code></td>
+      <td>interface : ce qu'on peut faire, sans SQL</td>
+      <td class="nowrap">3.8</td>
+    </tr>
+    <tr>
+      <td><code>FiliereDAO</code></td>
+      <td>interface de lecture des filières</td>
+      <td class="nowrap">3.8</td>
+    </tr>
+    <tr>
+      <td><code>CompteDAO</code></td>
+      <td>interface de lecture des comptes</td>
+      <td class="nowrap">3.8</td>
+    </tr>
+    <tr>
+      <td><code>EtudiantDaoJdbc</code></td>
+      <td>implémentation JDBC + <code>mapper()</code></td>
+      <td class="nowrap">3.8</td>
+    </tr>
+    <tr>
+      <td><code>FiliereDaoJdbc</code>, <code>CompteDaoJdbc</code></td>
+      <td>implémentations courtes</td>
+      <td class="nowrap">3.8</td>
+    </tr>
+    <tr>
+      <td><code>VirementService</code></td>
+      <td>transaction <code>commit</code> / <code>rollback</code></td>
+      <td class="nowrap">3.7</td>
+    </tr>
+    <tr>
+      <td><code>Complement</code></td>
+      <td>procédure stockée, métadonnées</td>
+      <td class="nowrap">3.10</td>
+    </tr>
+    <tr>
+      <td><code>EtudiantTableModel</code></td>
+      <td>modèle de <code>JTable</code>, zéro SQL</td>
+      <td class="nowrap">3.9</td>
+    </tr>
+    <tr>
+      <td><code>FenetreScolarite</code></td>
+      <td>interface Swing, trois onglets</td>
+      <td class="nowrap">3.9</td>
+    </tr>
+    <tr>
+      <td><code>VirementWorker</code>, <code>ImportWorker</code></td>
+      <td><code>SwingWorker</code> + <code>publish</code>/<code>process</code></td>
+      <td class="nowrap">3.9 · ch. 2</td>
+    </tr>
+    <tr>
+      <td><code>Verification</code></td>
+      <td>21 contrôles automatiques</td>
+      <td class="nowrap">tout le chapitre</td>
+    </tr>
+    <tr>
+      <td><code>Schema</code></td>
+      <td>crée la base et la procédure stockée</td>
+      <td class="nowrap">TP 3.1</td>
+    </tr>
+    <tr>
+      <td><code>MesureConnexions</code></td>
+      <td>mesure le coût réel d'une connexion</td>
+      <td class="nowrap">3.10.3</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  <h3>Les quatre modes d'exécution</h3>
+
+<div class="bloc-code" data-lang="text" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">Ligne de commande — les quatre modes</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>// 1. créer la base (une seule fois)
+java -cp .:mysql-connector-j.jar GestionScolaireJdbc init
+
+// 2. mode console : le menu du TP 3.2
+java -cp .:mysql-connector-j.jar GestionScolaireJdbc console
+
+// 3. mode graphique : la JTable du TP 3.3 et le virement du TP 3.4
+java -cp .:mysql-connector-j.jar GestionScolaireJdbc swing
+
+// 4. mode vérification : 21 contrôles, sans interface
+java -cp .:mysql-connector-j.jar GestionScolaireJdbc verif</code></pre>
+  <div class="legende-code">Sous Windows, le séparateur de <code>classpath</code> est le point-virgule : <code>-cp .;mysql-connector-j.jar</code>.</div>
+</div>
+
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">Pourquoi un mode « verif »&nbsp;?</span>
+    <p>
+      Parce qu'une affirmation non testée n'est pas une preuve. Le mode <code>verif</code> exécute
+      réellement les 21 opérations critiques — y compris les deux côtés de l'injection SQL et le
+      <code>rollback</code> — et affiche <code>[OK]</code> ou <code>[ECHEC]</code> pour chacune.
+      C'est ce mode qui a servi à valider ce chapitre.
+    </p>
+  </div>
+</section>
+
+
+<section id="archi">
+  <h2><span class="num-section">§3</span> Architecture : qui appelle qui</h2>
+<p class="ref-source"><span>PDF p. 82</span><span>PDF p. 87</span></p>
+
+  <p>
+    La règle du chapitre tient en une phrase : <strong>le SQL ne remonte jamais vers l'interface</strong>.
+    L'écran ne connaît que des objets <code>Etudiant</code> ; seule l'implémentation JDBC sait qu'il
+    existe une table <code>etudiant</code>.
+  </p>
+
+  <figure class="diagramme">
+    <div class="schema-defilant"><svg viewBox="0 0 660 330" role="img" aria-label="Architecture en couches : FenetreScolarite appelle EtudiantDAO, qui est implémenté par EtudiantDaoJdbc ; celui-ci utilise Database pour obtenir une Connection et parle au serveur MySQL">
+      <defs>
+        <marker id="a3" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#2578c4"/>
+        </marker>
+      </defs>
+      <g font-family="sans-serif" font-size="12" text-anchor="middle">
+        <rect x="15" y="20" width="200" height="62" rx="8" fill="#dbeafb" stroke="#2578c4" stroke-width="1.8"/>
+        <text x="115" y="44" font-weight="700" fill="#14304d">FenetreScolarite</text>
+        <text x="115" y="60" font-size="10" fill="#38434f">Swing · EDT · JTable</text>
+        <text x="115" y="74" font-size="9" fill="#5a6776">aucune ligne de SQL</text>
+
+        <rect x="255" y="20" width="185" height="62" rx="8" fill="#eef4fb" stroke="#9cc4ea" stroke-width="1.8"/>
+        <text x="347" y="44" font-weight="700" fill="#14304d">EtudiantDAO</text>
+        <text x="347" y="60" font-size="10" fill="#38434f">interface (contrat)</text>
+        <text x="347" y="74" font-size="9" fill="#5a6776">trouverTous(), ajouter()…</text>
+
+        <rect x="255" y="120" width="185" height="62" rx="8" fill="#e6f6ef" stroke="#127a52" stroke-width="1.8"/>
+        <text x="347" y="144" font-weight="700" fill="#0d4d33">EtudiantDaoJdbc</text>
+        <text x="347" y="160" font-size="10" fill="#38434f">implémentation JDBC</text>
+        <text x="347" y="174" font-size="9" fill="#5a6776">PreparedStatement, mapper()</text>
+
+        <rect x="255" y="220" width="185" height="62" rx="8" fill="#fdf2e0" stroke="#b8791a" stroke-width="1.8"/>
+        <text x="347" y="244" font-weight="700" fill="#6b4410">Database</text>
+        <text x="347" y="260" font-size="10" fill="#38434f">getConnection()</text>
+        <text x="347" y="274" font-size="9" fill="#5a6776">DriverManager</text>
+
+        <rect x="485" y="220" width="160" height="62" rx="8" fill="#f2f5f9" stroke="#6b7683" stroke-width="1.8"/>
+        <text x="565" y="244" font-weight="700" fill="#38434f">MySQL / MariaDB</text>
+        <text x="565" y="260" font-size="10" fill="#38434f">gestion_scolaire</text>
+        <text x="565" y="274" font-size="9" fill="#5a6776">disque · réseau</text>
+
+        <rect x="485" y="20" width="160" height="62" rx="8" fill="#f6eaf7" stroke="#8e44ad" stroke-width="1.8"/>
+        <text x="565" y="44" font-weight="700" fill="#4d2259">SwingWorker</text>
+        <text x="565" y="60" font-size="10" fill="#38434f">doInBackground → done</text>
+        <text x="565" y="74" font-size="9" fill="#5a6776">hors EDT → retour EDT</text>
+
+        <line x1="215" y1="51" x2="252" y2="51" stroke="#2578c4" stroke-width="1.8" marker-end="url(#a3)"/>
+        <line x1="347" y1="82" x2="347" y2="117" stroke="#127a52" stroke-width="1.8" marker-end="url(#a3)"/>
+        <text x="347" y="104" font-size="9" fill="#127a52">implements</text>
+        <line x1="347" y1="182" x2="347" y2="217" stroke="#b8791a" stroke-width="1.8" marker-end="url(#a3)"/>
+        <text x="347" y="204" font-size="9" fill="#b8791a">utilise</text>
+        <line x1="440" y1="251" x2="482" y2="251" stroke="#6b7683" stroke-width="1.8" marker-end="url(#a3)"/>
+        <text x="461" y="243" font-size="9" fill="#6b7683">JDBC</text>
+        <line x1="565" y1="85" x2="565" y2="105" stroke="#8e44ad" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <path d="M565,105 L470,105 L470,151" fill="none" stroke="#8e44ad" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#a3)"/>
+        <text x="512" y="100" font-size="9" fill="#8e44ad">appelle</text>
+      </g>
+    </svg></div>
+    <figcaption>
+      La flèche en pointillé est la règle du chapitre 2 appliquée au chapitre 3 :
+      l'appel à la base part dans le thread de fond, la mise à jour de l'écran revient dans l'EDT.
+      Une seule classe connaît le SQL ; l'interface peut changer de base sans être réécrite.
+    </figcaption>
+  </figure>
+
+  <h3>Les 6 étapes du support, numérotées dans le code</h3>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Les 6 étapes d'un accès JDBC (PDF p. 82) et leur implémentation</caption>
+  <thead>
+    <tr>
+      <th>Étape</th>
+      <th>Ce que dit le support</th>
+      <th>Dans ce programme</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="center">1</td>
+      <td>disposer du pilote dans le <em>classpath</em></td>
+      <td class="longue"><code>Database.verifierPilotePresent()</code></td>
+    </tr>
+    <tr>
+      <td class="center">2</td>
+      <td>ouvrir une <code>Connection</code></td>
+      <td class="longue"><code>Database.getConnection()</code></td>
+    </tr>
+    <tr>
+      <td class="center">3</td>
+      <td>créer un <code>Statement</code> ou un <code>PreparedStatement</code></td>
+      <td class="longue"><code>cnx.prepareStatement(sql)</code></td>
+    </tr>
+    <tr>
+      <td class="center">4</td>
+      <td>exécuter : <code>executeQuery</code> ou <code>executeUpdate</code></td>
+      <td class="longue"><code>ps.executeQuery()</code> / <code>ps.executeUpdate()</code></td>
+    </tr>
+    <tr>
+      <td class="center">5</td>
+      <td>exploiter le <code>ResultSet</code></td>
+      <td class="longue"><code>EtudiantDaoJdbc.mapper(rs)</code></td>
+    </tr>
+    <tr>
+      <td class="center">6</td>
+      <td>fermer les ressources</td>
+      <td class="longue">le <code>try ( … )</code> de chaque méthode</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">La forme canonique, celle qu'on réécrit dans tous les exercices</span>
+<div class="bloc-code" data-lang="java" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">La forme canonique — écrite pour cette page</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>try (Connection cnx = Database.getConnection();              // 2
+     PreparedStatement ps = cnx.prepareStatement(SQL)) {     // 3
+    ps.setString(1, valeur);                                  //    paramètres
+    try (ResultSet rs = ps.executeQuery()) {                  // 4
+        while (rs.next()) {                                   // 5
+            // lire les colonnes
+        }
+    }                                                         // 6 fermeture du ResultSet
+}                                                             // 6 fermeture de ps et cnx</code></pre>
+  <div class="legende-code">Les ressources sont fermées dans l'ordre <strong>inverse</strong> de leur ouverture, même en cas d'exception.</div>
+</div>
+  </div>
+</section>
+
+
+<section id="c1">
+  <h2><span class="num-section">§4</span> Classe 1 — <code>Config</code> : aucun secret dans le code</h2>
+<p class="ref-source"><span>PDF p. 84</span><span>TP 3.1 · question 4</span></p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Ce que demande le support</span>
+    <p>
+      « Ne jamais écrire de mots de passe en dur dans un code partagé. On les lit depuis un fichier
+      de configuration (<code>.properties</code>), une variable d'environnement ou une propriété
+      système. » (PDF p. 84) — et le TP 3.1 demande explicitement un fichier
+      <code>db.properties</code> lu avec <code>Properties.load</code>.
+    </p>
+  </div>
+
+  <p>
+    La classe ci-dessous applique cette consigne <strong>dans cet ordre de priorité</strong> :
+    <strong>1</strong> la propriété système <code>-Ddb.password=…</code> (utile pour ne rien écrire
+    sur le disque), <strong>2</strong> le fichier <code>db.properties</code>, <strong>3</strong> une
+    valeur par défaut. Le mot de passe n'apparaît donc <em>jamais</em> dans le source.
+  </p>
+
+<div class="bloc-code" data-lang="java" data-hl="3,10,15" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionScolaireJdbc.java — Config (début)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>static final class Config {
+
+    private static final Properties PROPS = new Properties();
+    private static final String FICHIER = "db.properties";
+
+    static {
+        // 1er choix : le fichier db.properties (lu comme le demande le TP 3.1)
+        InputStream in = null;
+        try {
+            in = new FileInputStream(FICHIER);
+            PROPS.load(in);
+            System.out.println("[config] " + FICHIER + " lu depuis le dossier courant");
+        } catch (IOException e) {
+            // 2e choix : les propriétés système (-Ddb.url=...)
+            System.out.println("[config] " + FICHIER + " absent ou illisible : "
+                    + "utilisation des propriétés système puis des valeurs par défaut");
+        } finally {
+            fermer(in);
+        }
+    }
+
+    private Config() {}
+
+    static String url() {
+        return System.getProperty("db.url", PROPS.getProperty("db.url",
+                "jdbc:mysql://localhost:3306/gestion_scolaire"
+                + "?useSSL=false&amp;serverTimezone=UTC&amp;characterEncoding=UTF-8"));
+    }
+
+    static String user() {</code></pre>
+</div>
+
+  <p>
+    Les deux méthodes suivantes méritent un arrêt : <code>urlSansBase()</code> et
+    <code>nomBase()</code>. Elles découpent l'URL pour permettre de <strong>créer</strong> la base
+    alors qu'elle n'existe pas encore — un cas que le support ne traite pas, mais que le TP 3.1
+    impose (« exécuter le script »).
+  </p>
+
+<div class="bloc-code" data-lang="java" data-hl="4,6" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionScolaireJdbc.java — Config (découpage de l'URL)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>static String urlSansBase() {
+    String u = url();
+    int pointInterrogation = u.indexOf('?');
+    String options = (pointInterrogation &gt;= 0) ? u.substring(pointInterrogation) : "";
+    String sansOptions = (pointInterrogation &gt;= 0) ? u.substring(0, pointInterrogation) : u;
+    int derniereBarre = sansOptions.lastIndexOf('/');
+    return sansOptions.substring(0, derniereBarre) + "/" + options;
+}
+
+static String nomBase() {
+    String u = url();
+    int pointInterrogation = u.indexOf('?');
+    String sansOptions = (pointInterrogation &gt;= 0) ? u.substring(0, pointInterrogation) : u;
+    return sansOptions.substring(sansOptions.lastIndexOf('/') + 1);</code></pre>
+</div>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Anatomie de l'URL de connexion (PDF p. 83)</span>
+<div class="bloc-code" data-lang="text" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">Décortiquer l'URL</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>jdbc:mysql://localhost:3306/gestion_scolaire?useSSL=false&amp;serverTimezone=UTC&amp;characterEncoding=UTF-8
+└┬─┘ └─┬─┘ └───┬───┘ └┬─┘ └──────┬──────┘ └────────────────── options ─────────────────┘
+ │     │       │      │          │
+ │     │       │      │          └── nom de la BASE à ouvrir
+ │     │       │      └───────────── PORT (3306 = port par défaut de MySQL / MariaDB)
+ │     │       └──────────────────── HÔTE
+ │     └──────────────────────────── SOUS-PROTOCOLE (type de SGBD)
+ └────────────────────────────────── SCHÉMA JDBC : toujours « jdbc »</code></pre>
+</div>
+  </div>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Les options de l'URL, et leur raison d'être</caption>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Rôle</th>
+      <th>Pourquoi la mettre</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>useSSL=false</code></td>
+      <td>désactive le chiffrement TLS</td>
+      <td class="longue">en local, évite les erreurs de certificat auto-signé</td>
+    </tr>
+    <tr>
+      <td><code>serverTimezone=UTC</code></td>
+      <td>fixe le fuseau horaire</td>
+      <td class="longue">sans elle, les <code>TIMESTAMP</code> sont décalés de plusieurs heures</td>
+    </tr>
+    <tr>
+      <td><code>characterEncoding=UTF-8</code></td>
+      <td>encodage des caractères</td>
+      <td class="longue">indispensable : sans elle, « Chloé » devient « ChloÃ© »</td>
+    </tr>
+    <tr>
+      <td><code>allowPublicKeyRetrieval=true</code></td>
+      <td>autorise l'échange de clé publique</td>
+      <td class="longue">nécessaire avec MySQL 8+/9 en <code>caching_sha2_password</code></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">Ces deux options sont pour le poste local uniquement</span>
+    <p>
+      <code>useSSL=false</code> et <code>allowPublicKeyRetrieval=true</code> affaiblissent la
+      sécurité : elles font circuler le mot de passe en clair sur le réseau. En production, on les
+      retire et on configure un vrai certificat. Le support ne le dit pas à cet endroit ; c'est une
+      conséquence directe de ce que ces options désactivent.
+    </p>
+  </div>
+</section>
+
+
+<section id="c2">
+  <h2><span class="num-section">§5</span> Classe 2 — <code>Database</code> : la fabrique de connexions</h2>
+<p class="ref-source"><span>PDF p. 84</span><span>Cours §3.4.1</span></p>
+
+  <p>
+    Le support écrit une classe <code>Database</code> de six lignes. Celle-ci fait la même chose,
+    plus une chose que le support recommande sans la coder : un <strong>garde-fou sur le pilote</strong>.
+  </p>
+
+<div class="bloc-code" data-lang="java" data-hl="12,3" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionScolaireJdbc.java — Database</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>static final class Database {
+
+    private Database() {}                      // classe utilitaire : pas d'instance
+
+    /**
+     * Ouvre une connexion.
+     * Aucun Class.forName : depuis JDBC 4.0 le pilote se déclare tout seul
+     * via ServiceLoader (support p. 83, « Remarque »). On garde malgré tout
+     * un garde-fou explicite qui échoue AVANT la connexion si le JAR manque.
+     */
+    static Connection getConnection() throws SQLException {
+        verifierPilotePresent();
+        return DriverManager.getConnection(Config.url(), Config.user(), Config.password());
+    }
+
+    /** Connexion sans base : sert uniquement au mode « init ». */
+    static Connection getConnectionSansBase() throws SQLException {</code></pre>
+</div>
+
+  <p>
+    Le cœur est la méthode privée <code>verifierPilotePresent()</code>, avec son
+    <code>Class.forName</code>. Il faut être précis ici, car le support consacre une remarque au
+    sujet (PDF p. 83) : <strong>depuis JDBC 4.0, ce <code>Class.forName</code> n'est plus
+    nécessaire</strong> — le pilote se déclare tout seul via <code>ServiceLoader</code>. Il reste
+    utile comme <em>diagnostic</em>.
+  </p>
+
+<div class="bloc-code" data-lang="java" data-hl="3,5" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionScolaireJdbc.java — le garde-fou</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>private static void verifierPilotePresent() throws SQLException {
+    try {
+        Class.forName("com.mysql.cj.jdbc.Driver");
+    } catch (ClassNotFoundException e) {
+        throw new SQLException(
+                "Pilote MySQL introuvable dans le classpath. "
+                + "Ajoutez mysql-connector-j.jar : java -cp .:mysql-connector-j.jar ...", e);
+    }
+}</code></pre>
+</div>
+
+<div class="encadre encadre--remarque">
+  <span class="titre-encadre">Pourquoi garder un appel devenu facultatif&nbsp;?</span>
+  <p>
+      Parce que l'échec sans garde-fou est <strong>tardif et illisible</strong>. Sans le pilote, la
+      connexion lève <code>SQLException: No suitable driver found for jdbc:mysql://…</code> au
+      moment de l'ouverture, ce qui laisse croire à une URL fautive. Avec le garde-fou, l'erreur
+      arrive <strong>avant</strong>, et son message dit quoi faire :
+      <code>Pilote MySQL introuvable dans le classpath. Ajoutez mysql-connector-j.jar…</code>
+    </p>
+    <p class="texte-petit">
+      Les deux comportements ont été observés pendant la mise au point de ce chapitre : le cas 5 de
+      l'application 2 reproduit exactement le message <code>No suitable driver</code>.
+    </p>
+</div>
+
+  <h3>Les 8 classes et interfaces du chapitre, réunies</h3>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Les huit types JDBC du support (PDF p. 82) et leur usage dans ce programme</caption>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>Rôle (support)</th>
+      <th>Où il apparaît ici</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>DriverManager</code></td>
+      <td>fabrique de connexions à partir d'une URL</td>
+      <td class="longue"><code>Database.getConnection()</code></td>
+    </tr>
+    <tr>
+      <td><code>Connection</code></td>
+      <td>session ouverte avec la base</td>
+      <td class="longue">chaque <code>try</code></td>
+    </tr>
+    <tr>
+      <td><code>Statement</code></td>
+      <td>requêtes statiques</td>
+      <td class="longue"><code>Schema</code>, <code>ListeEtudiantsBis</code></td>
+    </tr>
+    <tr>
+      <td><code>PreparedStatement</code></td>
+      <td>requête précompilée et paramétrée</td>
+      <td class="longue"><code>EtudiantDaoJdbc</code> (8 fois)</td>
+    </tr>
+    <tr>
+      <td><code>CallableStatement</code></td>
+      <td>appel de procédure stockée</td>
+      <td class="longue"><code>Complement.moyenneFiliere()</code></td>
+    </tr>
+    <tr>
+      <td><code>ResultSet</code></td>
+      <td>curseur sur les lignes d'un <code>SELECT</code></td>
+      <td class="longue">toutes les lectures</td>
+    </tr>
+    <tr>
+      <td><code>ResultSetMetaData</code></td>
+      <td>informations sur les colonnes</td>
+      <td class="longue"><code>Complement.decrireColonnes()</code></td>
+    </tr>
+    <tr>
+      <td><code>SQLException</code></td>
+      <td>erreurs de base</td>
+      <td class="longue">attrapée puis enveloppée dans <code>DaoException</code></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">Une connexion par opération, et pas une connexion partagée</span>
+    <p>
+      <code>getConnection()</code> est appelée à chaque méthode du DAO. C'est volontairement
+      <strong>simple</strong> : une <code>Connection</code> n'est pas <em>thread-safe</em>, et la
+      garder ouverte dans un champ partagé entre l'EDT et un <code>SwingWorker</code> provoquerait
+      des erreurs difficiles à reproduire. Le coût de ce choix est mesuré au
+      <a href="#c8">§10</a>, et la solution professionnelle (un pool) y est expliquée.
+    </p>
+  </div>
+</section>
+
+
+<section id="c3">
+  <h2><span class="num-section">§6</span> Classe 3 — <code>DaoException</code> : l'exception métier</h2>
+<p class="ref-source"><span>PDF p. 90</span></p>
+
+<div class="bloc-code" data-lang="java" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionScolaireJdbc.java — DaoException</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>static class DaoException extends RuntimeException {
+    private static final long serialVersionUID = 1L;
+
+    DaoException(String message, Throwable cause) {
+        super(message, cause);
+    }
+}</code></pre>
+</div>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Pourquoi une exception non vérifiée (<em>unchecked</em>)&nbsp;?</span>
+    <p>
+      Parce que <code>SQLException</code> est <strong>vérifiée</strong> : si le DAO la laissait
+      remonter, chaque méthode de l'interface devrait déclarer <code>throws SQLException</code>, et
+      l'interface elle-même trahirait le fait qu'elle parle à une base. Avec une
+      <code>RuntimeException</code>, la signature reste <code>List&lt;Etudiant&gt; trouverTous()</code> :
+      l'appelant ne sait pas — et n'a pas besoin de savoir — d'où viennent les données.
+    </p>
+    <p>
+      Le second argument <code>cause</code> n'est pas décoratif : il transporte la
+      <code>SQLException</code> d'origine, donc son <code>SQLState</code> et son message. On peut
+      toujours retrouver la vraie cause avec <code>getCause()</code>.
+    </p>
+  </div>
+
+<div class="encadre encadre--piege">
+  <span class="titre-encadre">Le piège de l'exception avalée</span>
+  <p>
+      Une méthode qui fait <code>catch (SQLException e) { }</code> sans rien mettre dans le
+      <code>catch</code> est pire qu'une méthode qui plante : l'écran affiche « 0 étudiant » et
+      personne ne sait que la base est injoignable. Ici, chaque <code>catch</code>
+      <strong>relance</strong> une exception enrichie.
+    </p>
+</div>
+</section>
+
+<section id="c4">
+  <h2><span class="num-section">§7</span> Classes 4 à 6 — les objets métier</h2>
+<p class="ref-source"><span>PDF p. 88</span><span>PDF p. 86</span></p>
+
+  <p>
+    Trois classes, une par table utile : <code>Etudiant</code>, <code>Filiere</code>,
+    <code>Compte</code>. Leur point commun : <strong>aucune n'importe <code>java.sql</code></strong>.
+    Un objet métier ne doit pas savoir qu'il vient d'une base de données — c'est ce qui permettra,
+    demain, de le remplir depuis un fichier JSON sans le modifier.
+  </p>
+
+<div class="bloc-code" data-lang="java" data-hl="7,10" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionScolaireJdbc.java — Etudiant (début)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>static final class Etudiant {
+    private int id;
+    private String matricule;
+    private String nom;
+    private String prenom;
+    private String email;
+    private BigDecimal moyenne = BigDecimal.ZERO;
+    private int filiereId;
+
+    Etudiant() {}                              // requis par le mapper
+
+    Etudiant(String matricule, String nom, String prenom,
+             String email, BigDecimal moyenne, int filiereId) {
+        this.matricule = matricule;
+        this.nom = nom;
+        this.prenom = prenom;
+        this.email = email;
+        this.moyenne = moyenne;
+        this.filiereId = filiereId;
+    }
+
+    int getId() { return id; }
+    void setId(int id) { this.id = id; }
+    String getMatricule() { return matricule; }
+    void setMatricule(String v) { this.matricule = v; }
+    String getNom() { return nom; }
+    void setNom(String v) { this.nom = v; }
+    String getPrenom() { return prenom; }
+    void setPrenom(String v) { this.prenom = v; }
+    String getEmail() { return email; }
+    void setEmail(String v) { this.email = v; }
+    BigDecimal getMoyenne() { return moyenne; }
+    void setMoyenne(BigDecimal v) { this.moyenne = v; }
+    int getFiliereId() { return filiereId; }
+    void setFiliereId(int v) { this.filiereId = v; }</code></pre>
+</div>
+
+  <div class="encadre encadre--remarque">
+    <span class="titre-encadre">Deux détails qui ne sont pas cosmétiques</span>
+    <ul>
+      <li>
+        <strong>Le constructeur sans argument.</strong> Il paraît inutile, mais le <code>mapper()</code>
+        en a besoin : il crée un objet vide puis le remplit colonne par colonne. Sans lui, il
+        faudrait lire les sept colonnes <em>avant</em> de construire l'objet, ce qui rend le code
+        illisible.
+      </li>
+      <li>
+        <strong><code>BigDecimal</code> et non <code>double</code>.</strong> La colonne est un
+        <code>DECIMAL(4,2)</code> : un <code>double</code> ne représente pas exactement 14.50, et
+        deux moyennes « égales » peuvent alors ne pas l'être. Le programme utilise
+        <code>getBigDecimal</code> / <code>setBigDecimal</code> partout ; le mode
+        <code>verif</code> le contrôle explicitement.
+      </li>
+    </ul>
+  </div>
+
+  <h3>Pourquoi <code>toString()</code> est redéfini dans <code>Filiere</code> et <code>Compte</code></h3>
+
+<div class="bloc-code" data-lang="java" data-hl="14" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionScolaireJdbc.java — Filiere</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>static final class Filiere {
+    private final int id;
+    private final String libelle;
+
+    Filiere(int id, String libelle) {
+        this.id = id;
+        this.libelle = libelle;
+    }
+
+    int getId() { return id; }
+    String getLibelle() { return libelle; }
+
+    @Override
+    public String toString() { return libelle; }</code></pre>
+</div>
+
+  <p>
+    Parce qu'une <code>JComboBox</code> affiche ses éléments avec <code>toString()</code>. Sans
+    cette redéfinition, la liste déroulante afficherait
+    <code>GestionScolaireJdbc$Filiere@1b6d3586</code>. C'est la même mécanique que
+    <code>getColumnClass()</code> pour un <code>JTable</code> : Swing délègue l'affichage à l'objet.
+  </p>
+
+<div class="encadre encadre--piege">
+  <span class="titre-encadre">Le piège du <code>toString()</code> oublié dans une liste déroulante</span>
+  <p>
+      Le symptôme est spectaculaire et le diagnostic prend souvent vingt minutes : la liste
+      s'ouvre, mais chaque ligne affiche un identifiant de mémoire. La cause est toujours la même :
+      l'objet placé dans le modèle n'a pas de <code>toString()</code> lisible. Une ligne suffit à
+      corriger.
+    </p>
+</div>
+</section>
+
+
+<section id="c5">
+  <h2><span class="num-section">§8</span> Classes 7 à 9 — les interfaces DAO</h2>
+<p class="ref-source"><span>PDF p. 88</span></p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Définition du support</span>
+    <p>
+      « Le patron DAO isole l'accès aux données dans des classes dédiées. Le reste de l'application
+      (interface, logique métier) manipule des objets Java et appelle des méthodes comme
+      <code>trouverTous()</code> ou <code>ajouter(e)</code> sans jamais voir de SQL.
+      <strong>On peut ainsi changer de base de données sans toucher à l'interface.</strong> »
+    </p>
+  </div>
+
+<div class="bloc-code" data-lang="java" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionScolaireJdbc.java — les trois contrats</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>interface EtudiantDAO {
+    List&lt;Etudiant&gt; trouverTous();
+    Etudiant trouverParId(int id);
+    List&lt;Etudiant&gt; rechercherParNom(String motif);
+    List&lt;Etudiant&gt; rechercherParFiliere(int filiereId);
+    int ajouter(Etudiant e);                   // renvoie l'id généré
+    boolean modifier(Etudiant e);              // false = id inconnu
+    boolean supprimer(int id);                 // false = id inconnu
+    boolean matriculeExiste(String matricule, int idAExclure);
+    int compter();
+}
+
+interface FiliereDAO {
+    List&lt;Filiere&gt; trouverToutes();
+}
+
+interface CompteDAO {
+    List&lt;Compte&gt; trouverTous();</code></pre>
+</div>
+
+  <p>
+    Remarquez ce qui <strong>n'apparaît pas</strong> dans ces interfaces : ni <code>Connection</code>,
+    ni <code>ResultSet</code>, ni <code>SQLException</code>. Ce sont les trois fuites classiques qui
+    annulent le bénéfice du patron :
+  </p>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Ce qu'un contrat DAO ne doit jamais laisser fuir</caption>
+  <thead>
+    <tr>
+      <th>Si l'interface contient…</th>
+      <th>Conséquence</th>
+      <th>Écriture correcte</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>throws SQLException</code></td>
+      <td>l'appelant doit connaître <code>java.sql</code></td>
+      <td class="longue"><code>throw new DaoException(…)</code></td>
+    </tr>
+    <tr>
+      <td>un paramètre <code>Connection</code></td>
+      <td>l'appelant gère la ressource et sa fermeture</td>
+      <td class="longue">la connexion est ouverte <em>dans</em> la méthode</td>
+    </tr>
+    <tr>
+      <td>un retour <code>ResultSet</code></td>
+      <td>le curseur reste ouvert, la connexion ne peut pas être fermée</td>
+      <td class="longue">retourner une <code>List&lt;Etudiant&gt;</code></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">Un test simple pour savoir si votre DAO est bien fait</span>
+    <p>
+      Ouvrez votre classe <code>Main</code> ou votre panneau Swing : si le mot <code>SELECT</code>
+      ou <code>PreparedStatement</code> y apparaît, le patron n'est pas respecté. Dans ce programme,
+      l'interface graphique ne contient aucune requête — elle appelle <code>dao.trouverTous()</code>
+      et c'est tout.
+    </p>
+  </div>
+</section>
+
+
+<section id="c6">
+  <h2><span class="num-section">§9</span> Classe 10 — <code>EtudiantDaoJdbc</code> : le SQL en un seul endroit</h2>
+<p class="ref-source"><span>PDF p. 88-89</span></p>
+
+  <h3>1. La constante <code>SELECT</code> et le <code>mapper</code></h3>
+
+  <p>
+    Deux éléments structurent toute la classe. La constante <code>SELECT</code> évite de recopier
+    sept noms de colonnes dans six méthodes — donc d'en oublier un. Le <code>mapper()</code> est
+    <strong>le seul endroit</strong> où une ligne SQL devient un objet Java.
+  </p>
+
+<div class="bloc-code" data-lang="java" data-hl="1,8,16" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionScolaireJdbc.java — constante et mapper</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>private static final String SELECT =
+        "SELECT id, matricule, nom, prenom, email, moyenne, filiere_id FROM etudiant";
+
+/**
+ * Le mapper : UN SEUL endroit où l'on traduit une ligne SQL en objet Java.
+ * Toutes les méthodes de lecture passent par lui.
+ */
+private Etudiant mapper(ResultSet rs) throws SQLException {
+    Etudiant e = new Etudiant();
+    e.setId(rs.getInt("id"));
+    e.setMatricule(rs.getString("matricule"));
+    e.setNom(rs.getString("nom"));
+    e.setPrenom(rs.getString("prenom"));
+    e.setEmail(rs.getString("email"));
+    // getBigDecimal (et non getDouble) : les DECIMAL(4,2) restent exacts.
+    e.setMoyenne(rs.getBigDecimal("moyenne"));
+    e.setFiliereId(rs.getInt("filiere_id"));</code></pre>
+</div>
+
+  <div class="encadre encadre--remarque">
+    <span class="titre-encadre">Les trois avantages du <code>mapper</code></span>
+    <ol>
+      <li><strong>Une seule lecture du <code>ResultSet</code>.</strong> Ajouter une colonne au
+        modèle ne coûte qu'une ligne, pas six.</li>
+      <li><strong>Les noms de colonnes plutôt que les indices.</strong>
+        <code>rs.getString("nom")</code> résiste à une réorganisation du <code>SELECT</code> ;
+        <code>rs.getString(3)</code> renvoie silencieusement la mauvaise colonne.</li>
+      <li><strong>Un type contrôlé.</strong> <code>getBigDecimal</code> échouera bruyamment si la
+        colonne change de type, au lieu de renvoyer une valeur fausse.</li>
+    </ol>
+  </div>
+
+  <h3>2. Une lecture paramétrée : la recherche par nom</h3>
+
+  <p>
+    C'est l'exemple du support (<code>WHERE nom LIKE ?</code>, PDF p. 85), mais avec une précision
+    qui compte : les <code>%</code> sont ajoutés <strong>à la valeur</strong>, jamais à la requête.
+  </p>
+
+<div class="bloc-code" data-lang="java" data-hl="3,7,8,13" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionScolaireJdbc.java — rechercherParNom</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>public List&lt;Etudiant&gt; rechercherParNom(String motif) {
+    List&lt;Etudiant&gt; liste = new ArrayList&lt;&gt;();
+    String sql = SELECT + " WHERE nom LIKE ? OR prenom LIKE ? ORDER BY nom";
+    try (Connection cnx = Database.getConnection();
+         PreparedStatement ps = cnx.prepareStatement(sql)) {
+        // Les % sont ajoutés à la VALEUR, jamais à la requête : le ? reste un ?.
+        String valeur = "%" + motif + "%";
+        ps.setString(1, valeur);
+        ps.setString(2, valeur);
+        try (ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) liste.add(mapper(rs));
+        }
+    } catch (SQLException ex) {
+        throw new DaoException("Recherche impossible pour « " + motif + " »", ex);
+    }
+    return liste;
+}</code></pre>
+</div>
+
+<div class="encadre encadre--piege">
+  <span class="titre-encadre">Le piège du <code>LIKE</code> concaténé</span>
+  <p>
+      La faute fréquente s'écrit <code>"… LIKE '%" + motif + "%'"</code> : la requête redevient
+      vulnérable (un motif contenant une apostrophe la casse, un motif malin la détourne) et le
+      pilote recompile la requête à chaque appel. Écrire <code>LIKE ?</code> puis
+      <code>ps.setString(1, "%" + motif + "%")</code> corrige les deux défauts d'un coup.
+    </p>
+</div>
+
+  <h3>3. L'insertion et la clé générée</h3>
+
+<div class="bloc-code" data-lang="java" data-hl="5,14,17" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionScolaireJdbc.java — ajouter()</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>public int ajouter(Etudiant e) {
+    String sql = "INSERT INTO etudiant(matricule, nom, prenom, email, moyenne,"
+            + " filiere_id) VALUES (?, ?, ?, ?, ?, ?)";
+    try (Connection cnx = Database.getConnection();
+         PreparedStatement ps = cnx.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        ps.setString(1, e.getMatricule());
+        ps.setString(2, e.getNom());
+        ps.setString(3, e.getPrenom());
+        ps.setString(4, e.getEmail());
+        ps.setBigDecimal(5, e.getMoyenne());
+        ps.setInt(6, e.getFiliereId());
+        ps.executeUpdate();
+        // La clé générée par AUTO_INCREMENT : seul moyen portable de la récupérer.
+        try (ResultSet cles = ps.getGeneratedKeys()) {
+            if (cles.next()) e.setId(cles.getInt(1));
+        }
+        return e.getId();
+    } catch (SQLException ex) {
+        throw new DaoException("Ajout impossible (" + e.getMatricule() + ")", ex);
+    }
+}</code></pre>
+</div>
+
+  <p>
+    <code>RETURN_GENERATED_KEYS</code> est le seul moyen <strong>portable</strong> de connaître
+    l'<code>id</code> attribué par <code>AUTO_INCREMENT</code>. Sans lui, il faudrait relancer un
+    <code>SELECT MAX(id)</code> — faux dès que deux insertions sont concurrentes.
+  </p>
+
+  <h3>4. La modification qui distingue « fait » de « rien fait »</h3>
+
+<div class="bloc-code" data-lang="java" data-hl="13,14" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionScolaireJdbc.java — modifier()</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>public boolean modifier(Etudiant e) {
+    String sql = "UPDATE etudiant SET matricule=?, nom=?, prenom=?, email=?,"
+            + " moyenne=?, filiere_id=? WHERE id=?";
+    try (Connection cnx = Database.getConnection();
+         PreparedStatement ps = cnx.prepareStatement(sql)) {
+        ps.setString(1, e.getMatricule());
+        ps.setString(2, e.getNom());
+        ps.setString(3, e.getPrenom());
+        ps.setString(4, e.getEmail());
+        ps.setBigDecimal(5, e.getMoyenne());
+        ps.setInt(6, e.getFiliereId());
+        ps.setInt(7, e.getId());
+        // executeUpdate renvoie le nombre de lignes touchées : 0 = id inexistant.
+        return ps.executeUpdate() == 1;
+    } catch (SQLException ex) {
+        throw new DaoException("Modification impossible (id=" + e.getId() + ")", ex);
+    }
+}</code></pre>
+</div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">Le <code>executeUpdate</code> qui renvoie 0 sans rien dire</span>
+    <p>
+      Un <code>UPDATE … WHERE id = 999999</code> sur un identifiant inexistant <strong>ne lève
+      aucune exception</strong> : il renvoie simplement <code>0</code>. Un code qui ignore ce
+      retour affichera « Modifié » alors que rien n'a changé. C'est la raison du
+      <code>boolean</code> renvoyé par <code>modifier()</code> et <code>supprimer()</code>.
+    </p>
+    <p class="texte-petit">
+      Attention à un cas particulier de MySQL/MariaDB : un <code>UPDATE</code> qui réécrit la même
+      valeur peut aussi renvoyer <code>0</code>, car aucune ligne n'a réellement été modifiée.
+      Le mode <code>verif</code> en tient compte (il accepte <code>0</code> ou <code>1</code>).
+    </p>
+  </div>
+
+  <h3>5. L'unicité : vérifier avant, contraindre après</h3>
+
+<div class="bloc-code" data-lang="java" data-hl="2" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionScolaireJdbc.java — matriculeExiste()</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>public boolean matriculeExiste(String matricule, int idAExclure) {
+    String sql = "SELECT COUNT(*) FROM etudiant WHERE matricule = ? AND id &lt;&gt; ?";
+    try (Connection cnx = Database.getConnection();
+         PreparedStatement ps = cnx.prepareStatement(sql)) {
+        ps.setString(1, matricule);
+        ps.setInt(2, idAExclure);
+        try (ResultSet rs = ps.executeQuery()) {
+            rs.next();
+            return rs.getInt(1) &gt; 0;
+        }
+    } catch (SQLException ex) {
+        throw new DaoException("Vérification du matricule impossible", ex);
+    }
+}</code></pre>
+</div>
+
+<div class="encadre encadre--astuce">
+  <span class="titre-encadre">Deux niveaux de protection, et ce n'est pas du zèle</span>
+  <p>
+      <code>matriculeExiste()</code> sert à <strong>expliquer</strong> : « ce matricule existe déjà ».
+      La contrainte <code>UNIQUE</code> de la table sert à <strong>garantir</strong> : même si deux
+      utilisateurs cliquent en même temps, la base refuse le doublon
+      (<code>SQLState 23000</code>). La vérification applicative seule ne suffit pas — entre le
+      <code>SELECT</code> et l'<code>INSERT</code>, une autre insertion peut passer.
+    </p>
+</div>
+</section>
+
+
+<section id="c7">
+  <h2><span class="num-section">§10</span> Classe 11 — <code>VirementService</code> : la transaction</h2>
+<p class="ref-source"><span>PDF p. 87</span><span>TP 3.4</span></p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Définition du support</span>
+    <p>
+      « Une transaction regroupe plusieurs opérations en un tout atomique : soit toutes réussissent
+      (<code>commit</code>), soit aucune n'est appliquée (<code>rollback</code>). Ses propriétés sont
+      résumées par l'acronyme <strong>ACID</strong> (Atomicité, Cohérence, Isolation, Durabilité). »
+    </p>
+  </div>
+
+  <p>
+    Le support donne l'exemple du virement entre deux comptes. Celui-ci le reprend en ajoutant
+    <strong>deux choses</strong> : la table <code>operation</code> du TP 3.4 est alimentée dans la
+    même transaction, et <code>autoCommit</code> est <strong>restauré</strong> à sa valeur d'origine.
+  </p>
+
+<div class="bloc-code" data-lang="java" data-hl="10,11,22,36,38,40,43" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionScolaireJdbc.java — VirementService.virer()</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>public void virer(String source, String destination, BigDecimal montant) throws SQLException {
+    if (montant == null || montant.signum() &lt;= 0) {
+        throw new SQLException("Le montant doit être strictement positif");
+    }
+    if (source.equals(destination)) {
+        throw new SQLException("Les comptes source et destination sont identiques");
+    }
+
+    try (Connection cnx = Database.getConnection()) {
+        boolean autoCommitInitial = cnx.getAutoCommit();
+        cnx.setAutoCommit(false);                 // 1. on sort du mode automatique
+        try (PreparedStatement debit = cnx.prepareStatement(
+                "UPDATE compte SET solde = solde - ? WHERE numero = ?");
+             PreparedStatement credit = cnx.prepareStatement(
+                "UPDATE compte SET solde = solde + ? WHERE numero = ?");
+             PreparedStatement trace = cnx.prepareStatement(
+                "INSERT INTO operation(source, destination, montant) VALUES (?, ?, ?)")) {
+
+            debit.setBigDecimal(1, montant);
+            debit.setString(2, source);
+            // executeUpdate != 1 : le compte n'existe pas -&gt; on n'a rien fait
+            if (debit.executeUpdate() != 1) {
+                throw new SQLException("Compte source introuvable : " + source);
+            }
+
+            credit.setBigDecimal(1, montant);
+            credit.setString(2, destination);
+            if (credit.executeUpdate() != 1) {
+                throw new SQLException("Compte destinataire introuvable : " + destination);
+            }
+
+            // L'historique appartient à la MÊME transaction : TP 3.4, question 4.
+            trace.setString(1, source);
+            trace.setString(2, destination);
+            trace.setBigDecimal(3, montant);
+            trace.executeUpdate();
+
+            cnx.commit();                         // 2. tout est validé d'un coup
+        } catch (SQLException e) {
+            cnx.rollback();                       // 3. tout est annulé
+            throw e;                              // on ne masque jamais la cause
+        } finally {
+            cnx.setAutoCommit(autoCommitInitial); // on rend la connexion dans son état
+        }
+    }
+}</code></pre>
+</div>
+
+  <h3>Les trois instructions, dans l'ordre</h3>
+
+<div class="tableau-defilant">
+<table>
+  <caption>La séquence de transaction et ce qui se passe si on l'oublie</caption>
+  <thead>
+    <tr>
+      <th>Instruction</th>
+      <th>Rôle</th>
+      <th>Si on l'oublie</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>setAutoCommit(false)</code></td>
+      <td>groupe les opérations suivantes</td>
+      <td class="longue">chaque <code>UPDATE</code> est validé tout de suite : le <code>rollback</code> ne peut plus annuler le débit</td>
+    </tr>
+    <tr>
+      <td><code>commit()</code></td>
+      <td>valide l'ensemble d'un coup</td>
+      <td class="longue">rien n'est enregistré ; les modifications sont perdues à la fermeture</td>
+    </tr>
+    <tr>
+      <td><code>rollback()</code> dans le <code>catch</code></td>
+      <td>annule tout en cas d'erreur</td>
+      <td class="longue">la base peut rester dans un état intermédiaire incohérent</td>
+    </tr>
+    <tr>
+      <td><code>setAutoCommit(true)</code> dans le <code>finally</code></td>
+      <td>rend la connexion réutilisable</td>
+      <td class="longue">la connexion suivante hériterait d'une transaction ouverte</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  <h3>Ce que le programme affiche réellement</h3>
+
+<div class="bloc-code" data-lang="text" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">Sortie réelle — application 4, points 1 et 2</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>--- 1. Virement de 10 000 F de CPT-A vers CPT-B (fonds suffisants) ---
+  CPT-A  Alice        50000.00 F
+  CPT-B  Bob          20000.00 F
+  CPT-C  Chloé            0.00 F
+  COMMIT : 10000.00 F de CPT-A vers CPT-B
+  CPT-A  Alice        40000.00 F
+  CPT-B  Bob          30000.00 F
+  CPT-C  Chloé            0.00 F
+  total avant : 70000.00 F   total après : 70000.00 F
+
+--- 2. Virement de 999 999 F de CPT-A vers CPT-B (fonds insuffisants) ---
+  REFUSÉ — SQLState 23000
+  cause : CONSTRAINT `compte.solde` failed for `gestion_scolaire`.`compte`
+  total après le refus : 70000.00 F  (inchangé : c'est l'ATOMICITÉ)</code></pre>
+  <div class="legende-code">Obtenue en exécutant <code>applications.App03_04Virement</code> sur MariaDB 11.8.9.</div>
+</div>
+
+  <h3>Et la démonstration inverse : sans transaction, l'argent disparaît</h3>
+
+<div class="bloc-code" data-lang="text" data-origine="mesure">
+  <div class="entete-code">
+    <span class="nom-fichier">Sortie réelle — application 4, point 3</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>--- 3. Le piège : les mêmes UPDATE SANS transaction (auto-commit) ---
+  Avant : CPT-A=50000.00 F  CPT-B=20000.00 F  CPT-C=0.00 F   total = 70000.00 F
+  débit de 5000.00 F exécuté et VALIDÉ sur CPT-B
+  crédit impossible : le compte CPT-X n'existe pas (0 ligne mise à jour)
+  mais le débit, lui, est déjà enregistré et définitif.
+  Après : CPT-A=50000.00 F  CPT-B=15000.00 F  CPT-C=0.00 F   total = 65000.00 F
+  &gt;&gt;&gt; 5 000 F ont DISPARU du total : le débit a été validé immédiatement, le crédit a échoué.</code></pre>
+  <div class="legende-code">Le total des soldes passe de 70 000 à 65 000 F : c'est exactement ce que la transaction empêche.</div>
+</div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">« Aucune exception » ne veut pas dire « opération réussie »</span>
+    <p>
+      Dans le troisième point, le crédit vers un compte inexistant ne lève <strong>aucune</strong>
+      exception : <code>UPDATE … WHERE numero = 'CPT-X'</code> touche simplement 0 ligne. Sans la
+      vérification <code>if (credit.executeUpdate() != 1) throw …</code>, le programme aurait
+      affiché un virement réussi. C'est ce contrôle qui transforme un silence en erreur.
+    </p>
+  </div>
+
+  <h3>ACID, appliqué au virement</h3>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Les quatre propriétés ACID, illustrées par ce virement</caption>
+  <thead>
+    <tr>
+      <th>Propriété</th>
+      <th>Signification</th>
+      <th>Dans le virement</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>A</strong>tomicité</td>
+      <td>tout ou rien</td>
+      <td class="longue">débit + crédit + historique, ou aucun des trois</td>
+    </tr>
+    <tr>
+      <td><strong>C</strong>ohérence</td>
+      <td>les contraintes restent vraies</td>
+      <td class="longue"><code>CHECK (solde >= 0)</code> et <code>UNIQUE</code> ne sont jamais violées</td>
+    </tr>
+    <tr>
+      <td><strong>I</strong>solation</td>
+      <td>les transactions ne se voient pas entre elles</td>
+      <td class="longue">deux virements simultanés ne lisent pas les mêmes soldes</td>
+    </tr>
+    <tr>
+      <td><strong>D</strong>urabilité</td>
+      <td>une fois validé, c'est écrit sur disque</td>
+      <td class="longue">après <code>commit</code>, couper le serveur ne perd pas le virement</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  <div class="encadre encadre--remarque">
+    <span class="titre-encadre">Le moteur doit être transactionnel</span>
+    <p>
+      Le support écrit <code>ENGINE=InnoDB</code> dans le script. Ce n'est pas un détail : avec
+      l'ancien moteur <code>MyISAM</code>, <code>rollback()</code> est <strong>ignoré</strong> et
+      les tables ne sont pas transactionnelles. Sur MariaDB, <code>InnoDB</code> est le moteur par
+      défaut depuis la version 10.2, mais l'écrire explicitement reste la bonne habitude.
+    </p>
+  </div>
+</section>
+
+
+<section id="c8">
+  <h2><span class="num-section">§11</span> Classe 12 — <code>Complement</code> : procédures et métadonnées</h2>
+<p class="ref-source"><span>PDF p. 91</span><span>Section 3.10</span></p>
+
+  <p>
+    La section 3.10 du support présente quatre compléments en quelques lignes. Les trois premiers
+    sont ici réellement implémentés et exécutés.
+  </p>
+
+  <h3>3.10.1 — Appeler une procédure stockée</h3>
+
+<div class="bloc-code" data-lang="java" data-hl="3,5,6,7" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionScolaireJdbc.java — CallableStatement</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>static BigDecimal moyenneFiliere(int filiereId) throws SQLException {
+    try (Connection cnx = Database.getConnection();
+         CallableStatement cs = cnx.prepareCall("{call moyenne_filiere(?, ?)}")) {
+        cs.setInt(1, filiereId);
+        cs.registerOutParameter(2, Types.DECIMAL);   // obligatoire pour un OUT
+        cs.execute();
+        return cs.getBigDecimal(2);
+    }
+}</code></pre>
+</div>
+
+  <div class="encadre encadre--remarque">
+    <span class="titre-encadre">Trois méthodes, trois rôles</span>
+    <ul>
+      <li><code>registerOutParameter(2, Types.DECIMAL)</code> — <strong>obligatoire</strong> avant
+        l'exécution, sinon le pilote ne sait pas quel type lire en sortie.</li>
+      <li><code>execute()</code> et non <code>executeQuery()</code> : une procédure peut renvoyer
+        plusieurs résultats, donc aucun des deux autres appels ne convient.</li>
+      <li><code>getBigDecimal(2)</code> — l'indice 2 est celui du paramètre <code>OUT</code>,
+        pas une colonne.</li>
+    </ul>
+    <p class="texte-petit">
+      Résultat mesuré sur les données du support : <code>moyenne_filiere(1)</code> renvoie
+      <strong>15.38</strong>, la moyenne de 14.50 et 16.25 (les deux étudiants de la filière 1).
+    </p>
+  </div>
+
+  <h3>3.10.2 — Les métadonnées</h3>
+
+<div class="bloc-code" data-lang="java" data-hl="6,7" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionScolaireJdbc.java — ResultSetMetaData</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>static String decrireColonnes(String sql) throws SQLException {
+    StringBuilder sb = new StringBuilder();
+    try (Connection cnx = Database.getConnection();
+         PreparedStatement ps = cnx.prepareStatement(sql);
+         ResultSet rs = ps.executeQuery()) {
+        ResultSetMetaData md = rs.getMetaData();
+        for (int i = 1; i &lt;= md.getColumnCount(); i++) {
+            sb.append(i == 1 ? "" : " | ")
+              .append(md.getColumnName(i))
+              .append(" : ")
+              .append(md.getColumnTypeName(i))
+              .append("(").append(md.getColumnDisplaySize(i)).append(")");
+        }
+    }
+    return sb.toString();
+}</code></pre>
+</div>
+
+  <p>
+    Les métadonnées permettent d'écrire un code <strong>indépendant du schéma</strong> : un
+    générateur de tableau, un export CSV, un outil de diagnostic. Attention à la convention :
+    <strong>les colonnes de JDBC commencent à 1</strong>, pas à 0. Le mode <code>verif</code>
+    contrôle que la requête sur <code>etudiant</code> décrit bien <strong>7</strong> colonnes.
+  </p>
+
+  <h3>3.10.3 — Le coût réel d'une connexion</h3>
+
+  <p>
+    Le support affirme qu'« ouvrir une connexion est coûteux » et recommande un pool. Mesurons-le
+    plutôt que de le croire — c'est ce que fait <code>MesureConnexions</code>, et voici le résultat
+    obtenu sur cette machine :
+  </p>
+
+<div class="bloc-code" data-lang="text" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">Sortie réelle — coût d'ouverture d'une connexion (MariaDB locale)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>tour 1 : 50 connexions en 615 ms  (12.30 ms par connexion)
+tour 2 : 50 connexions en 91 ms  (1.82 ms par connexion)
+reutilisation d'UNE connexion : 50 requetes en 22 ms (0.44 ms par requete)</code></pre>
+  <div class="legende-code">Mesure locale : sur un réseau ou un serveur distant, l'écart serait bien plus grand.</div>
+</div>
+
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">Comment lire ces trois lignes</span>
+    <ul>
+      <li><strong>12,30 ms</strong> puis <strong>1,82 ms</strong> par connexion : la première série
+        paie la négociation initiale (poignée de main, authentification, cache).</li>
+      <li><strong>0,44 ms</strong> par requête en réutilisant une seule connexion : c'est
+        <strong>4 à 28 fois moins</strong> qu'une ouverture.</li>
+      <li>Conclusion pratique : ouvrir une connexion par action utilisateur est acceptable dans une
+        application de bureau peu sollicitée — c'est le choix de ce programme. Dans une application
+        serveur, on utilise un pool (HikariCP, Apache DBCP), comme le support l'annonce pour le
+        chapitre 8 (<code>DataSource</code>).</li>
+    </ul>
+  </div>
+
+  <h3>3.10.4 — Changer de SGBD</h3>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Le même code, trois SGBD : seuls l'URL et le pilote changent</caption>
+  <thead>
+    <tr>
+      <th>SGBD</th>
+      <th>URL JDBC</th>
+      <th>Pilote à placer dans le <em>classpath</em></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>MySQL / MariaDB</td>
+      <td><code>jdbc:mysql://localhost:3306/base</code></td>
+      <td class="longue"><code>mysql-connector-j</code></td>
+    </tr>
+    <tr>
+      <td>PostgreSQL</td>
+      <td><code>jdbc:postgresql://localhost:5432/base</code></td>
+      <td class="longue"><code>postgresql-42.x.jar</code></td>
+    </tr>
+    <tr>
+      <td>H2 (fichier local)</td>
+      <td><code>jdbc:h2:./data/base</code></td>
+      <td class="longue"><code>h2.jar</code></td>
+    </tr>
+    <tr>
+      <td>SQLite</td>
+      <td><code>jdbc:sqlite:fichier.db</code></td>
+      <td class="longue"><code>sqlite-jdbc.jar</code></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">« Sans rien changer » : oui, sauf trois détails</span>
+    <p>
+      Le code DAO est portable, mais trois points demandent une adaptation, et le support ne les
+      mentionne pas :
+    </p>
+    <ul>
+      <li><strong>Le dialecte SQL.</strong> <code>LIMIT</code> existe partout, mais
+        <code>AUTO_INCREMENT</code> devient <code>SERIAL</code> en PostgreSQL.</li>
+      <li><strong>Les types.</strong> <code>ENUM</code> de MySQL n'existe pas tel quel ailleurs.</li>
+      <li><strong>Les pilotes.</strong> Chacun a ses options d'URL : <code>useSSL</code> n'a aucun
+        sens pour SQLite.</li>
+    </ul>
+    <p class="texte-petit">
+      Ce qui reste vrai — et c'est l'essentiel du message du support — c'est que
+      <strong>les classes Java appelantes ne changent pas</strong> : ni le DAO, ni l'interface.
+    </p>
+  </div>
+</section>
+
+
+<section id="c9">
+  <h2><span class="num-section">§12</span> Classe 13 — <code>FenetreScolarite</code> : la base dans Swing</h2>
+<p class="ref-source"><span>PDF p. 90-91</span><span>Chapitre 2 · SwingWorker</span></p>
+
+  <h3>1. Le modèle du tableau : zéro SQL</h3>
+
+<div class="bloc-code" data-lang="java" data-hl="6,10,8" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionScolaireJdbc.java — EtudiantTableModel</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>static final class EtudiantTableModel extends AbstractTableModel {
+    private static final long serialVersionUID = 1L;
+    private static final String[] COLONNES =
+            {"id", "Matricule", "Nom", "Prénom", "Email", "Moyenne", "Filière"};
+
+    private List&lt;Etudiant&gt; donnees = new ArrayList&lt;&gt;();
+
+    void setDonnees(List&lt;Etudiant&gt; nouvelles) {
+        this.donnees = (nouvelles == null) ? new ArrayList&lt;&gt;() : nouvelles;
+        fireTableDataChanged();               // l'EDT redessine le tableau
+    }
+
+    Etudiant ligne(int index) { return donnees.get(index); }</code></pre>
+</div>
+
+  <p>
+    La méthode <code>getColumnClass()</code> mérite une explication, car elle résout un défaut
+    visible :
+  </p>
+
+<div class="bloc-code" data-lang="java" data-hl="2,4" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionScolaireJdbc.java — getColumnClass()</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>public Class&lt;?&gt; getColumnClass(int c) {
+    // Grâce à ceci, la colonne « Moyenne » se trie numériquement (14.50 &lt; 16.25)
+    // et non alphabétiquement.
+    return (c == 0) ? Integer.class : (c == 5) ? BigDecimal.class : String.class;
+}</code></pre>
+</div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">Sans <code>getColumnClass</code>, le tri est alphabétique</span>
+    <p>
+      Par défaut, un <code>JTable</code> considère toutes les cellules comme du texte : la colonne
+      des moyennes se trie alors « 10.00, 14.50, 16.25, 8.00 ». En déclarant
+      <code>BigDecimal.class</code> pour cette colonne, le tri devient numérique. Deux lignes de
+      code, un défaut en moins.
+    </p>
+  </div>
+
+  <h3>2. La barre d'outils et le remplissage du combo depuis la base</h3>
+
+<div class="bloc-code" data-lang="java" data-hl="6,18" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionScolaireJdbc.java — panneau Étudiants</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>private JPanel creerPanneauEtudiants() {
+    JPanel haut = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
+    JButton bRafraichir = new JButton("Rafraîchir");
+    JButton bAjouter = new JButton("Ajouter un étudiant");
+    JButton bSupprimer = new JButton("Supprimer");
+    JButton bImporter = new JButton("Importer 20 étudiants");
+    JComboBox&lt;Filiere&gt; cbFiliere = new JComboBox&lt;&gt;();
+
+    haut.add(new JLabel("Recherche :"));
+    haut.add(champRecherche);
+    haut.add(bRafraichir);
+    haut.add(bAjouter);
+    haut.add(bSupprimer);
+    haut.add(bImporter);
+    haut.add(new JLabel("Filière :"));
+    haut.add(cbFiliere);
+
+    table.setAutoCreateRowSorter(true);
+    table.setRowHeight(24);
+    table.getTableHeader().setReorderingAllowed(false);</code></pre>
+</div>
+
+<div class="bloc-code" data-lang="java" data-hl="2" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionScolaireJdbc.java — combo alimenté par la base</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>// Le combo est rempli depuis la BASE, pas depuis un tableau en dur (p. 90).
+cbFiliere.addItem(new Filiere(0, "(toutes)"));
+for (Filiere f : filiereDao.trouverToutes()) cbFiliere.addItem(f);</code></pre>
+</div>
+
+  <p>
+    Le support montre exactement ce geste (PDF p. 90, § 3.9.3) : un <code>JComboBox</code> rempli
+    par un <code>SELECT</code>. L'élément <code>(toutes)</code> avec l'id <code>0</code> est un
+    ajout : c'est une valeur <strong>sentinelle</strong>, qui ne correspond à aucune ligne et
+    signifie « pas de filtre ».
+  </p>
+
+  <h3>3. La suppression, avec confirmation et conversion de ligne</h3>
+
+<div class="bloc-code" data-lang="java" data-hl="2,9,11" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionScolaireJdbc.java — supprimerEtudiant()</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>void supprimerEtudiant() {
+    int ligneVue = table.getSelectedRow();
+    if (ligneVue &lt; 0) {
+        JOptionPane.showMessageDialog(this, "Sélectionnez d'abord une ligne.",
+                "Aucune sélection", JOptionPane.INFORMATION_MESSAGE);
+        return;
+    }
+    // convertRowIndexToModel : indispensable dès que le tri du tableau est actif.
+    int ligneModele = table.convertRowIndexToModel(ligneVue);
+    Etudiant e = modele.ligne(ligneModele);
+    int reponse = JOptionPane.showConfirmDialog(this,
+            "Supprimer définitivement " + e.getNom() + " " + e.getPrenom()
+            + " (" + e.getMatricule() + ") ?", "Confirmation",
+            JOptionPane.YES_NO_OPTION);
+    if (reponse != JOptionPane.YES_OPTION) return;
+    try {
+        if (dao.supprimer(e.getId())) {
+            statut.setText(" Étudiant supprimé");
+            chargerEtudiants();
+        } else {
+            statut.setText(" Aucune ligne supprimée");
+        }
+    } catch (DaoException ex) {
+        JOptionPane.showMessageDialog(this, ex.getMessage(), "Suppression impossible",
+                JOptionPane.ERROR_MESSAGE);
+    }
+}</code></pre>
+</div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">Le piège de l'indice de ligne, et il est redoutable</span>
+    <p>
+      Dès que <code>setAutoCreateRowSorter(true)</code> est actif, <strong>l'utilisateur peut trier
+      le tableau</strong> : la ligne 2 affichée n'est plus la ligne 2 du modèle. Sans
+      <code>convertRowIndexToModel()</code>, le programme supprime un <em>autre</em> étudiant que
+      celui qui est sélectionné — silencieusement, et sans erreur. Le test est simple : triez par
+      moyenne décroissante, supprimez la première ligne, vérifiez qui a disparu.
+    </p>
+  </div>
+
+  <h3>4. Le chargement hors de l'EDT</h3>
+
+<div class="bloc-code" data-lang="java" data-hl="5,10,16" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionScolaireJdbc.java — chargerEtudiants()</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>void chargerEtudiants() {
+    statut.setText(" Chargement...");
+    new SwingWorker&lt;List&lt;Etudiant&gt;, Void&gt;() {
+        @Override
+        protected List&lt;Etudiant&gt; doInBackground() {          // thread de fond
+            return dao.trouverTous();
+        }
+
+        @Override
+        protected void done() {                              // retour dans l'EDT
+            try {
+                modele.setDonnees(get());
+                statut.setText(" " + modele.getRowCount() + " étudiant(s)");
+            } catch (Exception ex) {
+                // ExecutionException enveloppe la véritable cause : on l'affiche.
+                Throwable cause = (ex.getCause() != null) ? ex.getCause() : ex;
+                statut.setText(" Échec du chargement");
+                JOptionPane.showMessageDialog(FenetreScolarite.this,
+                        "Erreur : " + cause.getMessage(), "Chargement impossible",
+                        JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }.execute();
+}</code></pre>
+</div>
+
+  <p>
+    La structure est exactement celle du chapitre 2 : <code>doInBackground</code> fait la requête,
+    <code>done</code> touche aux composants Swing. Un détail est souvent oublié :
+    <strong><code>get()</code> enveloppe l'exception</strong> dans une <code>ExecutionException</code>.
+    Afficher <code>ex.getMessage()</code> donne donc <code>java.lang.RuntimeException: …</code>
+    au lieu du vrai message ; il faut remonter à <code>getCause()</code>.
+  </p>
+</section>
+
+
+<section id="c10">
+  <h2><span class="num-section">§13</span> Les <code>SwingWorker</code> du programme</h2>
+<p class="ref-source"><span>PDF p. 90</span><span>Chapitre 2 · §2.9.2</span></p>
+
+  <p>
+    Le programme contient deux <code>SwingWorker</code> qui ne se contentent pas de charger : ils
+    <strong>écrivent</strong> en base. C'est le point où le chapitre 2 et le chapitre 3 se
+    rejoignent.
+  </p>
+
+ <div class="tableau-defilant">
+<table>
+  <caption>Les trois <code>SwingWorker</code> et leur usage de <code>publish</code>/<code>process</code></caption>
+  <thead>
+    <tr>
+      <th>Tâche</th>
+      <th>Ce qu'elle fait hors EDT</th>
+      <th>Ce qu'elle renvoie dans l'EDT</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>VirementWorker</code></td>
+      <td>lit les soldes, exécute la transaction, relit</td>
+      <td class="longue"><code>publish</code> → chaque ligne du journal</td>
+    </tr>
+    <tr>
+      <td><code>ImportWorker</code></td>
+      <td>20 <code>INSERT</code>, un par un</td>
+      <td class="longue"><code>setProgress</code> + <code>publish</code> par ligne</td>
+    </tr>
+    <tr>
+      <td>chargement / recherche / filtre</td>
+      <td>un <code>SELECT</code></td>
+      <td class="longue"><code>done()</code> → <code>modele.setDonnees(get())</code></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  <h3>L'import en lot : <code>publish</code>, <code>process</code> et <code>setProgress</code></h3>
+
+<div class="bloc-code" data-lang="java" data-hl="6,15,20" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionScolaireJdbc.java — ImportWorker.doInBackground()</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>protected Integer doInBackground() {                  // thread de fond
+    EtudiantDAO dao = new EtudiantDaoJdbc();
+    derniere = 0;
+    echecs = 0;
+    for (int i = 1; i &lt;= nombre; i++) {
+        if (isCancelled()) break;                     // arrêt coopératif
+        String matricule = String.format("E1%03d", i);
+        try {
+            if (!dao.matriculeExiste(matricule, 0)) {
+                dao.ajouter(new Etudiant(matricule, "IMPORT" + i, "Étudiant",
+                        "import" + i + "@example.com",
+                        new BigDecimal(8 + (i % 8)), (i % 3) + 1));
+            }
+            derniere = i;
+            publish("ligne " + i + " traitée");
+        } catch (DaoException ex) {
+            echecs++;
+            publish("ligne " + i + " en échec : " + ex.getMessage());
+        }
+        setProgress(100 * i / nombre);                // propriété « progress »
+    }
+    return derniere;</code></pre>
+</div>
+
+<div class="bloc-code" data-lang="java" data-hl="2,10" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionScolaireJdbc.java — ImportWorker.process() et done()</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>protected void process(List&lt;String&gt; morceaux) {        // EDT
+    String dernier = morceaux.get(morceaux.size() - 1);
+    fenetre.statut.setText(" Import : " + dernier);
+}
+
+@Override
+protected void done() {                                // EDT
+    barre.setVisible(false);
+    try {
+        int faits = get();
+        fenetre.statut.setText(" Import terminé : " + faits + "/" + nombre
+                + " ligne(s)" + (echecs &gt; 0 ? " · " + echecs + " échec(s)" : ""));
+        fenetre.chargerEtudiants();</code></pre>
+</div>
+
+  <div class="encadre encadre--remarque">
+    <span class="titre-encadre">Pourquoi <code>process</code> reçoit-il une liste&nbsp;?</span>
+    <p>
+      Parce que Swing <strong>regroupe</strong> les appels à <code>publish</code> : si le thread de
+      fond publie 100 messages pendant que l'EDT est occupé, <code>process</code> peut être appelé
+      une seule fois avec 100 chaînes. D'où le réflexe : <strong>traiter la liste entière</strong>
+      (ici, n'afficher que le dernier élément) plutôt que de supposer un appel par message.
+    </p>
+  </div>
+
+  <h3>Le virement, avec un journal qui se remplit pendant l'opération</h3>
+
+<div class="bloc-code" data-lang="java" data-hl="5,9" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionScolaireJdbc.java — VirementWorker</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>protected String doInBackground() {
+    publish("   solde source avant : " + lireSolde(source) + " F");
+    publish("   total des soldes   : " + lireTotal() + " F");
+    try {
+        new VirementService().virer(source, destination, montant);
+        publish("   COMMIT : virement validé");
+    } catch (SQLException ex) {
+        // publish depuis le thread de fond : process affichera dans l'EDT.
+        publish("   ROLLBACK : " + ex.getMessage() + " (SQLState " + ex.getSQLState() + ")");
+    }
+    publish("   solde source après : " + lireSolde(source) + " F");
+    publish("   total des soldes   : " + lireTotal() + " F");
+    return "virement terminé";</code></pre>
+</div>
+
+<div class="encadre encadre--astuce">
+  <span class="titre-encadre">Le détail qui rend le journal lisible</span>
+  <p>
+      Les soldes sont relus <strong>avant</strong> et <strong>après</strong> l'opération, et publiés
+      depuis le thread de fond. L'utilisateur voit donc, dans l'ordre : solde avant, total, résultat
+      de la transaction, solde après. Si la transaction échoue, le total est identique avant et
+      après — la démonstration de l'atomicité se fait sous ses yeux, sans console.
+    </p>
+</div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">Ce qui reste dans l'EDT, et pourquoi</span>
+    <p>
+      <code>ajouterEtudiant()</code> et <code>supprimerEtudiant()</code> appellent le DAO
+      <strong>directement dans l'écouteur</strong>. C'est un écart assumé : l'insertion d'une ligne
+      unique sur une base locale dure quelques millisecondes, et l'appel est déjà précédé d'un
+      dialogue bloquant. Le prix de ce choix est expliqué au §17, avec la correction à appliquer
+      sur un réseau lent.
+    </p>
+  </div>
+</section>
+
+
+<section id="c11">
+  <h2><span class="num-section">§14</span> Création du schéma : le mode <code>init</code></h2>
+<p class="ref-source"><span>PDF p. 81-82</span><span>PDF p. 86</span><span>TP 3.1</span></p>
+
+  <p>
+    Le support fournit le script <code>scolarite.sql</code> (PDF p. 82) et demande de l'exécuter
+    « avec phpMyAdmin ou le client en ligne de commande » (énoncé du TP 3.1, PDF p. 92). Le mode <code>init</code> fait la même
+    chose depuis Java, ce qui permet de n'avoir <strong>qu'un seul fichier à distribuer</strong>.
+  </p>
+
+  <p>
+    Le script complet est fourni à part, avec en plus la procédure stockée, et il est
+    ré-exécutable sans dommage (<code>IF NOT EXISTS</code>, <code>ON DUPLICATE KEY UPDATE</code>,
+    <code>INSERT IGNORE</code>) :
+  </p>
+
+<div class="bloc-code" data-lang="sql" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">schema-chap03.sql (extrait)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>CREATE TABLE etudiant (
+  id         INT AUTO_INCREMENT PRIMARY KEY,
+  matricule  VARCHAR(20) NOT NULL UNIQUE,
+  nom        VARCHAR(60) NOT NULL,
+  prenom     VARCHAR(60) NOT NULL,
+  email      VARCHAR(100),
+  moyenne    DECIMAL(4,2) DEFAULT 0,
+  filiere_id INT,
+  CONSTRAINT fk_etu_filiere FOREIGN KEY (filiere_id) REFERENCES filiere(id)</code></pre>
+  <div class="legende-code">Extrait du fichier <code>code-source/chap03/schema-chap03.sql</code>, qui contient aussi les tables <code>compte</code> et <code>operation</code> ainsi que la procédure <code>moyenne_filiere</code>.</div>
+</div>
+
+  <h3>Une difficulté que le mode <code>init</code> a révélée</h3>
+
+<div class="bloc-code" data-lang="java" data-hl="3,11,10" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionScolaireJdbc.java — Schema.creer()</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>static void creer() throws DaoException {
+    System.out.println("=== Création du schéma de la base « " + Config.nomBase() + " » ===");
+    try (Connection cnx = Database.getConnectionSansBase();
+         Statement st = cnx.createStatement()) {
+        for (int i = 0; i &lt; ETAPES.length; i++) {
+            st.execute(ETAPES[i]);
+            System.out.println("  [OK] " + raccourcir(ETAPES[i]));
+            if (i == 0) {
+                // La connexion a été ouverte SANS base : il faut maintenant la choisir,
+                // sinon la deuxième commande échoue avec « No database selected ».
+                st.execute("USE " + Config.nomBase());
+                System.out.println("  [OK] USE " + Config.nomBase());
+            }
+        }
+    } catch (SQLException e) {
+        throw new DaoException("Création du schéma impossible", e);</code></pre>
+</div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">« No database selected » — erreur réellement rencontrée</span>
+    <p>
+      Pour créer une base, il faut s'y connecter <strong>sans</strong> la nommer ; mais dès la
+      deuxième commande, le serveur ne sait plus dans quelle base travailler. Le message obtenu
+      pendant la mise au point de ce chapitre était exactement :
+    </p>
+    <div class="bloc-code" data-lang="text" data-origine="page">
+      <div class="entete-code">
+        <span class="nom-fichier">Sortie réelle du programme</span>
+        <button type="button" class="btn-copier">Copier</button>
+      </div>
+    <pre><code>Erreur d'accès aux données : Création du schéma impossible
+  cause : No database selected</code></pre>
+    </div>
+    <p>
+      La correction tient en une ligne : exécuter <code>USE gestion_scolaire</code> juste après le
+      <code>CREATE DATABASE</code>. C'est le genre d'erreur qu'on ne prévoit pas en lisant le
+      support, et qui coûte une heure en TP.
+    </p>
+  </div>
+
+<div class="bloc-code" data-lang="text" data-origine="mesure">
+  <div class="entete-code">
+    <span class="nom-fichier">Sortie réelle — <code>GestionScolaireJdbc init</code> sur une base absente</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>=== Création du schéma de la base « gestion_scolaire » ===
+  [OK] CREATE DATABASE IF NOT EXISTS gestion_scolaire CHARACTER SET utf8mb...
+  [OK] USE gestion_scolaire
+  [OK] CREATE TABLE IF NOT EXISTS filiere ( id INT AUTO_INCREMENT PRIMARY KEY,...
+  [OK] CREATE TABLE IF NOT EXISTS etudiant ( id INT AUTO_INCREMENT PRIMARY KEY,...
+  [OK] CREATE TABLE IF NOT EXISTS compte ( numero VARCHAR(20) PRIMARY KEY,...
+  [OK] CREATE TABLE IF NOT EXISTS operation ( id INT AUTO_INCREMENT PRIMAR...
+  [OK] INSERT IGNORE INTO filiere(libelle) VALUES ('Génie Logiciel'), ('Ré...
+  [OK] INSERT INTO etudiant(matricule, nom, prenom, email, moyenne, filier...
+  [OK] INSERT INTO compte(numero, titulaire, solde) VALUES ('CPT-A','Alice...
+  [OK] procédure stockée moyenne_filiere
+
+Schéma prêt. Lancez maintenant : java ... GestionScolaireJdbc swing</code></pre>
+  <div class="legende-code">Exécuté après un <code>DROP DATABASE gestion_scolaire</code> : le programme crée tout, sans script externe.</div>
+</div>
+
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">La procédure stockée est créée à part, et voici pourquoi</span>
+    <p>
+      Une procédure contient des points-virgules <strong>à l'intérieur</strong> de son
+      <code>BEGIN … END</code>. Dans un script, il faut donc changer de délimiteur
+      (<code>DELIMITER $$</code>). Depuis Java, ce problème disparaît : la commande est envoyée
+      entière, d'un seul bloc. Encore faut-il ne pas la mettre dans le tableau
+      <code>ETAPES</code> — elle est donc créée par une méthode séparée, avec son propre message
+      en cas d'échec.
+    </p>
+  </div>
+</section>
+
+
+<section id="preuves">
+  <h2><span class="num-section">§15</span> Ce qui a été compilé et exécuté</h2>
+<p class="ref-source"><span>Transparence</span></p>
+
+  <p>
+    Chaque affirmation de cette page a été vérifiée dans l'environnement de production du support.
+    Voici exactement ce qui a été fait, et ce qui ne l'a pas été.
+  </p>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Les preuves, une par une</caption>
+  <thead>
+    <tr>
+      <th>Vérification</th>
+      <th>Moyen</th>
+      <th>Résultat obtenu</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Compilation du programme intégrateur</td>
+      <td><code>javac -Xlint:all</code></td>
+      <td class="longue"><strong>0 erreur, 0 avertissement</strong></td>
+    </tr>
+    <tr>
+      <td>Compilation des 6 applications</td>
+      <td><code>javac -Xlint:all</code></td>
+      <td class="longue"><strong>0 erreur</strong>, 15 classes</td>
+    </tr>
+    <tr>
+      <td>Les 3 programmes du support reproduits</td>
+      <td><code>TestConnexion</code>, <code>ListeEtudiants</code></td>
+      <td class="longue"><strong>exécutés avec succès</strong></td>
+    </tr>
+    <tr>
+      <td>Contrôles fonctionnels</td>
+      <td>mode <code>verif</code></td>
+      <td class="longue"><strong>21 OK / 0 échec</strong></td>
+    </tr>
+    <tr>
+      <td>Base de données</td>
+      <td>MariaDB 11.8.9 (compatible MySQL)</td>
+      <td class="longue">schéma créé, 3 étudiants, 3 comptes</td>
+    </tr>
+    <tr>
+      <td>Faille d'injection SQL</td>
+      <td>application 2</td>
+      <td class="longue"><strong>2 lignes renvoyées</strong> avec <code>Statement</code></td>
+    </tr>
+    <tr>
+      <td>Protection par <code>PreparedStatement</code></td>
+      <td>application 2</td>
+      <td class="longue"><strong>0 ligne</strong> renvoyée</td>
+    </tr>
+    <tr>
+      <td>Transaction et <code>rollback</code></td>
+      <td>application 4</td>
+      <td class="longue">total inchangé : <strong>70 000 F</strong></td>
+    </tr>
+    <tr>
+      <td>Unicité en base</td>
+      <td>mode <code>verif</code></td>
+      <td class="longue"><code>SQLState 23000</code></td>
+    </tr>
+    <tr>
+      <td>Procédure stockée</td>
+      <td><code>moyenne_filiere(1)</code></td>
+      <td class="longue"><strong>15.38</strong></td>
+    </tr>
+    <tr>
+      <td>Coût d'une connexion</td>
+      <td><code>MesureConnexions</code></td>
+      <td class="longue"><strong>1,82 à 12,30 ms</strong> par ouverture</td>
+    </tr>
+    <tr>
+      <td>Rendu de l'interface Swing</td>
+      <td>mode <code>swing</code></td>
+      <td class="longue">❌ <strong>non vérifié</strong> : aucun serveur graphique, <code>HeadlessException</code></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="bloc-code" data-lang="text" data-origine="mesure">
+  <div class="entete-code">
+    <span class="nom-fichier">Sortie réelle — <code>GestionScolaireJdbc verif</code></span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>================================================================
+  VERIFICATION DU CHAPITRE 3 — JDBC
+================================================================
+[config] db.properties absent ou illisible : utilisation des propriétés système puis des valeurs par défaut
+  [OK  ] Configuration lue (db.properties ou -D)
+  [OK  ] Pilote JDBC chargeable
+  [OK  ] Connexion ouverte
+  [OK  ] Base gestion_scolaire selectionnee
+  [OK  ] 6 etapes : SELECT avec Statement
+  [OK  ] executeUpdate renvoie un int
+  [OK  ] PreparedStatement : recherche par nom
+  [OK  ] PreparedStatement : filtre par filiere
+  [OK  ] Insertion + cle generee
+  [OK  ] Mapper : moyenne exacte (BigDecimal)
+  [OK  ] Modification : renvoie true
+  [OK  ] Modification d'un id inconnu renvoie false
+  [OK  ] Suppression : renvoie true
+  [OK  ] Injection SQL neutralisee par PreparedStatement
+  [OK  ] Injection SQL acceptee par Statement (faille reproduite)
+         SQLState reel = 23000
+  [OK  ] Contrainte UNIQUE : SQLState 23000
+  [OK  ] Transaction : virement valide (commit)
+         SQLState reel = 23000
+  [OK  ] Transaction : solde insuffisant -&gt; rollback
+  [OK  ] Transaction : total des soldes inchange
+  [OK  ] Procedure stockee : moyenne par filiere
+  [OK  ] Metadonnees : 7 colonnes decrites
+
+================================================================
+  RESULTAT : 21 OK / 0 ECHEC
+================================================================</code></pre>
+  <div class="legende-code">Les deux lignes « SQLState reel = 23000 » sont attendues : ce sont les tests de contrainte et de virement refusé qui affichent le code d'erreur qu'ils ont provoqué.</div>
+</div>
+
+<div class="encadre encadre--remarque">
+  <span class="titre-encadre">Ce qui n'a pas été vérifié, et pourquoi</span>
+  <p>
+      <strong>L'interface graphique.</strong> L'environnement d'analyse n'a pas de serveur X : le
+      mode <code>swing</code> lève une <code>HeadlessException</code> avant d'afficher quoi que ce
+      soit. Les composants ont donc été écrits et compilés, mais <strong>aucune fenêtre n'a été
+      vue</strong>. Si un défaut d'affichage subsiste, il n'a pas pu être détecté ici.
+    </p>
+    <p>
+      <strong>Le pilote utilisé</strong> est <code>mysql-connector-j 9.4.0</code> contre un serveur
+      MariaDB 11.8.9. C'est le cas de figure autorisé par le support (« MySQL 8 (ou MariaDB) »,
+      <code>PDF p. 82</code>), mais ce n'est pas un MySQL 8 d'origine.
+    </p>
+</div>
+</section>
+
+
+<section id="choix">
+  <h2><span class="num-section">§16</span> Choix techniques et alternatives écartées</h2>
+<p class="ref-source"><span>PDF p. 82-90</span></p>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Huit décisions de conception, avec l'alternative et la raison du choix</caption>
+  <thead>
+    <tr>
+      <th>Décision</th>
+      <th>Alternative possible</th>
+      <th>Pourquoi ce choix ici</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>une <strong>fabrique de connexions</strong> (<code>Database</code>)</td>
+      <td>une constante <code>URL</code> recopiée dans chaque classe</td>
+      <td class="longue">un seul endroit à modifier ; le support l'impose au TP 3.1</td>
+    </tr>
+    <tr>
+      <td><strong>un fichier externe</strong> pour les paramètres</td>
+      <td>des constantes dans le code</td>
+      <td class="longue">le support l'interdit explicitement : « Ne jamais écrire de mots de passe en dur » (<code>PDF p. 84</code>)</td>
+    </tr>
+    <tr>
+      <td><strong>une exception métier</strong> <code>DaoException</code></td>
+      <td><code>throws SQLException</code> sur chaque méthode</td>
+      <td class="longue">les signatures du DAO restent lisibles, l'interface reste indépendante de la base</td>
+    </tr>
+    <tr>
+      <td><strong><code>BigDecimal</code></strong> pour les montants et moyennes</td>
+      <td><code>double</code></td>
+      <td class="longue">les colonnes sont des <code>DECIMAL</code> ; l'argent ne se stocke pas en flottant</td>
+    </tr>
+    <tr>
+      <td><strong>une connexion par opération</strong></td>
+      <td>une connexion unique conservée dans un champ</td>
+      <td class="longue">une <code>Connection</code> n'est pas <em>thread-safe</em> ; le coût (1,8 ms) est acceptable</td>
+    </tr>
+    <tr>
+      <td><strong>un seul fichier</strong> de 1 777 lignes</td>
+      <td>un fichier par classe, dans des paquets</td>
+      <td class="longue">le programme reste copiable d'un bloc pour un étudiant ; les classes restent séparées logiquement</td>
+    </tr>
+    <tr>
+      <td><strong><code>SwingWorker</code></strong> pour les lectures</td>
+      <td>un <code>Thread</code> brut et <code>invokeLater</code></td>
+      <td class="longue"><code>SwingWorker</code> gère <code>publish</code>, <code>process</code>, <code>done</code> et l'annulation</td>
+    </tr>
+    <tr>
+      <td><strong>un mode <code>verif</code> intégré</strong></td>
+      <td>des tests JUnit dans un autre fichier</td>
+      <td class="longue">aucune dépendance à télécharger : le programme se prouve lui-même, hors ligne</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  <h3>Le choix le plus discutable : <code>insert</code> et <code>delete</code> dans l'écouteur</h3>
+
+  <p>
+    Le chargement passe par un <code>SwingWorker</code>, mais l'ajout et la suppression appellent le
+    DAO directement. C'est <strong>exactement</strong> le reproche que l'on peut faire au projet du
+    professeur, analysé au chapitre précédent. Voici comment le corriger proprement :
+  </p>
+
+<div class="bloc-code" data-lang="java" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">Correctif proposé — écrit pour cette page</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>// AVANT — l'appel à la base est dans l'écouteur : l'EDT attend
+bAjouter.addActionListener(ev -&gt; {
+    dao.ajouter(saisi);          // ← sur un réseau lent, la fenêtre se fige
+    chargerEtudiants();
+});
+
+// APRÈS — l'écriture part dans un SwingWorker, l'affichage revient dans done()
+bAjouter.addActionListener(ev -&gt; new SwingWorker&lt;Integer, Void&gt;() {
+    @Override protected Integer doInBackground() {
+        return dao.ajouter(saisi);            // thread de fond
+    }
+    @Override protected void done() {
+        try {
+            statut.setText(" Étudiant ajouté (id " + get() + ")");
+            chargerEtudiants();
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(null, "Ajout impossible : " + ex.getCause().getMessage());
+        }
+    }
+}.execute());</code></pre>
+  <div class="legende-code">Cette version est celle qu'il faut écrire si la base n'est pas sur la machine de l'utilisateur.</div>
+</div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">Pourquoi ce n'est pas gratuit</span>
+    <p>
+      Rendre l'écriture asynchrone complique deux choses : la <strong>confirmation</strong> (il faut
+      désactiver le bouton pendant l'opération) et la <strong>gestion d'erreur</strong> (on ne peut
+      plus simplement attraper l'exception autour de l'appel). C'est pour cela qu'un programme
+      pédagogique le fait parfois à moitié — et c'est un point à savoir expliquer à l'oral, plutôt
+      qu'à dissimuler.
+    </p>
+  </div>
+</section>
+
+
+<section id="ameliorations">
+  <h2><span class="num-section">§17</span> Dix améliorations possibles</h2>
+<p class="ref-source"><span>Prolongements</span></p>
+
+  <p>
+    Le programme couvre l'intégralité du support, mais un vrai projet de gestion irait plus loin.
+    Voici dix pistes, classées du plus simple au plus ambitieux, avec pour chacune
+    <strong>ce qu'il faudrait ajouter</strong>.
+  </p>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Dix améliorations, par difficulté croissante</caption>
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Amélioration</th>
+      <th>Ce qu'il faudrait ajouter</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="center">1</td>
+      <td>fermer proprement les connexions</td>
+      <td class="longue">déjà fait par <code>try-with-resources</code> ; à vérifier à chaque nouveau DAO</td>
+    </tr>
+    <tr>
+      <td class="center">2</td>
+      <td>pagination des résultats</td>
+      <td class="longue"><code>LIMIT ? OFFSET ?</code> + deux boutons ; indispensable au-delà de 1 000 lignes</td>
+    </tr>
+    <tr>
+      <td class="center">3</td>
+      <td>export CSV de la table</td>
+      <td class="longue"><code>ResultSetMetaData</code> + un <code>FileWriter</code> ; déjà à moitié écrit dans <code>Complement</code></td>
+    </tr>
+    <tr>
+      <td class="center">4</td>
+      <td>recherche multicritère</td>
+      <td class="longue">construire le <code>WHERE</code> avec une <code>List&lt;Object&gt;</code> de paramètres, jamais par concaténation</td>
+    </tr>
+    <tr>
+      <td class="center">5</td>
+      <td>édition en ligne dans le <code>JTable</code></td>
+      <td class="longue"><code>isCellEditable</code> → <code>true</code> et un <code>TableModelListener</code> qui appelle <code>modifier()</code></td>
+    </tr>
+    <tr>
+      <td class="center">6</td>
+      <td>authentification</td>
+      <td class="longue">une table <code>utilisateur</code> + un hachage <strong>BCrypt ou Argon2</strong> (jamais SHA-256 seul)</td>
+    </tr>
+    <tr>
+      <td class="center">7</td>
+      <td>pool de connexions</td>
+      <td class="longue">HikariCP : <code>HikariDataSource</code> remplace <code>DriverManager</code> sans toucher aux DAO</td>
+    </tr>
+    <tr>
+      <td class="center">8</td>
+      <td>transactions réparties sur plusieurs DAO</td>
+      <td class="longue">passer la <code>Connection</code> en paramètre, ou un <code>ThreadLocal</code></td>
+    </tr>
+    <tr>
+      <td class="center">9</td>
+      <td>base embarquée</td>
+      <td class="longue">H2 ou SQLite : aucun serveur à installer, idéal pour une démonstration hors ligne</td>
+    </tr>
+    <tr>
+      <td class="center">10</td>
+      <td>tests automatisés</td>
+      <td class="longue">JUnit 5 + une base de test recréée avant chaque exécution</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  <h3>Les deux plus utiles tout de suite</h3>
+
+  <h4>Pagination</h4>
+
+<div class="bloc-code" data-lang="java" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">Amélioration à ajouter vous-même — pagination</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>/** Une page de résultats : LIMIT et OFFSET sont des paramètres, pas du texte. */
+public List&lt;Etudiant&gt; trouverPage(int numeroPage, int taillePage) {
+    String sql = SELECT + " ORDER BY nom LIMIT ? OFFSET ?";
+    List&lt;Etudiant&gt; liste = new ArrayList&lt;&gt;();
+    try (Connection cnx = Database.getConnection();
+         PreparedStatement ps = cnx.prepareStatement(sql)) {
+        ps.setInt(1, taillePage);
+        ps.setInt(2, numeroPage * taillePage);
+        try (ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) liste.add(mapper(rs));
+        }
+    } catch (SQLException ex) {
+        throw new DaoException("Lecture de la page " + numeroPage + " impossible", ex);
+    }
+    return liste;
+}</code></pre>
+  <div class="legende-code"><code>LIMIT ? OFFSET ?</code> fonctionne avec MySQL et PostgreSQL ; Oracle utilise <code>ROWNUM</code>.</div>
+</div>
+
+  <h4>Export CSV, avec les métadonnées</h4>
+
+<div class="bloc-code" data-lang="java" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">Amélioration à ajouter vous-même — export CSV</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>/** Écrit n'importe quel SELECT en CSV, sans connaître son schéma. */
+public static void exporterCsv(String sql, String fichier) throws SQLException, IOException {
+    try (Connection cnx = Database.getConnection();
+         PreparedStatement ps = cnx.prepareStatement(sql);
+         ResultSet rs = ps.executeQuery();
+         PrintWriter out = new PrintWriter(new OutputStreamWriter(
+                 new FileOutputStream(fichier), StandardCharsets.UTF_8))) {
+
+        ResultSetMetaData md = rs.getMetaData();
+        int colonnes = md.getColumnCount();
+        for (int i = 1; i &lt;= colonnes; i++) {
+            out.print(i == 1 ? "" : ";");
+            out.print(md.getColumnLabel(i));       // l'en-tête vient du résultat lui-même
+        }
+        out.println();
+        while (rs.next()) {
+            for (int i = 1; i &lt;= colonnes; i++) {
+                out.print(i == 1 ? "" : ";");
+                String v = rs.getString(i);
+                out.print(v == null ? "" : v.replace(";", ","));   // NULL devient vide
+            }
+            out.println();
+        }
+    }
+}</code></pre>
+  <div class="legende-code"><code>getColumnLabel</code> plutôt que <code>getColumnName</code> : avec un alias (<code>AS moyenne_generale</code>), c'est le label qu'il faut.</div>
+</div>
+</section>
+
+<section id="limites">
+  <h2><span class="num-section">§18</span> Limites connues de ce programme</h2>
+<p class="ref-source"><span>Transparence</span></p>
+
+  <p>
+    Un support honnête dit aussi ce qu'il ne fait pas. Voici les limites, sans détour.
+  </p>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Six limites assumées</caption>
+  <thead>
+    <tr>
+      <th>Limite</th>
+      <th>Conséquence</th>
+      <th>Contournement</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>l'ajout et la suppression restent dans l'EDT</td>
+      <td>la fenêtre gèle si la base est distante ou lente</td>
+      <td class="longue">le correctif est donné au §16</td>
+    </tr>
+    <tr>
+      <td>une connexion par opération</td>
+      <td>coût de 1,8 à 12 ms par action</td>
+      <td class="longue">un pool (HikariCP) pour une application chargée</td>
+    </tr>
+    <tr>
+      <td>pas de pagination</td>
+      <td>un <code>SELECT</code> de 10 000 lignes charge tout en mémoire</td>
+      <td class="longue">voir le §17</td>
+    </tr>
+    <tr>
+      <td>pas d'authentification</td>
+      <td>toute personne lançant le programme a tous les droits</td>
+      <td class="longue">une table <code>utilisateur</code> + BCrypt</td>
+    </tr>
+    <tr>
+      <td>pas de sauvegarde</td>
+      <td>un <code>DELETE</code> sans confirmation SQL est définitif</td>
+      <td class="longue">une table d'archive, ou un <code>DELETE</code> logique (<code>actif = 0</code>)</td>
+    </tr>
+    <tr>
+      <td>l'interface graphique n'a pas été vue à l'exécution</td>
+      <td>un défaut d'affichage reste possible</td>
+      <td class="longue">à lancer chez vous avec le mode <code>swing</code></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">Vérifier le programme en trois commandes, chez vous</span>
+<div class="bloc-code" data-lang="text" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">Trois commandes de vérification</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code># 1. compiler (adapter le séparateur de classpath à votre système)
+javac -encoding UTF-8 -cp mysql-connector-j.jar GestionScolaireJdbc.java
+
+# 2. créer la base puis vérifier les 21 contrôles
+java -cp .:mysql-connector-j.jar GestionScolaireJdbc init
+java -cp .:mysql-connector-j.jar GestionScolaireJdbc verif
+
+# 3. si vous voulez voir la fenêtre
+java -cp .:mysql-connector-j.jar GestionScolaireJdbc swing</code></pre>
+  <div class="legende-code">Sur une machine sans MySQL, le mode <code>verif</code> échouera dès le troisième contrôle, avec le message d'erreur de connexion — c'est déjà un diagnostic utile.</div>
+</div>
+  </div>
+</section>
+
+<nav class="nav-bas" aria-label="Navigation dans le chapitre">
+  <div class="wrap">
+    <a href="applications.html">
+      <span class="dir">Page précédente</span>
+      <span class="titre-lien">② Applications et exercices corrigés</span>
+    </a>
+    <a href="../../index.html">
+      <span class="dir">Accueil</span>
+      <span class="titre-lien">Toutes les fiches</span>
+    </a>
+    <a href="revision.html" class="suivant">
+      <span class="dir">Page suivante</span>
+      <span class="titre-lien">④ Fiche de révision</span>
+    </a>
+  </div>
+</nav>
+
+</main>
+
+<footer class="pied">
+  <div class="wrap">
+    <p>
+      Chapitre 3 — Programme intégrateur · <code>GestionScolaireJdbc.java</code>, 1 777 lignes,
+      13 classes internes · source unique : <code>Cours Partie 1.pdf</code>, pages 82 à 93.
+      Compilé en Java 11 ; exécuté sur MariaDB 11.8.9 avec <code>mysql-connector-j 9.4.0</code>.
+      <strong>Ce chapitre n'a aucune diapositive.</strong>
+    </p>
+  </div>
+</footer>
+
+<button type="button" class="retour-haut" aria-label="Revenir en haut">▲</button>
+
+<script src="../assets/js/navigation.js"></script>
+<script src="../assets/js/progression.js"></script>
+</body>
+</html>

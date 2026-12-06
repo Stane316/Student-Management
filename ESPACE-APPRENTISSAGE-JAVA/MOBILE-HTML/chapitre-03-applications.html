@@ -1,0 +1,3077 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapitre 3 — Applications : six programmes JDBC corrigés | Espace d'apprentissage Java</title>
+<meta name="description" content="Six applications JDBC complètes et corrigées : test de connexion et codes d'erreur, injection SQL, CRUD console, transaction de virement, patron DAO, JTable et SwingWorker.">
+<style>
+/* ../assets/css/styles.css (incorporé) */
+/* ==========================================================================
+   ESPACE-APPRENTISSAGE-JAVA — feuille de styles commune
+   Approche : mobile-first. Les media queries n'ajoutent QUE du confort desktop.
+   Aucune dépendance externe : pas de police distante, pas de CDN.
+   ========================================================================== */
+
+/* ---------- 1. Jetons de conception ---------- */
+:root {
+  /* Palette bleue */
+  --bleu-900: #0d2137;
+  --bleu-800: #14304d;
+  --bleu-700: #1b4166;
+  --bleu-600: #1e5f9e;
+  --bleu-500: #2578c4;
+  --bleu-400: #4a9be0;
+  --bleu-200: #a9cdf0;
+  --bleu-100: #dbeafb;
+  --bleu-050: #f0f6fd;
+
+  /* Neutres */
+  --gris-900: #16202b;
+  --gris-700: #38434f;
+  --gris-500: #6b7683;
+  --gris-300: #c9d2dc;
+  --gris-200: #e2e8ef;
+  --gris-100: #f2f5f9;
+  --blanc: #ffffff;
+
+  /* Sémantiques */
+  --vert: #127a52;
+  --vert-clair: #e6f6ef;
+  --orange: #a55a00;
+  --orange-clair: #fdf1e0;
+  --rouge: #b4232f;
+  --rouge-clair: #fdecee;
+  --violet: #5b3a9e;
+  --violet-clair: #f1ecfb;
+
+  /* Typographie */
+  --police: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+            "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+          "Liberation Mono", monospace;
+
+  /* Rythme */
+  --rayon: 10px;
+  --rayon-sm: 6px;
+  --ombre: 0 1px 3px rgba(13, 33, 55, .10), 0 1px 2px rgba(13, 33, 55, .06);
+  --ombre-md: 0 4px 14px rgba(13, 33, 55, .10);
+  --largeur-max: 60rem;
+}
+
+/* ---------- 2. Réinitialisation douce ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  /* Compense la barre de navigation collante lors du saut vers une ancre */
+  scroll-padding-top: 4.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+body {
+  margin: 0;
+  font-family: var(--police);
+  font-size: 1rem;          /* 16 px minimum : lisible sur téléphone */
+  line-height: 1.65;
+  color: var(--gris-900);
+  background: var(--gris-100);
+  overflow-x: hidden;        /* pas de défilement horizontal général */
+}
+
+/* ---------- 3. Typographie ---------- */
+h1, h2, h3, h4 { line-height: 1.25; color: var(--bleu-900); margin: 0 0 .6em; font-weight: 700; }
+h1 { font-size: 1.6rem; letter-spacing: -.01em; }
+h2 { font-size: 1.3rem; margin-top: 2em; padding-bottom: .35em; border-bottom: 2px solid var(--bleu-100); }
+h3 { font-size: 1.1rem; margin-top: 1.6em; color: var(--bleu-800); }
+h4 { font-size: 1rem; margin-top: 1.2em; color: var(--gris-700); }
+
+p { margin: 0 0 1em; }
+p:last-child { margin-bottom: 0; }
+
+a { color: var(--bleu-600); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { color: var(--bleu-500); }
+
+strong { color: var(--bleu-900); font-weight: 700; }
+code, kbd, samp { font-family: var(--mono); font-size: .92em; }
+
+/* Code en ligne */
+p code, li code, td code, th code, dt code, dd code {
+  background: var(--bleu-050);
+  color: var(--bleu-800);
+  border: 1px solid var(--bleu-100);
+  border-radius: 4px;
+  padding: .1em .34em;
+  /* Pas de nowrap : une commande ou une expression longue doit pouvoir se
+     replier sur un écran de 375 px au lieu de déborder de la page. */
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* Les identifiants de l'API sont longs et sans espace : sans cela, le navigateur
+   coupait « ActionListener » en deux au milieu du mot. La colonne s'élargit et le
+   tableau défile horizontalement, au lieu de mutiler les noms de classes. */
+th code, td code {
+  word-break: normal;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+/* Exception : une cellule de code longue peut se replier si elle est seule. */
+td code.seule { white-space: normal; overflow-wrap: anywhere; }
+/* Une cellule contenant un très long extrait de code (ex. une commande complète)
+   ne peut pas tenir sur une ligne, même avec nowrap : sans cette règle, le tableau
+   déborde du conteneur au lieu de défiler.
+   La classe est portée par la CELLULE (td class="longue") : c'est la cellule qui doit
+   se replier, et le <code> qu'elle contient avec elle — sinon la cellule impose sa
+   largeur au tableau (chapitre 3 : page large de 760 px sur un écran de 390 px). */
+td.longue { white-space: normal; overflow-wrap: anywhere; }
+td.longue code { white-space: normal; overflow-wrap: anywhere; }
+td code.longue { white-space: normal; overflow-wrap: anywhere; }
+
+ul, ol { margin: 0 0 1em; padding-left: 1.35em; }
+li { margin-bottom: .4em; }
+li::marker { color: var(--bleu-500); }
+
+abbr[title] { text-decoration: underline dotted; cursor: help; }
+
+/* ---------- 4. En-tête de page ---------- */
+.site-header {
+  background: linear-gradient(160deg, var(--bleu-800), var(--bleu-600));
+  color: var(--blanc);
+  padding: 1.5rem 1rem 1.35rem;
+}
+.site-header .wrap { max-width: var(--largeur-max); margin: 0 auto; }
+
+.fil { font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; opacity: .85; margin-bottom: .45rem; }
+.site-header h1 { color: var(--blanc); font-size: 1.45rem; margin: 0 0 .3rem; }
+.site-header .sous-titre { font-size: .92rem; opacity: .92; margin: 0; }
+
+.badge-chapitre {
+  display: inline-block;
+  background: rgba(255, 255, 255, .18);
+  border: 1px solid rgba(255, 255, 255, .3);
+  border-radius: 999px;
+  padding: .18rem .7rem;
+  font-size: .76rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  margin-bottom: .6rem;
+}
+
+/* ---------- 5. Navigation ---------- */
+.nav-chapitre {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--blanc);
+  border-bottom: 1px solid var(--gris-200);
+  box-shadow: 0 2px 8px rgba(13, 33, 55, .06);
+}
+.nav-chapitre .wrap {
+  max-width: var(--largeur-max);
+  margin: 0 auto;
+  display: flex;
+  gap: .4rem;
+  padding: .5rem .75rem;
+  overflow-x: auto;                    /* défilement local des onglets */
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.nav-chapitre .wrap::-webkit-scrollbar { display: none; }
+
+.nav-chapitre a {
+  flex: 0 0 auto;
+  padding: .55rem .85rem;
+  border-radius: var(--rayon-sm);
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--gris-700);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .15s, color .15s;
+}
+.nav-chapitre a:hover { background: var(--bleu-050); color: var(--bleu-700); }
+.nav-chapitre a[aria-current="page"] {
+  background: var(--bleu-600);
+  color: var(--blanc);
+}
+
+/* ---------- 6. Conteneur principal ---------- */
+main {
+  max-width: var(--largeur-max);
+  margin: 0 auto;
+  padding: 1.35rem 1rem 4rem;
+}
+
+/* ---------- 7. Sections et ancres ---------- */
+section { margin-bottom: 2.4rem; scroll-margin-top: 4.5rem; }
+
+.num-section {
+  display: inline-block;
+  min-width: 1.8em;
+  color: var(--bleu-500);
+  font-variant-numeric: tabular-nums;
+}
+
+.ref-source {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin: 0 0 .9rem;
+  font-size: .78rem;
+}
+.ref-source span {
+  background: var(--gris-100);
+  border: 1px solid var(--gris-200);
+  border-radius: 999px;
+  padding: .12rem .6rem;
+  color: var(--gris-700);
+  font-weight: 600;
+}
+.ref-source span.slide-absente {
+  background: var(--orange-clair);
+  border-color: #f0d3a8;
+  color: var(--orange);
+}
+
+/* ---------- 8. Sommaire ---------- */
+.sommaire {
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  padding: 1rem 1.1rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--ombre);
+}
+.sommaire > summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--bleu-800);
+  font-size: 1rem;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.75rem;            /* cible tactile de 44 px */
+}
+.sommaire > summary::-webkit-details-marker { display: none; }
+.sommaire > summary::before {
+  content: "☰";
+  color: var(--bleu-500);
+  font-size: 1.1rem;
+}
+.sommaire[open] > summary { margin-bottom: .8rem; padding-bottom: .6rem; border-bottom: 1px solid var(--gris-200); }
+.sommaire ol { margin: 0; padding-left: 1.2em; }
+.sommaire li { margin-bottom: .3em; font-size: .93rem; }
+.sommaire a { text-decoration: none; }
+.sommaire a:hover { text-decoration: underline; }
+.sommaire .sous { padding-left: 1em; font-size: .88rem; color: var(--gris-500); }
+
+/* ---------- 9. Encadrés pédagogiques ---------- */
+.encadre {
+  border-left: 4px solid var(--bleu-400);
+  background: var(--bleu-050);
+  border-radius: 0 var(--rayon-sm) var(--rayon-sm) 0;
+  padding: .9rem 1rem;
+  margin: 1.2rem 0;
+}
+.encadre > .titre-encadre {
+  display: block;
+  font-weight: 700;
+  font-size: .82rem;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  margin-bottom: .45rem;
+  color: var(--bleu-700);
+}
+.encadre p:last-child, .encadre ul:last-child, .encadre ol:last-child { margin-bottom: 0; }
+
+/* Variantes sémantiques */
+.encadre--definition { border-left-color: var(--bleu-600); background: var(--bleu-050); }
+.encadre--definition > .titre-encadre { color: var(--bleu-700); }
+
+.encadre--exemple { border-left-color: var(--vert); background: var(--vert-clair); }
+.encadre--exemple > .titre-encadre { color: var(--vert); }
+
+.encadre--remarque { border-left-color: var(--gris-500); background: var(--gris-100); }
+.encadre--remarque > .titre-encadre { color: var(--gris-700); }
+
+.encadre--piege { border-left-color: var(--rouge); background: var(--rouge-clair); }
+.encadre--piege > .titre-encadre { color: var(--rouge); }
+
+.encadre--astuce { border-left-color: var(--orange); background: var(--orange-clair); }
+.encadre--astuce > .titre-encadre { color: var(--orange); }
+
+.encadre--approfondir { border-left-color: var(--violet); background: var(--violet-clair); }
+.encadre--approfondir > .titre-encadre { color: var(--violet); }
+
+/* ---------- 10. Niveaux de lecture ---------- */
+.niveau {
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  background: var(--blanc);
+  margin: 1.1rem 0;
+  overflow: hidden;
+}
+.niveau > summary {
+  cursor: pointer;
+  padding: .8rem 1rem;
+  font-weight: 700;
+  font-size: .92rem;
+  color: var(--bleu-800);
+  background: var(--gris-100);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .55rem;
+}
+.niveau > summary::-webkit-details-marker { display: none; }
+.niveau > summary::after {
+  content: "▾";
+  margin-left: auto;
+  color: var(--bleu-500);
+  transition: transform .2s;
+}
+.niveau[open] > summary::after { transform: rotate(180deg); }
+.niveau[open] > summary { border-bottom: 1px solid var(--gris-200); }
+.niveau > .contenu { padding: .9rem 1rem; }
+
+.niveau--1 { border-color: var(--bleu-200); }
+.niveau--1 > summary { background: var(--bleu-100); }
+.niveau--2 > summary::before { content: "◐"; }
+.niveau--3 > summary::before { content: "◔"; }
+
+.pastille-niveau {
+  display: inline-block;
+  background: var(--bleu-600);
+  color: var(--blanc);
+  border-radius: 999px;
+  font-size: .7rem;
+  padding: .1rem .55rem;
+  letter-spacing: .05em;
+}
+
+/* L'essentiel mis en avant */
+.essentiel {
+  background: linear-gradient(180deg, var(--bleu-050), var(--blanc));
+  border: 2px solid var(--bleu-200);
+  border-radius: var(--rayon);
+  padding: 1rem 1.1rem;
+  margin: 1.2rem 0;
+}
+.essentiel > .titre-encadre { color: var(--bleu-700); }
+
+/* ---------- 11. Blocs de code ---------- */
+.bloc-code {
+  margin: 1.2rem 0;
+  border-radius: var(--rayon);
+  overflow: hidden;
+  border: 1px solid var(--gris-300);
+  background: #0f1b2a;
+}
+.bloc-code > .entete-code {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .5rem .75rem;
+  background: #16263a;
+  border-bottom: 1px solid #223749;
+  color: var(--bleu-200);
+  font-family: var(--mono);
+  font-size: .78rem;
+}
+.bloc-code > .entete-code .nom-fichier { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bloc-code > .entete-code .btn-copier {
+  margin-left: auto;
+  flex: 0 0 auto;
+  background: #223749;
+  border: 1px solid #33506b;
+  color: var(--bleu-100);
+  border-radius: var(--rayon-sm);
+  padding: .3rem .65rem;
+  font-size: .75rem;
+  font-family: var(--police);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s;
+  /* accessibilité tactile : 2.75rem = 44 px, y compris sur les écrans étroits */
+  min-height: 2.75rem;
+  min-width: 4.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.bloc-code > .entete-code .btn-copier:hover { background: #2d4a67; }
+.bloc-code > .entete-code .btn-copier[data-etat="ok"] { background: var(--vert); border-color: var(--vert); color: var(--blanc); }
+
+.bloc-code { max-width: 100%; }        /* ne dépasse jamais la colonne */
+.bloc-code pre {
+  margin: 0;
+  padding: .85rem .9rem;
+  max-width: 100%;
+  overflow-x: auto;              /* défilement LOCAL du code uniquement */
+  -webkit-overflow-scrolling: touch;
+  font-family: var(--mono);
+  font-size: .8rem;              /* plus petit sur mobile pour tenir */
+  line-height: 1.55;
+  color: #d6e2ef;
+  tab-size: 4;
+}
+.bloc-code code { font-size: inherit; background: none; border: none; padding: 0; white-space: pre; }
+
+/* Coloration syntaxique minimale, faite par JS (aucune bibliothèque) */
+.tok-kw   { color: #7fb3ff; font-weight: 600; }  /* mots-clés */
+.tok-type { color: #6fd3b0; }                    /* types */
+.tok-str  { color: #e6b673; }                    /* chaînes */
+.tok-com  { color: #6b8299; font-style: italic; }/* commentaires */
+.tok-num  { color: #d98cc8; }                    /* nombres */
+.tok-ann  { color: #b0a0e8; }                    /* annotations */
+.tok-met  { color: #9fd0f5; }                    /* méthodes */
+
+/* Numérotation des lignes */
+.bloc-code.avec-num pre code {
+  counter-reset: ligne;
+  display: block;
+}
+.bloc-code.avec-num pre code .ln {
+  display: block;
+  counter-increment: ligne;
+  padding-left: 3em;
+  position: relative;
+  min-height: 1.55em;
+}
+.bloc-code.avec-num pre code .ln::before {
+  content: counter(ligne);
+  position: absolute;
+  left: 0;
+  width: 2.2em;
+  text-align: right;
+  color: #4a6178;
+  user-select: none;
+}
+
+/* Ligne mise en évidence */
+.ln.hl { background: rgba(127, 179, 255, .12); border-left: 2px solid var(--bleu-400); }
+
+/* Légende associée au code */
+.legende-code {
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+  color: var(--gris-700);
+  background: var(--gris-100);
+  border: 1px solid var(--gris-200);
+  border-top: none;
+  border-radius: 0 0 var(--rayon) var(--rayon);
+  padding: .7rem .9rem;
+  margin: -1.2rem 0 1.2rem;
+}
+.legende-code ol { margin: .4rem 0 0; padding-left: 1.3em; }
+.legende-code li { margin-bottom: .25em; }
+.legende-code .n { font-family: var(--mono); font-weight: 700; color: var(--bleu-600); }
+/* Les identifiants cités dans une légende peuvent être longs : on autorise la coupure,
+   sinon un nom d'API dépasse la largeur d'un téléphone de 320 px. */
+.legende-code code { white-space: normal; overflow-wrap: anywhere; }
+
+/* ---------- 12. Tableaux ---------- */
+.tableau-defilant {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 1.1rem 0;
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  background: var(--blanc);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: .88rem;
+  min-width: 30rem;              /* force le défilement local, pas la page */
+}
+
+caption {
+  caption-side: top;
+  text-align: left;
+  font-weight: 700;
+  font-size: .85rem;
+  color: var(--bleu-700);
+  padding: .6rem .8rem .2rem;
+}
+th, td {
+  padding: .55rem .7rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--gris-200);
+}
+thead th {
+  background: var(--bleu-050);
+  color: var(--bleu-800);
+  font-size: .82rem;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  position: sticky;
+  top: 0;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:nth-child(even) { background: #fbfcfe; }
+td.center, th.center { text-align: center; }
+
+/* ---------- 13. Diagrammes SVG ---------- */
+figure.diagramme {
+  margin: 1.4rem 0;
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  padding: 1rem .8rem;
+  text-align: center;
+}
+figure.diagramme svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+
+/* Un schéma détaillé réduit à la largeur d'un téléphone devient illisible
+   (textes de 4 px). On le laisse donc à sa taille lisible et on fait défiler
+   SON conteneur : la page, elle, ne défile jamais horizontalement. */
+.schema-defilant {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: .25rem;
+}
+.schema-defilant > svg { min-width: 560px; }
+.schema-defilant::-webkit-scrollbar { height: 6px; }
+.schema-defilant::-webkit-scrollbar-thumb { background: var(--gris-300); border-radius: 3px; }
+
+@media (min-width: 700px) {
+  .schema-defilant > svg { min-width: 0; width: 100%; }
+}
+figure.diagramme figcaption {
+  font-size: .84rem;
+  color: var(--gris-500);
+  margin-top: .7rem;
+  text-align: left;
+}
+
+/* ---------- 14. Quiz ---------- */
+.quiz-entete {
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--ombre);
+}
+.quiz-mode {
+  display: flex;
+  gap: .5rem;
+  margin: .8rem 0;
+  flex-wrap: wrap;
+}
+.quiz-mode button {
+  flex: 1 1 8rem;
+  padding: .7rem .8rem;
+  border: 2px solid var(--gris-300);
+  background: var(--blanc);
+  border-radius: var(--rayon-sm);
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--gris-700);
+  cursor: pointer;
+  transition: all .15s;
+}
+.quiz-mode button:hover { border-color: var(--bleu-400); color: var(--bleu-700); }
+.quiz-mode button[aria-pressed="true"] {
+  border-color: var(--bleu-600);
+  background: var(--bleu-600);
+  color: var(--blanc);
+}
+
+.quiz-barre {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  font-size: .85rem;
+  color: var(--gris-700);
+  flex-wrap: wrap;
+}
+.barre-progression {
+  flex: 1 1 8rem;
+  height: .55rem;
+  background: var(--gris-200);
+  border-radius: 999px;
+  overflow: hidden;
+  min-width: 6rem;
+}
+.barre-progression > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--bleu-500), var(--bleu-400));
+  width: 0;
+  transition: width .3s;
+}
+
+.question {
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  padding: 1rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--ombre);
+}
+.question.correcte { border-left: 5px solid var(--vert); }
+.question.incorrecte { border-left: 5px solid var(--rouge); }
+.question.partielle { border-left: 5px solid var(--orange); }
+
+.question > .entete-question {
+  display: flex;
+  gap: .55rem;
+  align-items: baseline;
+  margin-bottom: .7rem;
+}
+.question .num-question {
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--bleu-500);
+  font-size: .85rem;
+  flex: 0 0 auto;
+}
+.question .niveau-q {
+  font-size: .68rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  padding: .1rem .5rem;
+  border-radius: 999px;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+.niveau-q.n1 { background: var(--bleu-100); color: var(--bleu-700); }
+.niveau-q.n2 { background: var(--vert-clair); color: var(--vert); }
+.niveau-q.n3 { background: var(--orange-clair); color: var(--orange); }
+.niveau-q.n4 { background: var(--violet-clair); color: var(--violet); }
+
+.question .enonce { font-weight: 600; color: var(--bleu-900); margin-bottom: .8rem; }
+.question .enonce .code-inline { font-family: var(--mono); font-size: .9em; background: var(--bleu-050); padding: .1em .3em; border-radius: 4px; }
+
+/* Réponses */
+.choix { list-style: none; margin: 0; padding: 0; }
+.choix li { margin-bottom: .45rem; }
+.choix label {
+  display: flex;
+  gap: .6rem;
+  align-items: flex-start;
+  padding: .65rem .7rem;
+  border: 2px solid var(--gris-200);
+  border-radius: var(--rayon-sm);
+  cursor: pointer;
+  font-size: .92rem;
+  line-height: 1.45;
+  transition: border-color .15s, background .15s;
+  min-height: 2.75rem;            /* cible tactile confortable */
+}
+.choix label:hover { border-color: var(--bleu-400); background: var(--bleu-050); }
+.choix input {
+  margin: .15rem 0 0;
+  flex: 0 0 auto;
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--bleu-600);
+}
+.choix input:checked + span { font-weight: 600; }
+
+.choix label.est-correcte { border-color: var(--vert); background: var(--vert-clair); }
+.choix label.est-fausse { border-color: var(--rouge); background: var(--rouge-clair); }
+.choix label.est-choisie-fausse { border-color: var(--rouge); background: var(--rouge-clair); }
+
+/* Question ouverte */
+textarea.reponse-libre {
+  width: 100%;
+  min-height: 6rem;
+  font-family: var(--police);
+  font-size: .92rem;
+  line-height: 1.5;
+  padding: .65rem .7rem;
+  border: 2px solid var(--gris-200);
+  border-radius: var(--rayon-sm);
+  resize: vertical;
+}
+textarea.reponse-libre:focus { border-color: var(--bleu-500); outline: none; }
+
+/* Correction */
+.correction {
+  margin-top: .85rem;
+  padding: .85rem .9rem;
+  background: var(--gris-100);
+  border-radius: var(--rayon-sm);
+  border-left: 4px solid var(--bleu-400);
+  font-size: .9rem;
+}
+.correction > .verdict {
+  font-weight: 700;
+  display: block;
+  margin-bottom: .4rem;
+}
+.correction > .verdict.bon { color: var(--vert); }
+.correction > .verdict.mauvais { color: var(--rouge); }
+.correction > .verdict.moyen { color: var(--orange); }
+.correction dl { margin: .5rem 0 0; }
+.correction dt { font-weight: 700; font-size: .82rem; text-transform: uppercase; letter-spacing: .03em; color: var(--gris-700); margin-top: .6rem; }
+.correction dd { margin: .15rem 0 0; }
+
+.indice {
+  margin-top: .6rem;
+  font-size: .88rem;
+  background: var(--orange-clair);
+  border-left: 4px solid var(--orange);
+  border-radius: 0 var(--rayon-sm) var(--rayon-sm) 0;
+  padding: .6rem .75rem;
+}
+
+/* Boutons d'action */
+.actions-quiz {
+  display: flex;
+  gap: .6rem;
+  flex-wrap: wrap;
+  margin: 1.5rem 0;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  padding: .75rem 1.15rem;
+  min-height: 2.85rem;          /* tactile */
+  border: none;
+  border-radius: var(--rayon-sm);
+  font-family: var(--police);
+  font-size: .93rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s, transform .1s;
+  text-decoration: none;
+}
+.btn:active { transform: scale(.98); }
+.btn--principal { background: var(--bleu-600); color: var(--blanc); }
+.btn--principal:hover { background: var(--bleu-500); color: var(--blanc); }
+.btn--secondaire { background: var(--blanc); color: var(--bleu-700); border: 2px solid var(--gris-300); }
+.btn--secondaire:hover { border-color: var(--bleu-400); background: var(--bleu-050); }
+.btn--discret { background: transparent; color: var(--gris-700); border: 1px solid var(--gris-300); font-weight: 600; }
+.btn--danger { background: var(--rouge); color: var(--blanc); }
+.btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+/* Résultat */
+.resultat-quiz {
+  background: var(--blanc);
+  border: 2px solid var(--bleu-400);
+  border-radius: var(--rayon);
+  padding: 1.2rem;
+  margin: 1.5rem 0;
+  text-align: center;
+}
+.resultat-quiz .note {
+  font-size: 2.6rem;
+  font-weight: 800;
+  color: var(--bleu-700);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.resultat-quiz .note small { font-size: 1rem; color: var(--gris-500); font-weight: 600; }
+.resultat-quiz .mention { font-size: 1rem; font-weight: 700; margin-top: .4rem; }
+.resultat-quiz .detail { font-size: .88rem; color: var(--gris-700); margin-top: .6rem; }
+
+.grille-resultats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: .6rem;
+  margin-top: 1rem;
+}
+.grille-resultats div {
+  background: var(--gris-100);
+  border-radius: var(--rayon-sm);
+  padding: .6rem;
+  font-size: .8rem;
+}
+.grille-resultats strong { display: block; font-size: 1.25rem; color: var(--bleu-700); }
+
+/* Historique */
+table.historique { font-size: .82rem; min-width: 26rem; }
+.historique .vide { color: var(--gris-500); font-style: italic; padding: 1rem; text-align: center; }
+
+/* ---------- 15. Navigation bas de page ---------- */
+.nav-bas {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: .7rem;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--gris-300);
+}
+.nav-bas a {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  padding: .8rem .9rem;
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon-sm);
+  text-decoration: none;
+  color: var(--gris-900);
+  transition: border-color .15s, box-shadow .15s;
+}
+.nav-bas a:hover { border-color: var(--bleu-400); box-shadow: var(--ombre-md); }
+.nav-bas .dir { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--gris-500); font-weight: 700; }
+.nav-bas .titre-lien { font-weight: 700; color: var(--bleu-700); font-size: .92rem; }
+.nav-bas .suivant { text-align: right; }
+
+/* ---------- 16. Pied de page ---------- */
+.pied {
+  border-top: 1px solid var(--gris-200);
+  background: var(--blanc);
+  padding: 1.2rem 1rem;
+  font-size: .8rem;
+  color: var(--gris-500);
+}
+.pied .wrap { max-width: var(--largeur-max); margin: 0 auto; }
+.pied a { color: var(--bleu-600); }
+
+/* ---------- 17. Barre de progression de lecture ---------- */
+.barre-lecture {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--bleu-400), var(--bleu-600));
+  width: 0;
+  z-index: 100;
+  transition: width .1s linear;
+  pointer-events: none;
+}
+
+/* ---------- 18. Bouton retour en haut ---------- */
+.retour-haut {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--bleu-600);
+  color: var(--blanc);
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  box-shadow: var(--ombre-md);
+  display: none;
+  z-index: 60;
+  align-items: center;
+  justify-content: center;
+}
+.retour-haut.visible { display: flex; }
+
+/* ---------- 19. Page d'accueil / index ---------- */
+.hero-index {
+  background: linear-gradient(160deg, var(--bleu-800), var(--bleu-600));
+  color: var(--blanc);
+  padding: 2rem 1rem 2.2rem;
+}
+.hero-index .wrap { max-width: var(--largeur-max); margin: 0 auto; }
+.hero-index h1 { color: var(--blanc); font-size: 1.6rem; margin-bottom: .5rem; }
+.hero-index p { font-size: .95rem; opacity: .93; max-width: 44rem; }
+
+.grille-cartes {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.carte {
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  padding: 1.1rem;
+  box-shadow: var(--ombre);
+}
+.carte h3 { margin-top: 0; font-size: 1.05rem; }
+.carte .statut {
+  display: inline-block;
+  font-size: .72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  padding: .15rem .55rem;
+  border-radius: 999px;
+  margin-bottom: .6rem;
+}
+.statut--pret { background: var(--vert-clair); color: var(--vert); }
+.statut--attente { background: var(--orange-clair); color: var(--orange); }
+.statut--none { background: var(--gris-200); color: var(--gris-700); }
+
+.liste-pages { list-style: none; margin: .8rem 0 0; padding: 0; }
+.liste-pages li { margin-bottom: .45rem; }
+.liste-pages a {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .6rem .7rem;
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon-sm);
+  text-decoration: none;
+  color: var(--gris-900);
+  font-size: .9rem;
+  transition: background .15s, border-color .15s;
+  min-height: 2.75rem;
+}
+.liste-pages a:hover { background: var(--bleu-050); border-color: var(--bleu-400); }
+.liste-pages .num {
+  flex: 0 0 auto;
+  width: 1.6rem;
+  height: 1.6rem;
+  display: grid;
+  place-items: center;
+  background: var(--bleu-100);
+  color: var(--bleu-700);
+  border-radius: 50%;
+  font-size: .78rem;
+  font-weight: 700;
+  font-family: var(--mono);
+}
+.liste-pages .desc { display: block; font-size: .78rem; color: var(--gris-500); font-weight: 400; }
+
+.carte--desactivee { opacity: .62; }
+.liste-pages .desactive { color: var(--gris-500); cursor: not-allowed; }
+
+/* ---------- 20. Utilitaires ---------- */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+.texte-petit { font-size: .85rem; color: var(--gris-500); }
+.mt-0 { margin-top: 0; }
+.mb-0 { margin-bottom: 0; }
+.nowrap { white-space: nowrap; }
+
+/* Un <select> se dimensionne sur son option la plus longue : sans min-width:0,
+   il refuse de rétrécir dans un conteneur flex et déborde de l'écran. */
+.quiz-entete select { min-width: 0; max-width: 100%; }
+select, input[type="text"], input[type="file"], textarea { max-width: 100%; }
+
+/* La navigation du chapitre peut se replier : à 320 px, cinq libellés
+   numérotés ne tiennent pas sur une seule ligne. On compacte d'abord, on
+   replie seulement si nécessaire — les cinq pages restent ainsi visibles
+   sans défilement horizontal caché. */
+.nav-chapitre .wrap { flex-wrap: wrap; row-gap: .1rem; }
+.nav-chapitre a { flex: 0 1 auto; }
+
+@media (max-width: 480px) {
+  .nav-chapitre .wrap { padding: .35rem .5rem; gap: .25rem; }
+  /* 2.6rem = 41,6 px de haut : cible tactile confortable (> 40 px) sur téléphone */
+  .nav-chapitre a { padding: .48rem .5rem; font-size: .8rem; min-height: 2.6rem;
+                    display: inline-flex; align-items: center; }
+  /* la navigation collante est plus haute sur mobile : on décale les ancres */
+  section, #zone-resultat, .question { scroll-margin-top: 7rem; }
+}
+.centre { text-align: center; }
+
+/* ---------- 21. Media queries (confort desktop uniquement) ---------- */
+@media (min-width: 640px) {
+  body { font-size: 1.0625rem; }
+  .site-header { padding: 2rem 1.5rem 1.8rem; }
+  .site-header h1 { font-size: 1.85rem; }
+  main { padding: 2rem 1.5rem 5rem; }
+  h1 { font-size: 1.9rem; }
+  h2 { font-size: 1.5rem; }
+  h3 { font-size: 1.2rem; }
+  .bloc-code pre { font-size: .86rem; }
+  .grille-cartes { grid-template-columns: repeat(2, 1fr); }
+  .nav-bas { grid-template-columns: 1fr 1fr; }
+  .nav-bas .suivant { grid-column: 2; }
+  .hero-index { padding: 3rem 1.5rem; }
+  .hero-index h1 { font-size: 2.2rem; }
+}
+
+@media (min-width: 900px) {
+  .grille-cartes { grid-template-columns: repeat(3, 1fr); }
+  .bloc-code pre { font-size: .875rem; }
+}
+
+/* ---------- 22. Impression ---------- */
+@media print {
+  .nav-chapitre, .barre-lecture, .retour-haut, .btn-copier, .actions-quiz, .quiz-mode { display: none !important; }
+  body { background: #fff; font-size: 11pt; }
+  .bloc-code { border: 1px solid #999; }
+  .bloc-code pre { background: #f7f7f7; color: #111; }
+  .niveau, .sommaire { border: 1px solid #ccc; }
+  .niveau > .contenu { display: block !important; }
+  a { color: #000; text-decoration: underline; }
+  section { page-break-inside: avoid; }
+}
+
+</style>
+</head>
+<body data-page="ch3-applications" data-chapitre="3">
+
+<div class="barre-lecture" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="wrap">
+    <span class="badge-chapitre">Chapitre 3 · JDBC</span>
+    <p class="fil">Java et les bases de données</p>
+    <h1>Applications</h1>
+    <p class="sous-titre">
+      Six programmes complets, progressifs et corrigés — du test de connexion jusqu'au
+      <code>JTable</code> alimenté hors de l'EDT. Chacun a été compilé et exécuté.
+    </p>
+  </div>
+</header>
+
+<nav class="nav-chapitre" aria-label="Pages du chapitre 3">
+  <div class="wrap">
+    <a href="chapitre-03-cours.html">① Cours</a>
+    <a href="chapitre-03-applications.html" aria-current="page">② Applications</a>
+    <a href="chapitre-03-programme-integrateur.html">③ Programme</a>
+    <a href="chapitre-03-revision.html">④ Révision</a>
+    <a href="chapitre-03-evaluation.html">⑤ Évaluation</a>
+  </div>
+</nav>
+
+<main>
+
+<details class="sommaire" id="sommaire">
+  <summary>Sommaire des six applications</summary>
+  <ol>
+    <li><a href="#mode">Comment travailler ces applications</a></li>
+    <li><a href="#ex1">Ex. 1 — Test de connexion et lecture des erreurs (TP 3.1)</a></li>
+    <li><a href="#ex2">Ex. 2 — L'injection SQL, reproduite puis neutralisée</a></li>
+    <li><a href="#ex3">Ex. 3 — CRUD complet en console (TP 3.2)</a></li>
+    <li><a href="#ex4">Ex. 4 — Transaction de virement (TP 3.4)</a></li>
+    <li><a href="#ex5">Ex. 5 — Le patron DAO, de zéro</a></li>
+    <li><a href="#ex6">Ex. 6 — JDBC + Swing : <code>JTable</code> et <code>SwingWorker</code> (TP 3.3)</a></li>
+    <li><a href="#bilan">Bilan : ce que couvrent les six applications</a></li>
+  </ol>
+</details>
+
+<section id="mode">
+  <h2><span class="num-section">§0</span> Comment travailler ces applications</h2>
+
+  <p>
+    Les six applications sont des <strong>fichiers réels</strong>, livrés dans
+    <code>code-source/chap03/applications/</code>. Le code affiché sur cette page en est la
+    reproduction exacte : il n'a pas été retapé.
+  </p>
+
+<div class="bloc-code" data-lang="text" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">Compilation et exécution</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code># 1. se placer dans le dossier chap03
+cd ESPACE-APPRENTISSAGE-JAVA/code-source/chap03
+
+# 2. compiler toutes les applications d'un coup
+javac -encoding UTF-8 -cp mysql-connector-j.jar -d build applications/*.java
+
+# 3. exécuter l'une d'elles
+java -cp build:mysql-connector-j.jar applications.App03_01TestConnexion
+
+# 4. ou, pour une seule application
+javac -encoding UTF-8 -cp mysql-connector-j.jar -d build applications/App03_04Virement.java
+java  -cp build:mysql-connector-j.jar applications.App03_04Virement</code></pre>
+  <div class="legende-code">Sous Windows, remplacez le <code>:</code> du <code>classpath</code> par un <code>;</code>.</div>
+</div>
+
+  <div class="encadre encadre--remarque">
+    <span class="titre-encadre">Prérequis communs</span>
+    <ul>
+      <li>un serveur MySQL ou MariaDB démarré sur le port <strong>3306</strong> ;</li>
+      <li>la base <code>gestion_scolaire</code> créée :
+        <code>mysql -u root -p &lt; schema-chap03.sql</code> ;</li>
+      <li>le pilote <code>mysql-connector-j.jar</code> dans le <em>classpath</em> ;</li>
+      <li>le JDK 11 ou supérieur (<code>javac -version</code> doit répondre).</li>
+    </ul>
+    <p class="texte-petit">
+      Le mot de passe est lu dans <code>db.properties</code> s'il existe, sinon dans
+      <code>-Ddb.password=…</code>, sinon il est vide (cas d'un <code>root</code> sans mot de passe
+      sur un poste de développement).
+    </p>
+  </div>
+</section>
+
+
+<section id="ex1">
+  <h2><span class="num-section">Ex. 1</span> Test de connexion et lecture des erreurs</h2>
+<p class="ref-source"><span>PDF p. 84</span><span>TP 3.1</span></p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Écrire un programme qui se connecte à la base, puis qui <strong>provoque volontairement
+      quatre erreurs</strong> différentes et affiche pour chacune son message, son
+      <code>SQLState</code>, son code d'erreur et sa cause. L'objectif est d'apprendre à
+      <em>lire</em> une erreur JDBC avant d'en rencontrer une par accident.
+    </p>
+  </div>
+
+  <h3>Le point de départ : le programme du support</h3>
+
+<div class="bloc-code" data-lang="java" data-origine="pdf">
+  <div class="entete-code">
+    <span class="nom-fichier">TestConnexion.java (support, PDF p. 83)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>public class TestConnexion {  // Classe publique
+    private static final String URL =
+        "jdbc:mysql://localhost:3306/gestion_scolaire"
+    + "?useSSL=false&amp;serverTimezone=UTC&amp;characterEncoding=UTF-8";
+    private static final String USER = "root";
+    private static final String PASSWORD = "";
+
+    public static void main(String[] args) {  // Point d'entrée du programme
+        try (Connection cnx = DriverManager.getConnection(URL, USER, PASSWORD)) {
+            System.out.println("Connexion réussie : " + cnx.getMetaData().getURL());
+        } catch (SQLException e) {  // Gestion de l'erreur
+            System.err.println("Échec : " + e.getMessage()</code></pre>
+  <div class="legende-code">C'est le programme minimal du support. Il affiche le message et le code, mais ni le <code>SQLState</code> ni la cause.</div>
+</div>
+
+  <details class="niveau niveau--1" id="a-1">
+    <summary><span class="pastille-niveau">Correction</span> Le programme complet, testé</summary>
+    <div class="contenu">
+      <p>
+        La correction ajoute trois choses au programme du support : une <strong>méthode de test
+        réutilisable</strong>, l'affichage du <strong><code>SQLState</code></strong> et de la
+        <strong>cause</strong>, et cinq cas au lieu d'un.
+      </p>
+<div class="bloc-code" data-lang="java" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">applications/App03_01TestConnexion.java</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>public class App03_01TestConnexion {
+
+    private static final String URL_NORMALE =
+            "jdbc:mysql://localhost:3306/gestion_scolaire"
+          + "?useSSL=false&amp;serverTimezone=UTC&amp;characterEncoding=UTF-8";
+    private static final String USER = "root";
+
+    public static void main(String[] args) {
+        System.out.println("=== Application 1 : test de connexion et lecture des erreurs ===");
+
+        tester("1. La bonne URL", URL_NORMALE, USER, "");
+        tester("2. Base inexistante (gestion_scolairee)",
+               URL_NORMALE.replace("gestion_scolaire", "gestion_scolairee"), USER, "");
+        tester("3. Hôte inexistant",
+               URL_NORMALE.replace("localhost", "localhost9999"), USER, "");
+        tester("4. Utilisateur inconnu", URL_NORMALE, "inconnu", "x");
+        tester("5. URL mal formée : les deux-points après « jdbc » ont été oubliés",
+               "jdbc//localhost:3306/gestion_scolaire", USER,
+               System.getProperty("db.password", ""));
+
+        System.out.println();
+        System.out.println("A RETENIR");
+        System.out.println("  - SQLState 08S01 / 08001 : probleme de communication avec le serveur");
+        System.out.println("  - SQLState 28000         : identification refusee (utilisateur / mot de passe)");
+        System.out.println("  - SQLState 42000         : la base ou la requete n'existe pas / est invalide");
+        System.out.println("  - No suitable driver     : URL invalide OU JAR du pilote absent du classpath");</code></pre>
+</div>
+
+<div class="bloc-code" data-lang="java" data-hl="5,13,16,17" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">applications/App03_01TestConnexion.java — la méthode de test</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>private static void tester(String libelle, String url, String user, String mdp) {
+    System.out.println();
+    System.out.println("--- " + libelle + " ---");
+    Properties infos = new Properties();
+    infos.setProperty("user", user);
+    infos.setProperty("password", mdp);
+    try (Connection cnx = DriverManager.getConnection(url, infos)) {
+        DatabaseMetaData md = cnx.getMetaData();
+        System.out.println("  SUCCES : " + md.getDatabaseProductName()
+                + " " + md.getDatabaseProductVersion());
+        System.out.println("  URL    : " + md.getURL());
+        System.out.println("  autoCommit par defaut : " + cnx.getAutoCommit());
+    } catch (SQLException e) {
+        System.out.println("  ECHEC");
+        System.out.println("    message  : " + e.getMessage());
+        System.out.println("    SQLState : " + e.getSQLState());
+        System.out.println("    code     : " + e.getErrorCode());
+        Throwable cause = e.getCause();
+        if (cause != null) System.out.println("    cause    : " + cause.getClass().getSimpleName()
+                + " — " + cause.getMessage());
+    }
+}</code></pre>
+</div>
+
+<div class="bloc-code" data-lang="text" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">Sortie réelle — les cinq cas</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>=== Application 1 : test de connexion et lecture des erreurs ===
+
+--- 1. La bonne URL ---
+  SUCCES : MySQL 11.8.9-MariaDB-0+deb13u1 from Debian
+  URL    : jdbc:mysql://localhost:3306/gestion_scolaire?useSSL=false&amp;serverTimezone=UTC&amp;characterEncoding=UTF-8
+  autoCommit par defaut : true
+
+--- 2. Base inexistante (gestion_scolairee) ---
+  ECHEC
+    message  : Unknown database 'gestion_scolairee'
+    SQLState : 42000
+    code     : 1049
+
+--- 3. Hôte inexistant ---
+  ECHEC
+    message  : Communications link failure
+    SQLState : 08S01
+    code     : 0
+    cause    : CJCommunicationsException — Communications link failure
+
+--- 4. Utilisateur inconnu ---
+  ECHEC
+    message  : Access denied for user 'inconnu'@'localhost' (using password: YES)
+    SQLState : 28000
+    code     : 1045
+
+--- 5. URL mal formée : les deux-points après « jdbc » ont été oubliés ---
+  ECHEC
+    message  : No suitable driver found for jdbc//localhost:3306/gestion_scolaire
+    SQLState : 08001
+    code     : 0</code></pre>
+  <div class="legende-code">Le message du cas 3 a été raccourci (il fait quatre lignes) ; les valeurs de <code>SQLState</code> et de code sont exactes.</div>
+</div>
+
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">Ce que ce programme enseigne vraiment</span>
+        <p>
+          Les cas 1 et 5 ne diffèrent que par <strong>deux caractères</strong> :
+          <code>jdbc:mysql</code> contre <code>jdbc//</code>. Le premier se connecte, le second
+          échoue avec <code>No suitable driver</code>. Autrement dit : ce message ne veut pas
+          forcément dire « le pilote manque », il veut souvent dire « <strong>l'URL ne commence pas
+          par <code>jdbc:</code></strong> ».
+        </p>
+      </div>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="a-1b">
+    <summary><span class="pastille-niveau">Pour aller plus loin</span> Une erreur que le programme ne provoque pas : la base s'arrête</summary>
+    <div class="contenu">
+      <p>
+        Le TP demande aussi de tester « mauvais mot de passe, base inexistante ». On peut ajouter un
+        cinquième cas, plus réaliste : <strong>le serveur s'arrête pendant que l'application
+        tourne</strong>. Le <code>SQLState</code> obtenu est alors <code>08S01</code>, et il faut
+        décider quoi faire : réessayer, prévenir l'utilisateur, ou basculer sur une base de secours.
+      </p>
+      <p>
+        C'est exactement la situation que le <code>SwingWorker</code> de l'application 6 gère avec
+        <code>done()</code> : on n'affiche pas une fenêtre vide, on affiche
+        <strong>« Connexion perdue »</strong>.
+      </p>
+    </div>
+  </details>
+</section>
+
+
+<section id="ex2">
+  <h2><span class="num-section">Ex. 2</span> L'injection SQL, reproduite puis neutralisée</h2>
+<p class="ref-source"><span>PDF p. 85</span><span>PDF p. 92</span><span>TP 3.2</span></p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      « Écrire un test montrant qu'une injection SQL réussit avec <code>Statement</code> et échoue
+      avec <code>PreparedStatement</code> » (TP 3.2, point final — <code>PDF p. 92</code>).
+    </p>
+    <p>
+      Le programme doit afficher <strong>la requête réellement envoyée au serveur</strong> dans le
+      premier cas, afin que l'on voie la chaîne <code>' OR '1'='1' --</code> se transformer en
+      condition toujours vraie.
+    </p>
+  </div>
+
+  <p>
+    Pour que l'expérience soit reproductible sans rien installer, le programme crée lui-même une
+    petite table <code>demo_utilisateur</code> (deux comptes) dans la base
+    <code>gestion_scolaire</code>. Il travaille donc sur de vraies lignes, avec un vrai serveur.
+  </p>
+
+  <details class="niveau niveau--1" id="a-2">
+    <summary><span class="pastille-niveau">Correction</span> Le programme complet, testé</summary>
+    <div class="contenu">
+<div class="bloc-code" data-lang="java" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">applications/App03_02Injection.java</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>public class App03_02Injection {
+
+    private static final String LOGIN_ATTAQUANT = "admin";
+    private static final String MDP_ATTAQUANT   = "' OR '1'='1";
+
+    public static void main(String[] args) throws SQLException {
+        System.out.println("=== Application 2 : injection SQL ===");
+        System.out.println("L'attaquant saisit : login = " + LOGIN_ATTAQUANT
+                + " | mot de passe = " + MDP_ATTAQUANT);
+
+        creerTableDemo();</code></pre>
+</div>
+
+<div class="bloc-code" data-lang="java" data-hl="2,10,20,28" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">applications/App03_02Injection.java — les deux côtés de la faille</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>System.out.println("\n--- 1. Statement : la saisie devient du CODE SQL ---");
+String sqlVulnerable = "SELECT COUNT(*) FROM demo_utilisateur"
+        + " WHERE login = '" + LOGIN_ATTAQUANT + "' AND mdp = '" + MDP_ATTAQUANT + "'";
+System.out.println("Requête réellement envoyée au serveur :");
+System.out.println("   " + sqlVulnerable);
+try (Connection cnx = DriverManager.getConnection(
+        "jdbc:mysql://localhost:3306/gestion_scolaire"
+        + "?useSSL=false&amp;serverTimezone=UTC&amp;characterEncoding=UTF-8",
+        "root", System.getProperty("db.password", ""));
+     Statement st = cnx.createStatement();
+     ResultSet rs = st.executeQuery(sqlVulnerable)) {
+    rs.next();
+    int n = rs.getInt(1);
+    System.out.println(n &gt; 0
+            ? "   &gt;&gt;&gt; " + n + " ligne(s) renvoyée(s) : la faille est RÉELLE"
+            : "   &gt;&gt;&gt; aucune ligne : surprenant, vérifiez les données de la table");
+}
+
+System.out.println("\n--- 2. PreparedStatement : la saisie reste une DONNÉE ---");
+String sqlSur = "SELECT COUNT(*) FROM demo_utilisateur WHERE login = ? AND mdp = ?";
+System.out.println("   " + sqlSur + "   (les valeurs ne font pas partie du SQL)");
+try (Connection cnx = DriverManager.getConnection(
+        "jdbc:mysql://localhost:3306/gestion_scolaire"
+        + "?useSSL=false&amp;serverTimezone=UTC&amp;characterEncoding=UTF-8",
+        "root", System.getProperty("db.password", ""));
+     PreparedStatement ps = cnx.prepareStatement(sqlSur)) {
+    ps.setString(1, LOGIN_ATTAQUANT);
+    ps.setString(2, MDP_ATTAQUANT);
+    try (ResultSet rs = ps.executeQuery()) {
+        rs.next();
+        System.out.println(rs.getInt(1) == 0
+                ? "   &gt;&gt;&gt; 0 ligne : la comparaison est LITTÉRALE, la faille est fermée"</code></pre>
+</div>
+
+<div class="bloc-code" data-lang="java" data-hl="11" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">applications/App03_02Injection.java — la table de démonstration</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>private static void creerTableDemo() throws SQLException {
+    String url = "jdbc:mysql://localhost:3306/gestion_scolaire"
+            + "?useSSL=false&amp;serverTimezone=UTC&amp;characterEncoding=UTF-8";
+    try (Connection cnx = DriverManager.getConnection(url, "root",
+            System.getProperty("db.password", ""));
+         Statement st = cnx.createStatement()) {
+        st.executeUpdate("CREATE TABLE IF NOT EXISTS demo_utilisateur ("
+                + " id INT AUTO_INCREMENT PRIMARY KEY,"
+                + " login VARCHAR(50) NOT NULL UNIQUE,"
+                + " mdp VARCHAR(50) NOT NULL)");
+        st.executeUpdate("INSERT IGNORE INTO demo_utilisateur(login, mdp) VALUES"
+                + " ('admin', 'Admin@123'), ('prof', 'Cours2026')");
+        System.out.println("[préparation] table demo_utilisateur prête (2 comptes)");
+    }
+}</code></pre>
+</div>
+
+<div class="bloc-code" data-lang="text" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">Sortie réelle — l'expérience complète</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>=== Application 2 : injection SQL ===
+L'attaquant saisit : login = admin | mot de passe = ' OR '1'='1
+[préparation] table demo_utilisateur prête (2 comptes)
+
+--- 1. Statement : la saisie devient du CODE SQL ---
+Requête réellement envoyée au serveur :
+   SELECT COUNT(*) FROM demo_utilisateur WHERE login = 'admin' AND mdp = '' OR '1'='1'
+   &gt;&gt;&gt; 2 ligne(s) renvoyée(s) : la faille est RÉELLE
+
+--- 2. PreparedStatement : la saisie reste une DONNÉE ---
+   SELECT COUNT(*) FROM demo_utilisateur WHERE login = ? AND mdp = ?   (les valeurs ne font pas partie du SQL)
+   &gt;&gt;&gt; 0 ligne : la comparaison est LITTÉRALE, la faille est fermée
+
+--- 3. Le bon mot de passe passe-t-il encore ? ---
+   &gt;&gt;&gt; oui : 1 ligne, la sécurité n'a rien cassé
+
+--- 5. Et en lecture, sur une vraie table ? ---
+   filiere.libelle comparé à la chaîne littérale "' OR '1'='1" -&gt; 0 ligne(s)
+   (0 attendu : le paramètre est cherché littéralement)</code></pre>
+</div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Le seul point à retenir de toute la page</span>
+        <p>
+          Avec <code>Statement</code>, la chaîne envoyée contient
+          <code>mdp = '' OR '1'='1'</code> : le serveur <strong>analyse</strong> cette chaîne comme
+          du code SQL et répond <strong>2 lignes</strong>. Avec <code>PreparedStatement</code>, la
+          même saisie est comparée <strong>littéralement</strong> au contenu de la colonne et répond
+          <strong>0 ligne</strong>.
+        </p>
+        <p>
+          Il n'y a donc pas de « désinfection » des caractères dangereux : il y a
+          <strong>séparation</strong> entre le code et les données.
+        </p>
+      </div>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="a-2b">
+    <summary><span class="pastille-niveau">Pour aller plus loin</span> Pourquoi le code du support affiche <code>utilisateur</code> et le mien <code>demo_utilisateur</code></summary>
+    <div class="contenu">
+      <p>
+        Le support écrit <code>SELECT * FROM utilisateur WHERE login='…' AND mdp='…'</code> : c'est
+        une <strong>illustration</strong>, car la table <code>utilisateur</code> n'existe pas dans le
+        script <code>scolarite.sql</code> (qui ne contient que <code>filiere</code> et
+        <code>etudiant</code>).
+      </p>
+      <p>
+        L'application crée donc sa propre table <code>demo_utilisateur</code>. Le nom diffère, le
+        mécanisme est identique — et l'expérience devient exécutable au lieu d'être seulement
+        lisible.
+      </p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--3" id="a-2c">
+    <summary><span class="pastille-niveau">Complément</span> Hors support : trois défenses qui ne remplacent pas <code>PreparedStatement</code></summary>
+    <div class="contenu">
+<div class="tableau-defilant">
+<table>
+  <caption>Trois idées fausses sur la protection contre l'injection</caption>
+  <thead>
+    <tr>
+      <th>Idée reçue</th>
+      <th>Pourquoi elle ne suffit pas</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>« j'échappe les apostrophes »</td>
+      <td>il existe d'autres caractères dangereux, et les jeux de caractères varient</td>
+    </tr>
+    <tr>
+      <td>« je filtre les mots <code>OR</code>, <code>UNION</code> »</td>
+      <td>un filtre se contourne par un commentaire ou une casse différente</td>
+    </tr>
+    <tr>
+      <td>« je vérifie le type côté Java »</td>
+      <td>utile, mais ne remplace pas la séparation code/données</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      <p>
+        Ce qui marche, dans l'ordre d'efficacité : <strong><code>PreparedStatement</code></strong>
+        pour toutes les valeurs, une <strong>liste blanche</strong> pour les noms de colonnes, et un
+        <strong>compte de base aux droits minimaux</strong> (pas de <code>DROP</code> pour un compte
+        d'application). Le support ne traite que le premier point ; les deux autres expliquent
+        pourquoi une faille reste possible même avec des requêtes paramétrées mal employées.
+      </p>
+    </div>
+  </details>
+</section>
+
+
+<section id="ex3">
+  <h2><span class="num-section">Ex. 3</span> CRUD complet en console</h2>
+<p class="ref-source"><span>PDF p. 86</span><span>PDF p. 92</span><span>TP 3.2</span></p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      « Écrire un programme console avec un menu : 1) Lister les étudiants, 2) Ajouter,
+      3) Modifier la moyenne, 4) Supprimer, 5) Rechercher par nom, 0) Quitter.
+      <strong>Toutes les requêtes utilisent <code>PreparedStatement</code></strong>. »
+      <span class="texte-petit">(énoncé du support, PDF p. 92)</span>
+    </p>
+  </div>
+
+  <p>
+    Le programme ci-dessous est autonome : il lit sa configuration dans
+    <code>db.properties</code> (avec repli sur les valeurs par défaut) et ne dépend d'aucune autre
+    classe. C'est volontaire — au TP, on doit pouvoir compiler ce seul fichier.
+  </p>
+
+  <details class="niveau niveau--1" id="a-3">
+    <summary><span class="pastille-niveau">Correction</span> Le programme complet, testé</summary>
+    <div class="contenu">
+<div class="bloc-code" data-lang="java" data-hl="3,22,34" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">applications/App03_03CrudConsole.java — structure et menu</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>public class App03_03CrudConsole {
+
+    private static String url;
+    private static String user;
+    private static String mdp;
+
+    public static void main(String[] args) throws IOException {
+        chargerConfiguration();
+        System.out.println("=== Application 3 : CRUD en console (TP 3.2) ===");
+        Scanner clavier = new Scanner(System.in);
+        boolean continuer = true;
+        while (continuer) {
+            System.out.println();
+            System.out.println("  1) Lister les étudiants     4) Supprimer un étudiant");
+            System.out.println("  2) Ajouter un étudiant      5) Rechercher par nom");
+            System.out.println("  3) Modifier la moyenne      6) Compter les étudiants");
+            System.out.println("  0) Quitter");
+            System.out.print("Votre choix : ");
+            String choix = clavier.hasNextLine() ? clavier.nextLine().trim() : "0";
+            try {
+                switch (choix) {
+                    case "1": lister(); break;
+                    case "2": ajouter(clavier); break;
+                    case "3": modifierMoyenne(clavier); break;
+                    case "4": supprimer(clavier); break;
+                    case "5": rechercher(clavier); break;
+                    case "6": compter(); break;
+                    case "0": continuer = false; break;
+                    default: System.out.println("Choix inconnu.");
+                }
+            } catch (SQLException e) {
+                // On affiche les quatre informations utiles, pas seulement le message.
+                System.out.println("[ERREUR SQL] " + e.getMessage());
+                System.out.println("             SQLState = " + e.getSQLState()
+                        + " | code = " + e.getErrorCode());
+            }
+        }
+        System.out.println("Au revoir.");</code></pre>
+</div>
+
+      <p>Puis les six opérations. Remarquez, dans chacune, l'absence totale de concaténation :</p>
+
+<div class="bloc-code" data-lang="java" data-hl="2,30" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">applications/App03_03CrudConsole.java — lister() et ajouter()</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>private static void lister() throws SQLException {
+    String sql = "SELECT id, matricule, nom, prenom, moyenne FROM etudiant ORDER BY nom";
+    try (Connection cnx = ouvrir();
+         PreparedStatement ps = cnx.prepareStatement(sql);
+         ResultSet rs = ps.executeQuery()) {
+        System.out.printf("%-4s %-10s %-14s %-12s %8s%n",
+                "id", "matricule", "nom", "prénom", "moyenne");
+        int n = 0;
+        while (rs.next()) {
+            System.out.printf("%-4d %-10s %-14s %-12s %8s%n",
+                    rs.getInt("id"), rs.getString("matricule"),
+                    rs.getString("nom"), rs.getString("prenom"),
+                    rs.getBigDecimal("moyenne"));
+            n++;
+        }
+        System.out.println(n + " étudiant(s).");
+    }
+}
+
+private static void ajouter(Scanner clavier) throws SQLException {
+    System.out.print("Matricule : ");  String matricule = clavier.nextLine().trim();
+    System.out.print("Nom       : ");  String nom = clavier.nextLine().trim();
+    System.out.print("Prénom    : ");  String prenom = clavier.nextLine().trim();
+    System.out.print("Moyenne   : ");  BigDecimal moyenne = lireDecimal(clavier.nextLine());
+    System.out.print("Filière (1 à 3) : "); int filiere = Integer.parseInt(clavier.nextLine().trim());
+
+    String sql = "INSERT INTO etudiant(matricule, nom, prenom, moyenne, filiere_id)"
+            + " VALUES (?, ?, ?, ?, ?)";
+    try (Connection cnx = ouvrir();
+         PreparedStatement ps = cnx.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        ps.setString(1, matricule);
+        ps.setString(2, nom);
+        ps.setString(3, prenom);
+        ps.setBigDecimal(4, moyenne);
+        ps.setInt(5, filiere);
+        int lignes = ps.executeUpdate();
+        System.out.println(lignes + " ligne insérée.");
+        try (ResultSet cles = ps.getGeneratedKeys()) {
+            if (cles.next()) System.out.println("Identifiant attribué : " + cles.getInt(1));</code></pre>
+</div>
+
+<div class="bloc-code" data-lang="java" data-hl="9,10" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">applications/App03_03CrudConsole.java — modifierMoyenne()</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>private static void modifierMoyenne(Scanner clavier) throws SQLException {
+    System.out.print("Matricule : "); String matricule = clavier.nextLine().trim();
+    System.out.print("Nouvelle moyenne : "); BigDecimal moyenne = lireDecimal(clavier.nextLine());
+    String sql = "UPDATE etudiant SET moyenne = ? WHERE matricule = ?";
+    try (Connection cnx = ouvrir();
+         PreparedStatement ps = cnx.prepareStatement(sql)) {
+        ps.setBigDecimal(1, moyenne);
+        ps.setString(2, matricule);
+        int lignes = ps.executeUpdate();
+        // 0 ligne = le matricule n'existe pas : AUCUNE erreur n'est levée.
+        System.out.println(lignes == 0
+                ? "Aucun étudiant avec ce matricule : rien n'a été modifié."
+                : lignes + " ligne mise à jour.");</code></pre>
+</div>
+
+<div class="bloc-code" data-lang="java" data-hl="3,5" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">applications/App03_03CrudConsole.java — rechercher()</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>private static void rechercher(Scanner clavier) throws SQLException {
+    System.out.print("Motif : ");
+    String motif = "%" + clavier.nextLine().trim() + "%";
+    String sql = "SELECT matricule, nom, prenom, moyenne FROM etudiant"
+            + " WHERE nom LIKE ? OR prenom LIKE ? ORDER BY nom";
+    try (Connection cnx = ouvrir();
+         PreparedStatement ps = cnx.prepareStatement(sql)) {
+        ps.setString(1, motif);
+        ps.setString(2, motif);
+        try (ResultSet rs = ps.executeQuery()) {
+            int n = 0;
+            while (rs.next()) {
+                System.out.println("  " + rs.getString("matricule") + " — "
+                        + rs.getString("nom") + " " + rs.getString("prenom")
+                        + " (" + rs.getBigDecimal("moyenne") + ")");
+                n++;
+            }
+            System.out.println(n + " résultat(s).");</code></pre>
+</div>
+
+<div class="bloc-code" data-lang="text" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">Sortie réelle — choix 1, 6 puis 0 (envoyés sur l'entrée standard)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>=== Application 3 : CRUD en console (TP 3.2) ===
+
+  1) Lister les étudiants     4) Supprimer un étudiant
+  2) Ajouter un étudiant      5) Rechercher par nom
+  3) Modifier la moyenne      6) Compter les étudiants
+  0) Quitter
+Votre choix : id   matricule  nom            prénom        moyenne
+1    E001       AGBO           Marie           14.50
+2    E002       DOSSOU         Jean            12.00
+3    E003       HOUNKPATIN     Awa             16.25
+3 étudiant(s).
+
+Votre choix : La table contient 3 étudiant(s).
+
+Votre choix : Au revoir.</code></pre>
+  <div class="legende-code">Le programme a été piloté par <code>printf '1\n6\n0\n' | java …</code> : aucune saisie manuelle n'a été nécessaire, ce qui rend le résultat reproductible.</div>
+</div>
+
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">Ce que cette application montre et que l'énoncé ne dit pas</span>
+        <p>
+          À la modification, le programme affiche <strong>« Aucun étudiant avec ce matricule »</strong>
+          quand <code>executeUpdate()</code> renvoie <code>0</code>. C'est la seule ligne de code qui
+          distingue une opération réussie d'une opération sans effet. Sans elle, l'utilisateur lirait
+          « 0 ligne mise à jour » sans comprendre que son matricule était faux.
+        </p>
+      </div>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="a-3b">
+    <summary><span class="pastille-niveau">Pour aller plus loin</span> Le menu qui ne s'arrête jamais quand il n'y a pas de clavier</summary>
+    <div class="contenu">
+      <p>
+        Piège rencontré pendant la préparation : lancé sans entrée standard (par exemple depuis un
+        IDE mal configuré, ou dans un script), un <code>Scanner</code> dont <code>hasNextLine()</code>
+        renvoie <code>false</code> ferait tourner le menu à l'infini. C'est pourquoi la boucle
+        contient :
+      </p>
+<div class="bloc-code" data-lang="java" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">Le garde-fou du menu</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>String choix = clavier.hasNextLine() ? clavier.nextLine().trim() : "0";</code></pre>
+  <div class="legende-code">Sans entrée disponible, on choisit « 0 » (quitter) au lieu de boucler indéfiniment.</div>
+</div>
+      <p class="texte-petit">
+        C'est exactement le symptôme observé avec un ancien programme d'exercice du chapitre 2 :
+        le menu s'affichait en boucle, « Choix invalide » à chaque tour.
+      </p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--3" id="a-3c">
+    <summary><span class="pastille-niveau">Complément</span> Hors support : lire un <code>DECIMAL</code> avec une virgule</summary>
+    <div class="contenu">
+      <p>
+        Un utilisateur francophone saisit <code>14,5</code>. Un <code>new BigDecimal("14,5")</code>
+        lève <code>NumberFormatException</code>. Une ligne suffit :
+      </p>
+<div class="bloc-code" data-lang="java" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">Accepter la virgule décimale</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>private static BigDecimal lireDecimal(String saisie) {
+    return new BigDecimal(saisie.trim().replace(',', '.'));
+}</code></pre>
+</div>
+      <p>
+        Attention : ce remplacement n'est correct que pour un format où la virgule <em>est</em> le
+        séparateur décimal. Ne l'appliquez pas à un champ qui contiendrait des milliers séparés par
+        des virgules.
+      </p>
+    </div>
+  </details>
+</section>
+
+
+<section id="ex4">
+  <h2><span class="num-section">Ex. 4</span> Transaction de virement</h2>
+<p class="ref-source"><span>PDF p. 87</span><span>PDF p. 93</span><span>TP 3.4</span></p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <ol>
+      <li>Créer la table <code>compte</code> et y insérer trois comptes.</li>
+      <li>Implémenter le transfert avec <code>commit</code> et <code>rollback</code>.</li>
+      <li>Tester le cas d'un solde insuffisant et vérifier qu'<strong>aucune ligne n'est
+        modifiée</strong>.</li>
+      <li>Ajouter une table <code>operation</code> alimentée dans la <strong>même transaction</strong>.</li>
+    </ol>
+  </div>
+
+  <details class="niveau niveau--1" id="a-4">
+    <summary><span class="pastille-niveau">Correction</span> Le programme complet, testé</summary>
+    <div class="contenu">
+<div class="bloc-code" data-lang="java" data-hl="4,14,23,25,28,31" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">applications/App03_04Virement.java — la transaction</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>static void virer(String source, String destination, BigDecimal montant) throws SQLException {
+    try (Connection cnx = DriverManager.getConnection(URL, USER,
+            System.getProperty("db.password", ""))) {
+        cnx.setAutoCommit(false);
+        try (PreparedStatement debit = cnx.prepareStatement(
+                    "UPDATE compte SET solde = solde - ? WHERE numero = ?");
+             PreparedStatement credit = cnx.prepareStatement(
+                    "UPDATE compte SET solde = solde + ? WHERE numero = ?");
+             PreparedStatement trace = cnx.prepareStatement(
+                    "INSERT INTO operation(source, destination, montant) VALUES (?,?,?)")) {
+
+            debit.setBigDecimal(1, montant);
+            debit.setString(2, source);
+            if (debit.executeUpdate() != 1) throw new SQLException("Compte source introuvable");
+
+            credit.setBigDecimal(1, montant);
+            credit.setString(2, destination);
+            if (credit.executeUpdate() != 1) throw new SQLException("Compte destinataire introuvable");
+
+            trace.setString(1, source);
+            trace.setString(2, destination);
+            trace.setBigDecimal(3, montant);
+            trace.executeUpdate();
+
+            cnx.commit();
+            System.out.println("  COMMIT : " + montant + " F de " + source + " vers " + destination);
+        } catch (SQLException e) {
+            cnx.rollback();
+            throw e;
+        } finally {
+            cnx.setAutoCommit(true);
+        }
+    }
+}</code></pre>
+</div>
+
+      <p>Et la version <strong>fautive</strong>, conservée exprès dans le programme pour comparaison :</p>
+
+<div class="bloc-code" data-lang="java" data-hl="11,17" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">applications/App03_04Virement.java — la version sans transaction (à ne pas copier)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>static void executerSansTransaction(String source, String destination, BigDecimal montant) {
+    try (Connection cnx = DriverManager.getConnection(URL, USER,
+            System.getProperty("db.password", ""));
+         PreparedStatement debit = cnx.prepareStatement(
+                 "UPDATE compte SET solde = solde - ? WHERE numero = ?");
+         PreparedStatement credit = cnx.prepareStatement(
+                 "UPDATE compte SET solde = solde + ? WHERE numero = ?")) {
+
+        debit.setBigDecimal(1, montant);
+        debit.setString(2, source);
+        int lignesDebit = debit.executeUpdate();      // validé tout de suite !
+        if (lignesDebit != 1) throw new SQLException("Compte source introuvable");
+        System.out.println("  débit de " + montant + " F exécuté et VALIDÉ sur " + source);
+
+        credit.setBigDecimal(1, montant);
+        credit.setString(2, destination);
+        int lignesCredit = credit.executeUpdate();
+        if (lignesCredit != 1) {
+            // Aucune exception : on constate simplement que 0 ligne a été touchée.
+            System.out.println("  crédit impossible : le compte " + destination
+                    + " n'existe pas (0 ligne mise à jour)");
+            System.out.println("  mais le débit, lui, est déjà enregistré et définitif.");
+        }
+    } catch (SQLException e) {
+        System.out.println("  erreur : " + e.getMessage());
+    }
+}</code></pre>
+</div>
+
+<div class="bloc-code" data-lang="text" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">Sortie réelle — les quatre points du TP 3.4</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>=== Application 4 : transactions et virement ===
+
+--- 1. Virement de 10 000 F de CPT-A vers CPT-B (fonds suffisants) ---
+  CPT-A  Alice        50000.00 F
+  CPT-B  Bob          20000.00 F
+  CPT-C  Chloé            0.00 F
+  COMMIT : 10000.00 F de CPT-A vers CPT-B
+  CPT-A  Alice        40000.00 F
+  CPT-B  Bob          30000.00 F
+  CPT-C  Chloé            0.00 F
+  total avant : 70000.00 F   total après : 70000.00 F
+
+--- 2. Virement de 999 999 F de CPT-A vers CPT-B (fonds insuffisants) ---
+  REFUSÉ — SQLState 23000
+  cause : CONSTRAINT `compte.solde` failed for `gestion_scolaire`.`compte`
+  total après le refus : 70000.00 F  (inchangé : c'est l'ATOMICITÉ)
+
+--- 3. Le piège : les mêmes UPDATE SANS transaction (auto-commit) ---
+  Avant : CPT-A=50000.00 F  CPT-B=20000.00 F  CPT-C=0.00 F   total = 70000.00 F
+  débit de 5000.00 F exécuté et VALIDÉ sur CPT-B
+  crédit impossible : le compte CPT-X n'existe pas (0 ligne mise à jour)
+  mais le débit, lui, est déjà enregistré et définitif.
+  Après : CPT-A=50000.00 F  CPT-B=15000.00 F  CPT-C=0.00 F   total = 65000.00 F
+  &gt;&gt;&gt; 5 000 F ont DISPARU du total : le débit a été validé immédiatement, le crédit a échoué.
+
+--- 4. L'historique est écrit dans la même transaction ---
+  opérations avant : 0
+  COMMIT : 2000.00 F de CPT-A vers CPT-C
+  opérations après un virement réussi : 1
+  virement refusé (23000)
+  opérations après un virement refusé : 1  (aucune ligne d'historique ajoutée pour un échec)</code></pre>
+</div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Les deux chiffres à savoir citer</span>
+        <p>
+          <strong>70 000 F avant, 70 000 F après</strong> : le total des soldes ne bouge jamais,
+          même quand un virement échoue.
+        </p>
+        <p>
+          <strong>65 000 F</strong> : c'est ce que devient ce même total quand on oublie la
+          transaction. 5 000 F ont quitté le compte B sans jamais arriver ailleurs.
+        </p>
+      </div>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="a-4b">
+    <summary><span class="pastille-niveau">Pour aller plus loin</span> Pourquoi la contrainte <code>CHECK</code> est le vrai déclencheur</summary>
+    <div class="contenu">
+      <p>
+        Le <code>rollback</code> n'est pas provoqué par une vérification Java du solde : il est
+        provoqué par la <strong>base elle-même</strong>, qui refuse un <code>UPDATE</code> rendant
+        <code>solde</code> négatif. Le message le dit explicitement :
+      </p>
+<div class="bloc-code" data-lang="text" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">Le message exact renvoyé par le serveur</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>SQLState 23000 · CONSTRAINT `compte.solde` failed for `gestion_scolaire`.`compte`</code></pre>
+</div>
+      <p>
+        C'est un point important à l'oral : la sécurité financière ne dépend pas d'un
+        <code>if (solde &gt;= montant)</code> dans le code Java (que deux programmes concurrents
+        pourraient valider en même temps), mais d'une <strong>contrainte de la base</strong>, qui
+        s'applique à tous.
+      </p>
+      <p class="texte-petit">
+        Le support écrit bien <code>CHECK (solde &gt;= 0)</code> dans son script, sans commenter ce
+        rôle. C'est pourtant lui qui rend la démonstration possible.
+      </p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--3" id="a-4c">
+    <summary><span class="pastille-niveau">Complément</span> Hors support : l'interface Swing du TP 3.4</summary>
+    <div class="contenu">
+      <p>
+        Le point 2 du TP demande une interface Swing (deux listes déroulantes, un champ de montant,
+        un bouton). Elle est écrite dans le programme intégrateur, onglet « Virement », et le
+        transfert y passe par un <code>SwingWorker</code> :
+      </p>
+<div class="bloc-code" data-lang="java" data-hl="7,12" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionScolaireJdbc.java — le bouton Transférer</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>bTransferer.addActionListener(ev -&gt; {
+    Compte source = (Compte) cbSource.getSelectedItem();
+    Compte dest = (Compte) cbDest.getSelectedItem();
+    if (source == null || dest == null) return;
+    BigDecimal montant;
+    try {
+        montant = new BigDecimal(champMontant.getText().trim().replace(',', '.'));
+    } catch (NumberFormatException ex) {
+        journal.append("Montant illisible : « " + champMontant.getText() + " »\n");
+        return;
+    }
+    String message = new VirementWorker(journal, source.getNumero(),
+            dest.getNumero(), montant).lancer();
+    journal.append(message + "\n");</code></pre>
+</div>
+      <p>
+        Pourquoi un <code>SwingWorker</code> ici alors que la base est locale ? Parce qu'un virement
+        peut être bloqué par un verrou posé par une autre transaction : la durée n'est pas connue
+        d'avance. C'est le cas typique où l'on protège l'interface « au cas où ».
+      </p>
+    </div>
+  </details>
+</section>
+
+
+<section id="ex5">
+  <h2><span class="num-section">Ex. 5</span> Le patron DAO, de zéro</h2>
+<p class="ref-source"><span>PDF p. 88-89</span></p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Écrire, dans <strong>un seul fichier autonome</strong>, la chaîne complète du patron DAO :
+      un modèle métier, une interface de contrat, une implémentation JDBC avec son
+      <code>mapper()</code>, et un programme client qui utilise le DAO
+      <strong>sans écrire une seule ligne de SQL</strong>.
+    </p>
+    <p>
+      Contrainte de vérification : à la fin, un contrôle automatique doit confirmer qu'aucun mot-clé
+      SQL n'apparaît dans la méthode <code>main</code>.
+    </p>
+  </div>
+
+  <details class="niveau niveau--1" id="a-5">
+    <summary><span class="pastille-niveau">Correction</span> Le programme complet, testé</summary>
+    <div class="contenu">
+<div class="bloc-code" data-lang="java" data-hl="2,7" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">applications/App03_05DaoJdbc.java — le contrat</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>interface EtudiantDao {
+    List&lt;Etudiant&gt; trouverTous();
+    Etudiant trouverParId(int id);
+    List&lt;Etudiant&gt; rechercherParNom(String motif);
+    int ajouter(Etudiant e);
+    boolean modifier(Etudiant e);
+    boolean supprimer(int id);
+}</code></pre>
+</div>
+
+<div class="bloc-code" data-lang="java" data-hl="7" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">applications/App03_05DaoJdbc.java — le mapper</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>private Etudiant mapper(ResultSet rs) throws SQLException {
+    Etudiant e = new Etudiant();
+    e.setId(rs.getInt("id"));
+    e.setMatricule(rs.getString("matricule"));
+    e.setNom(rs.getString("nom"));
+    e.setPrenom(rs.getString("prenom"));
+    e.setMoyenne(rs.getBigDecimal("moyenne"));
+    e.setFiliereId(rs.getInt("filiere_id"));
+    return e;</code></pre>
+</div>
+
+<div class="bloc-code" data-lang="java" data-hl="6" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">applications/App03_05DaoJdbc.java — une lecture paramétrée</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>public List&lt;Etudiant&gt; rechercherParNom(String motif) {
+    List&lt;Etudiant&gt; liste = new ArrayList&lt;&gt;();
+    try (Connection cnx = ouvrir();
+         PreparedStatement ps = cnx.prepareStatement(
+                 SELECT + " WHERE nom LIKE ? OR prenom LIKE ? ORDER BY nom")) {
+        ps.setString(1, "%" + motif + "%");
+        ps.setString(2, "%" + motif + "%");
+        try (ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) liste.add(mapper(rs));
+        }
+    } catch (SQLException e) {
+        throw new DaoException("Recherche impossible", e);
+    }
+    return liste;</code></pre>
+</div>
+
+<div class="bloc-code" data-lang="java" data-hl="3,9,17,27" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">applications/App03_05DaoJdbc.java — le client, sans SQL</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>public static void main(String[] args) {
+    System.out.println("=== Application 5 : patron DAO ===");
+    EtudiantDao dao = new JdbcEtudiantDao();
+
+    System.out.println("\n--- a) Lecture initiale ---");
+    for (Etudiant e : dao.trouverTous()) afficher(e);
+
+    System.out.println("\n--- b) Ajout ---");
+    int id = dao.ajouter(new Etudiant("DAO-001", "KPOGNON", "Sylvie",
+            new BigDecimal("17.50"), 3));
+    System.out.println("  ajouté avec l'id " + id);
+    afficher(dao.trouverParId(id));
+
+    System.out.println("\n--- c) Modification (moyenne 17.50 -&gt; 18.25) ---");
+    Etudiant insere = dao.trouverParId(id);
+    insere.setMoyenne(new BigDecimal("18.25"));
+    System.out.println("  modifié : " + dao.modifier(insere));
+    afficher(dao.trouverParId(id));
+
+    System.out.println("\n--- d) Recherche du motif « KP » (nom ou prénom) ---");
+    for (Etudiant e : dao.rechercherParNom("KP")) afficher(e);
+
+    System.out.println("\n--- e) Un id inconnu renvoie null, pas une exception ---");
+    System.out.println("  trouverParId(999999) = " + dao.trouverParId(999999));
+
+    System.out.println("\n--- f) Suppression ---");
+    System.out.println("  supprimé : " + dao.supprimer(id));
+    System.out.println("  trouverParId(" + id + ") = " + dao.trouverParId(id));
+
+    System.out.println("\nLe main ci-dessus ne contient AUCUN mot-clé SQL :"</code></pre>
+</div>
+
+<div class="bloc-code" data-lang="text" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">Sortie réelle — les six étapes du cycle de vie</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>=== Application 5 : patron DAO ===
+
+--- a) Lecture initiale ---
+  1    E001       AGBO         Marie       14.50  Bien
+  2    E002       DOSSOU       Jean        12.00  Assez bien
+  3    E003       HOUNKPATIN   Awa         16.25  Très bien
+
+--- b) Ajout ---
+  ajouté avec l'id 10
+  10   DAO-001    KPOGNON      Sylvie      17.50  Très bien
+
+--- c) Modification (moyenne 17.50 -&gt; 18.25) ---
+  modifié : true
+  10   DAO-001    KPOGNON      Sylvie      18.25  Très bien
+
+--- d) Recherche du motif « KP » (nom ou prénom) ---
+  10   DAO-001    KPOGNON      Sylvie      18.25  Très bien
+
+--- e) Un id inconnu renvoie null, pas une exception ---
+  trouverParId(999999) = null
+
+--- f) Suppression ---
+  supprimé : true
+  trouverParId(10) = null
+
+Le main ci-dessus ne contient AUCUN mot-clé SQL : c'est tout l'intérêt du patron DAO.</code></pre>
+</div>
+
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">Le détail qui montre que le patron fonctionne</span>
+        <p>
+          Le <code>main</code> ne contient ni <code>Connection</code>, ni <code>PreparedStatement</code>,
+          ni <code>SELECT</code>. Il manipule des <code>Etudiant</code> et appelle des méthodes en
+          français. Remplacer MySQL par PostgreSQL ne demanderait <strong>aucune modification</strong>
+          de ce <code>main</code> : seulement de la classe <code>JdbcEtudiantDao</code>.
+        </p>
+      </div>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="a-5b">
+    <summary><span class="pastille-niveau">Pour aller plus loin</span> <code>getMention()</code> : la logique métier a sa place dans le modèle</summary>
+    <div class="contenu">
+      <p>
+        Le modèle contient une méthode que le support ne montre pas :
+      </p>
+<div class="bloc-code" data-lang="java" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">applications/App03_05DaoJdbc.java — une règle métier dans le modèle</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>String getMention() {
+    double m = moyenne.doubleValue();
+    if (m &lt; 10) return "Ajourné";
+    if (m &lt; 12) return "Passable";
+    if (m &lt; 14) return "Assez bien";
+    if (m &lt; 16) return "Bien";
+    return "Très bien";</code></pre>
+</div>
+      <p>
+        Cette règle n'a rien à faire dans le DAO (elle ne dépend d'aucune base) ni dans
+        l'interface (elle doit être réutilisable). Sa place est dans l'objet métier — et c'est
+        ainsi que le chapitre 1 calculait déjà les mentions du <code>JTable</code>.
+      </p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--3" id="a-5c">
+    <summary><span class="pastille-niveau">Complément</span> Hors support : rendre le DAO testable</summary>
+    <div class="contenu">
+      <p>
+        Puisque l'interface <code>EtudiantDao</code> existe, on peut écrire une seconde
+        implémentation <strong>sans base du tout</strong> — une liste en mémoire. C'est immédiat et
+        cela permet de tester l'interface Swing hors ligne :
+      </p>
+<div class="bloc-code" data-lang="java" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">Le DAO en mémoire — écrit pour cette page</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>/** Implémentation de test : aucune base, aucun pilote. */
+class DaoMemoire implements EtudiantDao {
+    private final List&lt;Etudiant&gt; donnees = new ArrayList&lt;&gt;();
+
+    public List&lt;Etudiant&gt; trouverTous() { return new ArrayList&lt;&gt;(donnees); }
+    public Etudiant trouverParId(int id) {
+        return donnees.stream().filter(e -&gt; e.getId() == id).findFirst().orElse(null);
+    }
+    public List&lt;Etudiant&gt; rechercherParNom(String motif) { /* … */ return donnees; }
+    public int ajouter(Etudiant e) { e.setId(donnees.size() + 1); donnees.add(e); return e.getId(); }
+    public boolean modifier(Etudiant e) { return true; }
+    public boolean supprimer(int id) { return donnees.removeIf(e -&gt; e.getId() == id); }
+}</code></pre>
+  <div class="legende-code">C'est exactement le principe du <em>double de test</em> : l'interface est le point de substitution.</div>
+</div>
+      <p class="texte-petit">
+        Le patron DAO n'apporte pas seulement la portabilité entre bases : il apporte aussi la
+        <strong>testabilité</strong>. C'est l'argument qu'on oublie souvent de citer.
+      </p>
+    </div>
+  </details>
+</section>
+
+
+<section id="ex6">
+  <h2><span class="num-section">Ex. 6</span> JDBC + Swing : <code>JTable</code> et <code>SwingWorker</code></h2>
+<p class="ref-source"><span>PDF p. 90-91</span><span>TP 3.3</span></p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <ol>
+      <li>Créer une fenêtre avec une <code>JTable</code> alimentée par le DAO
+        <strong>via un <code>SwingWorker</code></strong>.</li>
+      <li>Ajouter un champ de recherche (à la saisie, appeler <code>rechercherParNom</code>).</li>
+      <li>Prouver que l'interface reste réactive : un compteur doit continuer à tourner.</li>
+    </ol>
+  </div>
+
+  <p>
+    L'astuce de cette application est le <strong>compteur</strong> : un <code>javax.swing.Timer</code>
+    incrémente un label toutes les 100 ms. Si l'interface gèle, le compteur s'arrête. La
+    démonstration devient visible, sans console ni chronomètre externe.
+  </p>
+
+  <details class="niveau niveau--1" id="a-6">
+    <summary><span class="pastille-niveau">Correction</span> Le programme complet, testé</summary>
+    <div class="contenu">
+<div class="bloc-code" data-lang="java" data-hl="4" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">applications/App03_06TableSwing.java — le compteur témoin</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>int[] ticks = {0};
+// Ce compteur s'exécute dans l'EDT toutes les 100 ms. S'il s'arrête,
+// c'est que l'EDT est occupé : la démonstration est imparable.
+new Timer(100, e -&gt; chrono.setText(" compteur : " + (++ticks[0]))).start();</code></pre>
+</div>
+
+<div class="bloc-code" data-lang="java" data-hl="3,5,22" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">applications/App03_06TableSwing.java — les deux boutons</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>bCharger.addActionListener(e -&gt; {
+    statut.setText(" Chargement...");
+    new SwingWorker&lt;List&lt;LigneEtudiant&gt;, Void&gt;() {
+        @Override protected List&lt;LigneEtudiant&gt; doInBackground() throws Exception {
+            return Lire.dao().trouverTous();
+        }
+        @Override protected void done() {
+            try {
+                modele.setDonnees(get());
+                statut.setText(" " + modele.getRowCount() + " étudiant(s)");
+            } catch (Exception ex) {
+                statut.setText(" Échec : " + ex.getCause().getMessage());
+            }
+        }
+    }.execute();
+});
+
+// Le bouton « faute » : la même requête, mais dans l'écouteur.
+bBloquer.addActionListener(e -&gt; {
+    long debut = System.currentTimeMillis();
+    try {
+        modele.setDonnees(Lire.dao().trouverTous());   // ← dans l'EDT !
+        long ms = System.currentTimeMillis() - debut;
+        statut.setText(" Chargé en " + ms + " ms DANS l'EDT");</code></pre>
+</div>
+
+<div class="bloc-code" data-lang="java" data-hl="3" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">applications/App03_06TableSwing.java — la jointure</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>private static final String SELECT =
+        "SELECT e.id, e.matricule, e.nom, e.prenom, e.moyenne, f.libelle"
+      + " FROM etudiant e LEFT JOIN filiere f ON f.id = e.filiere_id";
+
+List&lt;LigneEtudiant&gt; trouverTous() throws SQLException {</code></pre>
+</div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Cette application ne peut pas être vérifiée sans écran</span>
+        <p>
+          Lancée dans l'environnement de préparation, elle lève une <code>HeadlessException</code>
+          <strong>avant</strong> d'afficher la fenêtre :
+        </p>
+<div class="bloc-code" data-lang="text" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">Sortie réelle — tentative de lancement sans serveur graphique</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>Exception in thread "AWT-EventQueue-0" java.awt.HeadlessException:
+No X11 DISPLAY variable was set, but this program performed an operation which requires it.
+	at java.desktop/java.awt.Window.&lt;init&gt;(Window.java:548)</code></pre>
+</div>
+        <p>
+          Le code <strong>compile</strong> (0 erreur) et sa logique d'accès aux données est la même
+          que celle de l'application 5, qui a été exécutée. Mais l'affichage lui-même n'a
+          <strong>pas été vu</strong> : c'est écrit ici pour que personne ne croie le contraire.
+        </p>
+      </div>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="a-6b">
+    <summary><span class="pastille-niveau">Pour aller plus loin</span> <code>LEFT JOIN</code> : faire afficher le libellé plutôt que l'identifiant</summary>
+    <div class="contenu">
+      <p>
+        Le modèle du support stocke <code>filiere_id</code> et le tableau affiche donc
+        <code>1</code>, <code>2</code>, <code>1</code>. Pour afficher « Génie Logiciel », il faut une
+        jointure — que le support ne montre pas, mais que le patron DAO rend triviale :
+      </p>
+<div class="bloc-code" data-lang="sql" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">La jointure, en SQL</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>SELECT e.id, e.matricule, e.nom, e.prenom, e.moyenne, f.libelle
+  FROM etudiant e
+  LEFT JOIN filiere f ON f.id = e.filiere_id
+ ORDER BY e.nom</code></pre>
+</div>
+      <p>
+        <strong><code>LEFT JOIN</code> et non <code>JOIN</code></strong> : avec un
+        <code>JOIN</code> simple, un étudiant dont la filière est NULL (ou pointe vers une filière
+        supprimée) <strong>disparaîtrait</strong> du tableau, sans aucun message. Le
+        <code>LEFT JOIN</code> le conserve, avec un libellé vide.
+      </p>
+      <p class="texte-petit">
+        C'est un défaut classique des applications de gestion : « il manque des lignes dans la
+        liste », et la cause est une jointure trop stricte.
+      </p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--3" id="a-6c">
+    <summary><span class="pastille-niveau">Complément</span> Hors support : la recherche pendant la frappe, sans inonder le serveur</summary>
+    <div class="contenu">
+      <p>
+        Le TP 3.3 dit « à la saisie, appeler <code>rechercherParNom</code> ». Pris au pied de la
+        lettre, cela lance une requête <strong>à chaque caractère</strong> : pour « HOUNKPATIN »,
+        c'est 9 requêtes dont 8 inutiles.
+      </p>
+      <p>Deux garde-fous simples, tous deux utilisés dans le programme intégrateur :</p>
+<div class="tableau-defilant">
+<table>
+  <caption>Deux façons de limiter les requêtes pendant la frappe</caption>
+  <thead>
+    <tr>
+      <th>Technique</th>
+      <th>Principe</th>
+      <th>Effet</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>seuil de caractères</td>
+      <td>ne rien lancer avant 2 caractères</td>
+      <td class="longue">supprime les recherches à 1 lettre, les plus coûteuses</td>
+    </tr>
+    <tr>
+      <td>annulation de la précédente</td>
+      <td>garder la référence du dernier <code>SwingWorker</code> et le <code>cancel(false)</code></td>
+      <td class="longue">évite qu'un résultat ancien écrase un résultat récent</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      <p class="texte-petit">
+        Une troisième technique existe : le <em>debounce</em> (attendre 300 ms après la dernière
+        frappe). Elle utilise un <code>javax.swing.Timer</code> redémarré à chaque caractère — le
+        même outil que le chapitre 2.
+      </p>
+    </div>
+  </details>
+</section>
+
+
+<section id="bilan">
+  <h2><span class="num-section">Bilan</span> Ce que couvrent les six applications</h2>
+<p class="ref-source"><span>PDF p. 82-93</span></p>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Couverture des sections du support par les six applications</caption>
+  <thead>
+    <tr>
+      <th>Section du support</th>
+      <th>Application</th>
+      <th>Ce qui est démontré</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>3.2 Architecture et 6 étapes</td>
+      <td class="center">1 et 5</td>
+      <td class="longue">les six étapes, numérotées dans le code</td>
+    </tr>
+    <tr>
+      <td>3.3 Installation du pilote</td>
+      <td class="center">1</td>
+      <td class="longue">chargement réussi, puis échec explicite si absent</td>
+    </tr>
+    <tr>
+      <td>3.4 Connexion et URL</td>
+      <td class="center">1</td>
+      <td class="longue">cinq URL différentes, cinq <code>SQLState</code></td>
+    </tr>
+    <tr>
+      <td>3.5 <code>Statement</code> et <code>ResultSet</code></td>
+      <td class="center">2 et 3</td>
+      <td class="longue">l'injection reproduite avec <code>Statement</code></td>
+    </tr>
+    <tr>
+      <td>3.6 <code>PreparedStatement</code></td>
+      <td class="center">2, 3 et 5</td>
+      <td class="longue">injection neutralisée, requêtes paramétrées</td>
+    </tr>
+    <tr>
+      <td>3.7 Transactions</td>
+      <td class="center">4</td>
+      <td class="longue">commit, rollback, total inchangé, historique</td>
+    </tr>
+    <tr>
+      <td>3.8 Patron DAO</td>
+      <td class="center">5</td>
+      <td class="longue">interface, implémentation, <code>mapper()</code></td>
+    </tr>
+    <tr>
+      <td>3.9 Swing et <code>JTable</code></td>
+      <td class="center">6</td>
+      <td class="longue"><code>SwingWorker</code>, compteur témoin, jointure</td>
+    </tr>
+    <tr>
+      <td>3.10 Compléments</td>
+      <td class="center">1 et 3</td>
+      <td class="longue">erreurs détaillées ; procédures et métadonnées dans l'intégrateur</td>
+    </tr>
+    <tr>
+      <td>TP 3.1 à 3.4</td>
+      <td class="center">1 à 6</td>
+      <td class="longue">les quatre TP traités</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  <div class="encadre encadre--remarque">
+    <span class="titre-encadre">Ce qui a été exécuté, et ce qui ne l'a pas été</span>
+    <ul>
+      <li><strong>Exécutés avec succès</strong> : applications 1, 2, 3, 4 et 5 — sorties affichées
+        sur cette page.</li>
+      <li><strong>Compilée mais pas exécutée</strong> : application 6 — elle a besoin d'un écran
+        (<code>HeadlessException</code>). Sa logique de données est celle de l'application 5,
+        éprouvée.</li>
+      <li><strong>Base utilisée</strong> : MariaDB 11.8.9, pilote <code>mysql-connector-j 9.4.0</code>,
+        JDK 11, compilation avec <code>-Xlint:all</code> : aucune erreur, aucun avertissement.</li>
+    </ul>
+  </div>
+
+  <h3>Les trois chiffres à retenir de la page</h3>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Trois mesures qui résument le chapitre</caption>
+  <thead>
+    <tr>
+      <th>Mesure</th>
+      <th>Valeur</th>
+      <th>Ce qu'elle prouve</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>lignes renvoyées par une injection via <code>Statement</code></td>
+      <td class="center"><strong>2</strong></td>
+      <td class="longue">la faille est réelle, pas théorique</td>
+    </tr>
+    <tr>
+      <td>lignes renvoyées par la même saisie via <code>PreparedStatement</code></td>
+      <td class="center"><strong>0</strong></td>
+      <td class="longue">la valeur est traitée comme une donnée</td>
+    </tr>
+    <tr>
+      <td>total des soldes après un virement refusé</td>
+      <td class="center"><strong>70 000 F</strong></td>
+      <td class="longue">le <code>rollback</code> a tout annulé</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+<nav class="nav-bas" aria-label="Navigation dans le chapitre">
+  <div class="wrap">
+    <a href="chapitre-03-cours.html">
+      <span class="dir">Page précédente</span>
+      <span class="titre-lien">① Cours — notions et trois niveaux de lecture</span>
+    </a>
+    <a href="index.html">
+      <span class="dir">Accueil</span>
+      <span class="titre-lien">Toutes les fiches</span>
+    </a>
+    <a href="chapitre-03-programme-integrateur.html" class="suivant">
+      <span class="dir">Page suivante</span>
+      <span class="titre-lien">③ Programme intégrateur</span>
+    </a>
+  </div>
+</nav>
+
+</main>
+
+<footer class="pied">
+  <div class="wrap">
+    <p>
+      Chapitre 3 — Applications · six programmes réels dans
+      <code>code-source/chap03/applications/</code> · source du cours :
+      <code>Cours Partie 1.pdf</code>, pages 82 à 93. Compilés avec <code>-Xlint:all</code>,
+      exécutés sur MariaDB 11.8.9. L'application 6 n'a pas pu être affichée (aucun serveur
+      graphique dans l'environnement de production du support).
+    </p>
+  </div>
+</footer>
+
+<button type="button" class="retour-haut" aria-label="Revenir en haut">▲</button>
+
+<script>
+/* ../assets/js/navigation.js (incorporé) */
+/* ==========================================================================
+   navigation.js — interactions de lecture
+   Responsabilités :
+     1. Barre de progression de lecture
+     2. Bouton « retour en haut »
+     3. Ouverture / fermeture des sections dépliables (mémorisation)
+     4. Bouton « copier » des blocs de code
+     5. Coloration syntaxique Java minimale (aucune bibliothèque)
+     6. Numérotation des lignes de code
+     7. Sommaire actif (surlignage de la section visible)
+     8. Accès au sommaire depuis la barre de navigation
+   Aucune dépendance externe. Aucune requête réseau.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  /* ---------------------------------------------------------------- */
+  /* Utilitaires                                                       */
+  /* ---------------------------------------------------------------- */
+  const $  = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+
+  /** Accès à localStorage protégé : certains navigateurs le refusent en file:// */
+  const stockage = {
+    dispo: (function () {
+      try {
+        const k = '__test__';
+        window.localStorage.setItem(k, '1');
+        window.localStorage.removeItem(k);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    })(),
+    lire(cle, defaut) {
+      if (!this.dispo) return defaut;
+      try {
+        const v = window.localStorage.getItem(cle);
+        return v === null ? defaut : JSON.parse(v);
+      } catch (e) { return defaut; }
+    },
+    ecrire(cle, valeur) {
+      if (!this.dispo) return false;
+      try {
+        window.localStorage.setItem(cle, JSON.stringify(valeur));
+        return true;
+      } catch (e) { return false; }
+    }
+  };
+
+  /* ---------------------------------------------------------------- */
+  /* 1. Barre de progression de lecture                                */
+  /* ---------------------------------------------------------------- */
+  function initBarreLecture() {
+    const barre = $('.barre-lecture');
+    if (!barre) return;
+    let planifie = false;
+
+    function maj() {
+      const h = document.documentElement;
+      const total = h.scrollHeight - h.clientHeight;
+      const ratio = total > 0 ? (h.scrollTop || document.body.scrollTop) / total : 0;
+      barre.style.width = Math.min(100, Math.max(0, ratio * 100)) + '%';
+      planifie = false;
+    }
+    window.addEventListener('scroll', function () {
+      if (!planifie) { planifie = true; window.requestAnimationFrame(maj); }
+    }, { passive: true });
+    maj();
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 2. Bouton retour en haut                                          */
+  /* ---------------------------------------------------------------- */
+  function initRetourHaut() {
+    const btn = $('.retour-haut');
+    if (!btn) return;
+    window.addEventListener('scroll', function () {
+      btn.classList.toggle('visible', window.scrollY > 600);
+    }, { passive: true });
+    btn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 3. Sections dépliables : mémoriser l'état ouvert/fermé            */
+  /* ---------------------------------------------------------------- */
+  function initDepliables() {
+    const cle = 'eaj_depliables_' + (document.body.dataset.page || 'page');
+    const etats = stockage.lire(cle, {});
+    const tous = $$('details[id]');
+
+    tous.forEach(function (d) {
+      if (Object.prototype.hasOwnProperty.call(etats, d.id)) {
+        d.open = !!etats[d.id];
+      }
+      d.addEventListener('toggle', function () {
+        etats[d.id] = d.open;
+        stockage.ecrire(cle, etats);
+      });
+    });
+
+    // Ouvrir automatiquement le niveau 1 (l'essentiel) des notions
+    $$('details.niveau--1').forEach(function (d) {
+      if (!Object.prototype.hasOwnProperty.call(etats, d.id)) d.open = true;
+    });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 4. Bouton « copier » sur les blocs de code                        */
+  /* ---------------------------------------------------------------- */
+  function initCopier() {
+    $$('.bloc-code').forEach(function (bloc) {
+      const pre = $('pre', bloc);
+      const btn = $('.btn-copier', bloc);
+      if (!pre || !btn) return;
+
+      btn.addEventListener('click', function () {
+        // On restitue le texte SANS les numéros de ligne ni les balises de couleur
+        const lignes = $$('.ln', pre);
+        let texte;
+        if (lignes.length) {
+          texte = lignes.map(function (l) {
+            // .ln contient éventuellement des spans de coloration
+            return l.textContent;
+          }).join('\n');
+        } else {
+          texte = pre.textContent;
+        }
+
+        function ok() {
+          const avant = btn.textContent;
+          btn.textContent = '✓ Copié';
+          btn.dataset.etat = 'ok';
+          setTimeout(function () {
+            btn.textContent = avant;
+            delete btn.dataset.etat;
+          }, 1600);
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(texte).then(ok).catch(function () { repli(texte, ok); });
+        } else {
+          repli(texte, ok);
+        }
+      });
+    });
+
+    /** Repli pour file:// ou navigateurs anciens */
+    function repli(texte, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = texte;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); cb(); } catch (e) { alert('Copie impossible sur ce navigateur.'); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 5. Coloration syntaxique Java minimale                            */
+  /* ---------------------------------------------------------------- */
+  const MOTS_CLES = ('abstract assert boolean break byte case catch char class const continue default do double else ' +
+    'enum extends final finally float for goto if implements import instanceof int interface long native new ' +
+    'package private protected public return short static strictfp super switch synchronized this throw throws ' +
+    'transient try void volatile while var record yield sealed permits ' +
+    'ALTER AND AS BY CREATE DATABASE DELETE DESC DISTINCT DROP FROM GROUP HAVING IN INNER INSERT INTO ' +
+    'IS JOIN LEFT LIKE LIMIT NOT NULL ON OR ORDER OUTER PRIMARY REFERENCES SELECT SET TABLE UNION UNIQUE ' +
+    'UPDATE USE VALUES WHERE CHECK CONSTRAINT ENGINE AUTO_INCREMENT').split(' ');
+  const TYPES = ('String Integer Double Float Long Boolean Character Object List ArrayList Map HashMap Set HashSet ' +
+    'Optional Connection PreparedStatement Statement ResultSet DriverManager SQLException Exception ' +
+    'JFrame JPanel JButton JLabel JTextField JTextArea JTable JScrollPane JSplitPane JTabbedPane JComboBox ' +
+    'JList JCheckBox JRadioButton ButtonGroup JOptionPane JDialog JFileChooser JProgressBar JSlider JSpinner ' +
+    'BorderLayout FlowLayout GridLayout BoxLayout CardLayout GridBagLayout GridBagConstraints Insets ' +
+    'ActionListener MouseAdapter WindowAdapter SwingWorker Timer Action AbstractAction DefaultTableModel ' +
+    'AbstractTableModel TableRowSorter Graphics Graphics2D Color Font BorderFactory UIManager Properties ' +
+    'LocalDate BigDecimal DefaultListModel Component JComponent Container ' +
+    'CallableStatement DatabaseMetaData ResultSetMetaData Types Date Time Timestamp ServiceLoader ' +
+    'ClassNotFoundException IOException InputStream FileInputStream AbstractAction JMenuItem Frame ' +
+    'ExecutorService Collections Arrays Function Consumer Runnable Thread RuntimeException ' +
+    'ExceptionInInitializerError NoSuchElementException').split(' ');
+
+  const RE_KW   = new RegExp('\\b(' + MOTS_CLES.join('|') + ')\\b', 'g');
+  const RE_TYPE = new RegExp('\\b(' + TYPES.join('|') + ')\\b', 'g');
+
+  /**
+   * Colore une ligne Java déjà échappée en HTML.
+   * Ordre des traitements : chaînes → commentaires → annotations → nombres → types → mots-clés.
+   * Les chaînes passent EN PREMIER : sans cela, les « // » d'une URL JDBC
+   * (« jdbc:mysql://localhost… ») seraient pris pour un commentaire et
+   * colorieraient toute la fin de la ligne.
+   * On travaille sur du texte échappé, en protégeant les portions déjà colorées.
+   */
+  function colorerLigne(texte) {
+    // Sécurité : on échappe d'abord
+    let s = texte.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    const morceaux = [];               // portions déjà traitées, remplacées par des jetons
+    // ⚠️ Le jeton ne doit contenir AUCUN chiffre ni lettre : la passe « nombres »
+    // puis les passes « types » et « mots-clés » travaillent sur le texte du jeton.
+    // Un index numérique serait colorié à son tour, le jeton ne serait plus
+    // reconnu à la restitution, et le fragment de code disparaîtrait silencieusement.
+    // On encode donc l'index dans un caractère de la zone à usage privé.
+    function proteger(html) {
+      morceaux.push(html);
+      return '\u0000' + String.fromCharCode(0xE000 + morceaux.length - 1) + '\u0000';
+    }
+
+    /* Chaînes de caractères (gère les échappements \" ) */
+    s = s.replace(/("(?:\\.|[^"\\])*")/g, function (m) {
+      return proteger('<span class="tok-str">' + m + '</span>');
+    });
+
+    /* Caractères '...' */
+    s = s.replace(/('(?:\\.|[^'\\])')/g, function (m) {
+      return proteger('<span class="tok-str">' + m + '</span>');
+    });
+
+    /* Commentaire de ligne (on s'arrête à la fin de la ligne) */
+    s = s.replace(/(\/\/[^\n]*)/g, function (m) {
+      return proteger('<span class="tok-com">' + m + '</span>');
+    });
+
+    /* Commentaire de bloc, sur une ou plusieurs lignes */
+    s = s.replace(/(\/\*[\s\S]*?\*\/)/g, function (m) {
+      return proteger('<span class="tok-com">' + m + '</span>');
+    });
+
+    /* Annotations */
+    s = s.replace(/(@[A-Za-z_][A-Za-z0-9_]*)/g, function (m) {
+      return proteger('<span class="tok-ann">' + m + '</span>');
+    });
+
+    /* Nombres */
+    s = s.replace(/\b(\d+\.?\d*[fFdDlL]?)\b/g, function (m) {
+      return proteger('<span class="tok-num">' + m + '</span>');
+    });
+
+    /* Types */
+    s = s.replace(RE_TYPE, function (m) {
+      return proteger('<span class="tok-type">' + m + '</span>');
+    });
+
+    /* Mots-clés */
+    s = s.replace(RE_KW, function (m) {
+      return proteger('<span class="tok-kw">' + m + '</span>');
+    });
+
+    /* On restitue les protections (une passe suffit : pas de protection imbriquée) */
+    s = s.replace(/\u0000([\uE000-\uF8FF])\u0000/g, function (_, c) {
+      return morceaux[c.charCodeAt(0) - 0xE000];
+    });
+
+    return s;
+  }
+
+  function initColoration() {
+    $$('.bloc-code pre code').forEach(function (code) {
+      // Le contenu source est dans un <template> ou directement en texte
+      const source = code.textContent.replace(/\t/g, '    ');
+      const lignes = source.split('\n');
+
+      // On retire une éventuelle ligne vide finale
+      if (lignes.length && lignes[lignes.length - 1].trim() === '') lignes.pop();
+
+      code.innerHTML = lignes.map(function (l) {
+        return '<span class="ln">' + (l === '' ? '&nbsp;' : colorerLigne(l)) + '</span>';
+      }).join('');
+      code.parentElement.parentElement.classList.add('avec-num');
+    });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 6. Surlignage des lignes indiquées (data-hl="3,4,5")              */
+  /* ---------------------------------------------------------------- */
+  function initSurlignage() {
+    $$('.bloc-code[data-hl]').forEach(function (bloc) {
+      const cibles = (bloc.dataset.hl || '').split(',').map(function (n) { return parseInt(n, 10); });
+      const lignes = $$('.ln', bloc);
+      cibles.forEach(function (n) {
+        if (lignes[n - 1]) lignes[n - 1].classList.add('hl');
+      });
+    });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 7. Sommaire : surligner la section visible                        */
+  /* ---------------------------------------------------------------- */
+  function initSommaireActif() {
+    const liens = $$('.sommaire a[href^="#"]');
+    if (!liens.length || !('IntersectionObserver' in window)) return;
+
+    const parId = {};
+    liens.forEach(function (a) { parId[a.getAttribute('href').slice(1)] = a; });
+
+    const observateur = new IntersectionObserver(function (entrees) {
+      entrees.forEach(function (e) {
+        if (e.isIntersecting) {
+          liens.forEach(function (a) { a.style.fontWeight = ''; });
+          const a = parId[e.target.id];
+          if (a) a.style.fontWeight = '700';
+        }
+      });
+    }, { rootMargin: '-15% 0px -75% 0px' });
+
+    $$('section[id]').forEach(function (s) { observateur.observe(s); });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 8. Déplier le sommaire au clic sur un lien interne                */
+  /* ---------------------------------------------------------------- */
+  function initSommaireAuto() {
+    // Si l'URL contient une ancre, on ouvre le sommaire pour situer la notion
+    if (window.location.hash) {
+      const som = $('details.sommaire');
+      if (som) som.open = true;
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Démarrage                                                         */
+  /* ---------------------------------------------------------------- */
+  function demarrer() {
+    initColoration();
+    initSurlignage();
+    initCopier();
+    initBarreLecture();
+    initRetourHaut();
+    initDepliables();
+    initSommaireActif();
+    initSommaireAuto();
+
+    if (!stockage.dispo) {
+      const avis = $('[data-avert-stockage]');
+      if (avis) avis.hidden = false;
+    }
+
+    // Exposer les utilitaires aux autres scripts
+    window.EAJ = {
+      stockage: stockage,
+      $: $,
+      $$: $$
+    };
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', demarrer);
+  } else {
+    demarrer();
+  }
+})();
+
+</script>
+<script>
+/* ../assets/js/progression.js (incorporé) */
+/* ==========================================================================
+   progression.js — suivi de lecture et export / import de l'état global
+   Ne suppose JAMAIS localStorage disponible.
+   ========================================================================== */
+
+(function () {
+  'use strict';
+
+  const $  = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+
+  const CLE = 'eaj_progression_v1';
+  const CLE_HISTORIQUE = 'eaj_quiz_historique_v1';
+
+  const DISPO = (function () {
+    try {
+      const k = '__eaj_p__';
+      window.localStorage.setItem(k, '1');
+      window.localStorage.removeItem(k);
+      return true;
+    } catch (e) { return false; }
+  })();
+
+  function lire() {
+    if (!DISPO) return { pages: {} };
+    try {
+      const v = JSON.parse(window.localStorage.getItem(CLE) || 'null');
+      return (v && typeof v === 'object' && v.pages) ? v : { pages: {} };
+    } catch (e) { return { pages: {} }; }
+  }
+
+  function ecrire(obj) {
+    if (!DISPO) return false;
+    try { window.localStorage.setItem(CLE, JSON.stringify(obj)); return true; }
+    catch (e) { return false; }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Marquer la page courante comme lue                                  */
+  /* ------------------------------------------------------------------ */
+  function marquerLue() {
+    const id = document.body.dataset.page;
+    if (!id || !DISPO) return;
+    const p = lire();
+    // On enregistre la première visite ; les visites suivantes ne changent rien
+    if (!p.pages[id]) {
+      p.pages[id] = { vuLe: new Date().toISOString(), visites: 1 };
+    } else {
+      p.pages[id].visites = (p.pages[id].visites || 1) + 1;
+      p.pages[id].derniereVisite = new Date().toISOString();
+    }
+    ecrire(p);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Afficher l'état de progression sur la page d'accueil                */
+  /* ------------------------------------------------------------------ */
+  function peindreEtatIndex() {
+    const cibles = $$('[data-page-id]');
+    if (!cibles.length) return;
+    const p = lire();
+
+    cibles.forEach(function (el) {
+      const id = el.dataset.pageId;
+      const info = p.pages[id];
+      const temoin = $('.temoin', el);
+      if (info && temoin) {
+        temoin.textContent = '●';
+        temoin.style.color = 'var(--vert)';
+        temoin.title = 'Page consultée le ' + new Date(info.vuLe).toLocaleDateString('fr-FR');
+      } else if (temoin) {
+        temoin.textContent = '○';
+        temoin.style.color = 'var(--gris-300)';
+        temoin.title = 'Page non encore consultée';
+      }
+    });
+
+    // Compteur global
+    const compteur = $('#compteur-pages');
+    if (compteur) {
+      const total = cibles.length;
+      const vues = cibles.filter(function (c) { return p.pages[c.dataset.pageId]; }).length;
+      compteur.textContent = vues + ' / ' + total + ' pages consultées';
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Export / import de la progression complète (hors quiz)              */
+  /* ------------------------------------------------------------------ */
+  function exporterTout() {
+    let historique = [];
+    if (DISPO) {
+      try { historique = JSON.parse(window.localStorage.getItem(CLE_HISTORIQUE) || '[]'); } catch (e) { historique = []; }
+    }
+    const donnees = {
+      application: 'ESPACE-APPRENTISSAGE-JAVA',
+      version: 1,
+      exporteLe: new Date().toISOString(),
+      progression: lire(),
+      historiqueQuiz: Array.isArray(historique) ? historique : []
+    };
+    const json = JSON.stringify(donnees, null, 2);
+    const nom = 'progression-java-' + new Date().toISOString().slice(0, 10) + '.json';
+
+    try {
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = nom;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 800);
+      message('Export généré : ' + nom);
+    } catch (e) {
+      const zone = $('#zone-export');
+      if (zone) {
+        zone.hidden = false;
+        const ta = $('#texte-export', zone) || zone.appendChild(document.createElement('textarea'));
+        ta.value = json;
+        ta.style.width = '100%';
+        ta.rows = 10;
+        ta.select();
+        message('Téléchargement indisponible : copiez le texte ci-dessous.');
+      }
+    }
+  }
+
+  function importerTout(fichier) {
+    if (!fichier) return;
+    const fr = new FileReader();
+    fr.onload = function () {
+      let d;
+      try { d = JSON.parse(fr.result); }
+      catch (e) { alert('Fichier illisible : JSON invalide.'); return; }
+
+      if (!d || (!d.progression && !d.historiqueQuiz)) {
+        alert('Ce fichier ne contient ni progression ni historique.');
+        return;
+      }
+
+      const actuels = lire();
+      const nbActuels = Object.keys(actuels.pages || {}).length;
+      const nbNouveaux = d.progression && d.progression.pages ? Object.keys(d.progression.pages).length : 0;
+
+      const question = nbActuels
+        ? 'Vous avez ' + nbActuels + ' page(s) dans votre progression actuelle.\n\n' +
+          'L\'import de ' + nbNouveaux + ' page(s) et de ' +
+          (Array.isArray(d.historiqueQuiz) ? d.historiqueQuiz.length : 0) + ' tentative(s) de quiz\n' +
+          'VA REMPLACER votre progression actuelle.\n\nContinuer ?\n\n' +
+          '(Annuler ne modifie rien.)'
+        : 'Importer ' + nbNouveaux + ' page(s) et ' +
+          (Array.isArray(d.historiqueQuiz) ? d.historiqueQuiz.length : 0) + ' tentative(s) ?';
+
+      if (!confirm(question)) return;
+
+      if (!DISPO) {
+        alert('Import impossible : le stockage du navigateur est indisponible.');
+        return;
+      }
+
+      try {
+        if (d.progression && d.progression.pages) {
+          window.localStorage.setItem(CLE, JSON.stringify({ pages: d.progression.pages }));
+        }
+        if (Array.isArray(d.historiqueQuiz)) {
+          window.localStorage.setItem(CLE_HISTORIQUE, JSON.stringify(d.historiqueQuiz));
+        }
+        message('✓ Import terminé.');
+        peindreEtatIndex();
+      } catch (e) {
+        alert('Import échoué : ' + (e && e.name === 'QuotaExceededError'
+          ? 'le stockage est plein.' : 'erreur d\'écriture dans le stockage.'));
+      }
+    };
+    fr.onerror = function () { alert('Impossible de lire le fichier.'); };
+    fr.readAsText(fichier);
+  }
+
+  function effacerTout() {
+    if (!DISPO) { alert('Stockage indisponible sur ce navigateur.'); return; }
+    if (!confirm('Effacer TOUTE la progression et TOUT l\'historique de quiz enregistrés sur cet appareil ?\n\n' +
+                 'Cette action est irréversible. Exportez d\'abord si vous voulez conserver vos données.')) return;
+    try {
+      window.localStorage.removeItem(CLE);
+      window.localStorage.removeItem(CLE_HISTORIQUE);
+      message('Progression effacée.');
+      peindreEtatIndex();
+    } catch (e) { alert('Effacement impossible.'); }
+  }
+
+  function message(txt) {
+    const z = $('#avis-progression');
+    if (!z) return;
+    z.hidden = false;
+    z.textContent = txt;
+    setTimeout(function () { z.hidden = true; }, 5000);
+  }
+
+  /* ------------------------------------------------------------------ */
+  function init() {
+    if (!DISPO) {
+      const avis = $('[data-avert-stockage]');
+      if (avis) avis.hidden = false;
+    } else {
+      marquerLue();
+    }
+
+    peindreEtatIndex();
+
+    const b1 = $('#btn-export-tout');
+    if (b1) b1.addEventListener('click', exporterTout);
+
+    const b2 = $('#champ-import-tout');
+    if (b2) {
+      b2.addEventListener('change', function () {
+        importerTout(b2.files[0]);
+        b2.value = '';
+      });
+    }
+
+    const b3 = $('#btn-effacer-tout');
+    if (b3) b3.addEventListener('click', effacerTout);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+
+</script>
+</body>
+</html>

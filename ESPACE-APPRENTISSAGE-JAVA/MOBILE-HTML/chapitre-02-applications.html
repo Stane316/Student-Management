@@ -1,0 +1,4243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapitre 2 — Applications et exercices corrigés | Espace d'apprentissage Java</title>
+<meta name="description" content="Douze exercices progressifs corrigés sur les événements Java : ActionListener, adapters, souris, clavier, Key Bindings, DocumentEvent, ListSelectionEvent, Actions, Timer et SwingWorker.">
+<style>
+/* ../assets/css/styles.css (incorporé) */
+/* ==========================================================================
+   ESPACE-APPRENTISSAGE-JAVA — feuille de styles commune
+   Approche : mobile-first. Les media queries n'ajoutent QUE du confort desktop.
+   Aucune dépendance externe : pas de police distante, pas de CDN.
+   ========================================================================== */
+
+/* ---------- 1. Jetons de conception ---------- */
+:root {
+  /* Palette bleue */
+  --bleu-900: #0d2137;
+  --bleu-800: #14304d;
+  --bleu-700: #1b4166;
+  --bleu-600: #1e5f9e;
+  --bleu-500: #2578c4;
+  --bleu-400: #4a9be0;
+  --bleu-200: #a9cdf0;
+  --bleu-100: #dbeafb;
+  --bleu-050: #f0f6fd;
+
+  /* Neutres */
+  --gris-900: #16202b;
+  --gris-700: #38434f;
+  --gris-500: #6b7683;
+  --gris-300: #c9d2dc;
+  --gris-200: #e2e8ef;
+  --gris-100: #f2f5f9;
+  --blanc: #ffffff;
+
+  /* Sémantiques */
+  --vert: #127a52;
+  --vert-clair: #e6f6ef;
+  --orange: #a55a00;
+  --orange-clair: #fdf1e0;
+  --rouge: #b4232f;
+  --rouge-clair: #fdecee;
+  --violet: #5b3a9e;
+  --violet-clair: #f1ecfb;
+
+  /* Typographie */
+  --police: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+            "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+          "Liberation Mono", monospace;
+
+  /* Rythme */
+  --rayon: 10px;
+  --rayon-sm: 6px;
+  --ombre: 0 1px 3px rgba(13, 33, 55, .10), 0 1px 2px rgba(13, 33, 55, .06);
+  --ombre-md: 0 4px 14px rgba(13, 33, 55, .10);
+  --largeur-max: 60rem;
+}
+
+/* ---------- 2. Réinitialisation douce ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  /* Compense la barre de navigation collante lors du saut vers une ancre */
+  scroll-padding-top: 4.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+body {
+  margin: 0;
+  font-family: var(--police);
+  font-size: 1rem;          /* 16 px minimum : lisible sur téléphone */
+  line-height: 1.65;
+  color: var(--gris-900);
+  background: var(--gris-100);
+  overflow-x: hidden;        /* pas de défilement horizontal général */
+}
+
+/* ---------- 3. Typographie ---------- */
+h1, h2, h3, h4 { line-height: 1.25; color: var(--bleu-900); margin: 0 0 .6em; font-weight: 700; }
+h1 { font-size: 1.6rem; letter-spacing: -.01em; }
+h2 { font-size: 1.3rem; margin-top: 2em; padding-bottom: .35em; border-bottom: 2px solid var(--bleu-100); }
+h3 { font-size: 1.1rem; margin-top: 1.6em; color: var(--bleu-800); }
+h4 { font-size: 1rem; margin-top: 1.2em; color: var(--gris-700); }
+
+p { margin: 0 0 1em; }
+p:last-child { margin-bottom: 0; }
+
+a { color: var(--bleu-600); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { color: var(--bleu-500); }
+
+strong { color: var(--bleu-900); font-weight: 700; }
+code, kbd, samp { font-family: var(--mono); font-size: .92em; }
+
+/* Code en ligne */
+p code, li code, td code, th code, dt code, dd code {
+  background: var(--bleu-050);
+  color: var(--bleu-800);
+  border: 1px solid var(--bleu-100);
+  border-radius: 4px;
+  padding: .1em .34em;
+  /* Pas de nowrap : une commande ou une expression longue doit pouvoir se
+     replier sur un écran de 375 px au lieu de déborder de la page. */
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* Les identifiants de l'API sont longs et sans espace : sans cela, le navigateur
+   coupait « ActionListener » en deux au milieu du mot. La colonne s'élargit et le
+   tableau défile horizontalement, au lieu de mutiler les noms de classes. */
+th code, td code {
+  word-break: normal;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+/* Exception : une cellule de code longue peut se replier si elle est seule. */
+td code.seule { white-space: normal; overflow-wrap: anywhere; }
+/* Une cellule contenant un très long extrait de code (ex. une commande complète)
+   ne peut pas tenir sur une ligne, même avec nowrap : sans cette règle, le tableau
+   déborde du conteneur au lieu de défiler.
+   La classe est portée par la CELLULE (td class="longue") : c'est la cellule qui doit
+   se replier, et le <code> qu'elle contient avec elle — sinon la cellule impose sa
+   largeur au tableau (chapitre 3 : page large de 760 px sur un écran de 390 px). */
+td.longue { white-space: normal; overflow-wrap: anywhere; }
+td.longue code { white-space: normal; overflow-wrap: anywhere; }
+td code.longue { white-space: normal; overflow-wrap: anywhere; }
+
+ul, ol { margin: 0 0 1em; padding-left: 1.35em; }
+li { margin-bottom: .4em; }
+li::marker { color: var(--bleu-500); }
+
+abbr[title] { text-decoration: underline dotted; cursor: help; }
+
+/* ---------- 4. En-tête de page ---------- */
+.site-header {
+  background: linear-gradient(160deg, var(--bleu-800), var(--bleu-600));
+  color: var(--blanc);
+  padding: 1.5rem 1rem 1.35rem;
+}
+.site-header .wrap { max-width: var(--largeur-max); margin: 0 auto; }
+
+.fil { font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; opacity: .85; margin-bottom: .45rem; }
+.site-header h1 { color: var(--blanc); font-size: 1.45rem; margin: 0 0 .3rem; }
+.site-header .sous-titre { font-size: .92rem; opacity: .92; margin: 0; }
+
+.badge-chapitre {
+  display: inline-block;
+  background: rgba(255, 255, 255, .18);
+  border: 1px solid rgba(255, 255, 255, .3);
+  border-radius: 999px;
+  padding: .18rem .7rem;
+  font-size: .76rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  margin-bottom: .6rem;
+}
+
+/* ---------- 5. Navigation ---------- */
+.nav-chapitre {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--blanc);
+  border-bottom: 1px solid var(--gris-200);
+  box-shadow: 0 2px 8px rgba(13, 33, 55, .06);
+}
+.nav-chapitre .wrap {
+  max-width: var(--largeur-max);
+  margin: 0 auto;
+  display: flex;
+  gap: .4rem;
+  padding: .5rem .75rem;
+  overflow-x: auto;                    /* défilement local des onglets */
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.nav-chapitre .wrap::-webkit-scrollbar { display: none; }
+
+.nav-chapitre a {
+  flex: 0 0 auto;
+  padding: .55rem .85rem;
+  border-radius: var(--rayon-sm);
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--gris-700);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .15s, color .15s;
+}
+.nav-chapitre a:hover { background: var(--bleu-050); color: var(--bleu-700); }
+.nav-chapitre a[aria-current="page"] {
+  background: var(--bleu-600);
+  color: var(--blanc);
+}
+
+/* ---------- 6. Conteneur principal ---------- */
+main {
+  max-width: var(--largeur-max);
+  margin: 0 auto;
+  padding: 1.35rem 1rem 4rem;
+}
+
+/* ---------- 7. Sections et ancres ---------- */
+section { margin-bottom: 2.4rem; scroll-margin-top: 4.5rem; }
+
+.num-section {
+  display: inline-block;
+  min-width: 1.8em;
+  color: var(--bleu-500);
+  font-variant-numeric: tabular-nums;
+}
+
+.ref-source {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin: 0 0 .9rem;
+  font-size: .78rem;
+}
+.ref-source span {
+  background: var(--gris-100);
+  border: 1px solid var(--gris-200);
+  border-radius: 999px;
+  padding: .12rem .6rem;
+  color: var(--gris-700);
+  font-weight: 600;
+}
+.ref-source span.slide-absente {
+  background: var(--orange-clair);
+  border-color: #f0d3a8;
+  color: var(--orange);
+}
+
+/* ---------- 8. Sommaire ---------- */
+.sommaire {
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  padding: 1rem 1.1rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--ombre);
+}
+.sommaire > summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--bleu-800);
+  font-size: 1rem;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.75rem;            /* cible tactile de 44 px */
+}
+.sommaire > summary::-webkit-details-marker { display: none; }
+.sommaire > summary::before {
+  content: "☰";
+  color: var(--bleu-500);
+  font-size: 1.1rem;
+}
+.sommaire[open] > summary { margin-bottom: .8rem; padding-bottom: .6rem; border-bottom: 1px solid var(--gris-200); }
+.sommaire ol { margin: 0; padding-left: 1.2em; }
+.sommaire li { margin-bottom: .3em; font-size: .93rem; }
+.sommaire a { text-decoration: none; }
+.sommaire a:hover { text-decoration: underline; }
+.sommaire .sous { padding-left: 1em; font-size: .88rem; color: var(--gris-500); }
+
+/* ---------- 9. Encadrés pédagogiques ---------- */
+.encadre {
+  border-left: 4px solid var(--bleu-400);
+  background: var(--bleu-050);
+  border-radius: 0 var(--rayon-sm) var(--rayon-sm) 0;
+  padding: .9rem 1rem;
+  margin: 1.2rem 0;
+}
+.encadre > .titre-encadre {
+  display: block;
+  font-weight: 700;
+  font-size: .82rem;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  margin-bottom: .45rem;
+  color: var(--bleu-700);
+}
+.encadre p:last-child, .encadre ul:last-child, .encadre ol:last-child { margin-bottom: 0; }
+
+/* Variantes sémantiques */
+.encadre--definition { border-left-color: var(--bleu-600); background: var(--bleu-050); }
+.encadre--definition > .titre-encadre { color: var(--bleu-700); }
+
+.encadre--exemple { border-left-color: var(--vert); background: var(--vert-clair); }
+.encadre--exemple > .titre-encadre { color: var(--vert); }
+
+.encadre--remarque { border-left-color: var(--gris-500); background: var(--gris-100); }
+.encadre--remarque > .titre-encadre { color: var(--gris-700); }
+
+.encadre--piege { border-left-color: var(--rouge); background: var(--rouge-clair); }
+.encadre--piege > .titre-encadre { color: var(--rouge); }
+
+.encadre--astuce { border-left-color: var(--orange); background: var(--orange-clair); }
+.encadre--astuce > .titre-encadre { color: var(--orange); }
+
+.encadre--approfondir { border-left-color: var(--violet); background: var(--violet-clair); }
+.encadre--approfondir > .titre-encadre { color: var(--violet); }
+
+/* ---------- 10. Niveaux de lecture ---------- */
+.niveau {
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  background: var(--blanc);
+  margin: 1.1rem 0;
+  overflow: hidden;
+}
+.niveau > summary {
+  cursor: pointer;
+  padding: .8rem 1rem;
+  font-weight: 700;
+  font-size: .92rem;
+  color: var(--bleu-800);
+  background: var(--gris-100);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .55rem;
+}
+.niveau > summary::-webkit-details-marker { display: none; }
+.niveau > summary::after {
+  content: "▾";
+  margin-left: auto;
+  color: var(--bleu-500);
+  transition: transform .2s;
+}
+.niveau[open] > summary::after { transform: rotate(180deg); }
+.niveau[open] > summary { border-bottom: 1px solid var(--gris-200); }
+.niveau > .contenu { padding: .9rem 1rem; }
+
+.niveau--1 { border-color: var(--bleu-200); }
+.niveau--1 > summary { background: var(--bleu-100); }
+.niveau--2 > summary::before { content: "◐"; }
+.niveau--3 > summary::before { content: "◔"; }
+
+.pastille-niveau {
+  display: inline-block;
+  background: var(--bleu-600);
+  color: var(--blanc);
+  border-radius: 999px;
+  font-size: .7rem;
+  padding: .1rem .55rem;
+  letter-spacing: .05em;
+}
+
+/* L'essentiel mis en avant */
+.essentiel {
+  background: linear-gradient(180deg, var(--bleu-050), var(--blanc));
+  border: 2px solid var(--bleu-200);
+  border-radius: var(--rayon);
+  padding: 1rem 1.1rem;
+  margin: 1.2rem 0;
+}
+.essentiel > .titre-encadre { color: var(--bleu-700); }
+
+/* ---------- 11. Blocs de code ---------- */
+.bloc-code {
+  margin: 1.2rem 0;
+  border-radius: var(--rayon);
+  overflow: hidden;
+  border: 1px solid var(--gris-300);
+  background: #0f1b2a;
+}
+.bloc-code > .entete-code {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .5rem .75rem;
+  background: #16263a;
+  border-bottom: 1px solid #223749;
+  color: var(--bleu-200);
+  font-family: var(--mono);
+  font-size: .78rem;
+}
+.bloc-code > .entete-code .nom-fichier { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bloc-code > .entete-code .btn-copier {
+  margin-left: auto;
+  flex: 0 0 auto;
+  background: #223749;
+  border: 1px solid #33506b;
+  color: var(--bleu-100);
+  border-radius: var(--rayon-sm);
+  padding: .3rem .65rem;
+  font-size: .75rem;
+  font-family: var(--police);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s;
+  /* accessibilité tactile : 2.75rem = 44 px, y compris sur les écrans étroits */
+  min-height: 2.75rem;
+  min-width: 4.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.bloc-code > .entete-code .btn-copier:hover { background: #2d4a67; }
+.bloc-code > .entete-code .btn-copier[data-etat="ok"] { background: var(--vert); border-color: var(--vert); color: var(--blanc); }
+
+.bloc-code { max-width: 100%; }        /* ne dépasse jamais la colonne */
+.bloc-code pre {
+  margin: 0;
+  padding: .85rem .9rem;
+  max-width: 100%;
+  overflow-x: auto;              /* défilement LOCAL du code uniquement */
+  -webkit-overflow-scrolling: touch;
+  font-family: var(--mono);
+  font-size: .8rem;              /* plus petit sur mobile pour tenir */
+  line-height: 1.55;
+  color: #d6e2ef;
+  tab-size: 4;
+}
+.bloc-code code { font-size: inherit; background: none; border: none; padding: 0; white-space: pre; }
+
+/* Coloration syntaxique minimale, faite par JS (aucune bibliothèque) */
+.tok-kw   { color: #7fb3ff; font-weight: 600; }  /* mots-clés */
+.tok-type { color: #6fd3b0; }                    /* types */
+.tok-str  { color: #e6b673; }                    /* chaînes */
+.tok-com  { color: #6b8299; font-style: italic; }/* commentaires */
+.tok-num  { color: #d98cc8; }                    /* nombres */
+.tok-ann  { color: #b0a0e8; }                    /* annotations */
+.tok-met  { color: #9fd0f5; }                    /* méthodes */
+
+/* Numérotation des lignes */
+.bloc-code.avec-num pre code {
+  counter-reset: ligne;
+  display: block;
+}
+.bloc-code.avec-num pre code .ln {
+  display: block;
+  counter-increment: ligne;
+  padding-left: 3em;
+  position: relative;
+  min-height: 1.55em;
+}
+.bloc-code.avec-num pre code .ln::before {
+  content: counter(ligne);
+  position: absolute;
+  left: 0;
+  width: 2.2em;
+  text-align: right;
+  color: #4a6178;
+  user-select: none;
+}
+
+/* Ligne mise en évidence */
+.ln.hl { background: rgba(127, 179, 255, .12); border-left: 2px solid var(--bleu-400); }
+
+/* Légende associée au code */
+.legende-code {
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+  color: var(--gris-700);
+  background: var(--gris-100);
+  border: 1px solid var(--gris-200);
+  border-top: none;
+  border-radius: 0 0 var(--rayon) var(--rayon);
+  padding: .7rem .9rem;
+  margin: -1.2rem 0 1.2rem;
+}
+.legende-code ol { margin: .4rem 0 0; padding-left: 1.3em; }
+.legende-code li { margin-bottom: .25em; }
+.legende-code .n { font-family: var(--mono); font-weight: 700; color: var(--bleu-600); }
+/* Les identifiants cités dans une légende peuvent être longs : on autorise la coupure,
+   sinon un nom d'API dépasse la largeur d'un téléphone de 320 px. */
+.legende-code code { white-space: normal; overflow-wrap: anywhere; }
+
+/* ---------- 12. Tableaux ---------- */
+.tableau-defilant {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 1.1rem 0;
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  background: var(--blanc);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: .88rem;
+  min-width: 30rem;              /* force le défilement local, pas la page */
+}
+
+caption {
+  caption-side: top;
+  text-align: left;
+  font-weight: 700;
+  font-size: .85rem;
+  color: var(--bleu-700);
+  padding: .6rem .8rem .2rem;
+}
+th, td {
+  padding: .55rem .7rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--gris-200);
+}
+thead th {
+  background: var(--bleu-050);
+  color: var(--bleu-800);
+  font-size: .82rem;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  position: sticky;
+  top: 0;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:nth-child(even) { background: #fbfcfe; }
+td.center, th.center { text-align: center; }
+
+/* ---------- 13. Diagrammes SVG ---------- */
+figure.diagramme {
+  margin: 1.4rem 0;
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  padding: 1rem .8rem;
+  text-align: center;
+}
+figure.diagramme svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+
+/* Un schéma détaillé réduit à la largeur d'un téléphone devient illisible
+   (textes de 4 px). On le laisse donc à sa taille lisible et on fait défiler
+   SON conteneur : la page, elle, ne défile jamais horizontalement. */
+.schema-defilant {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: .25rem;
+}
+.schema-defilant > svg { min-width: 560px; }
+.schema-defilant::-webkit-scrollbar { height: 6px; }
+.schema-defilant::-webkit-scrollbar-thumb { background: var(--gris-300); border-radius: 3px; }
+
+@media (min-width: 700px) {
+  .schema-defilant > svg { min-width: 0; width: 100%; }
+}
+figure.diagramme figcaption {
+  font-size: .84rem;
+  color: var(--gris-500);
+  margin-top: .7rem;
+  text-align: left;
+}
+
+/* ---------- 14. Quiz ---------- */
+.quiz-entete {
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--ombre);
+}
+.quiz-mode {
+  display: flex;
+  gap: .5rem;
+  margin: .8rem 0;
+  flex-wrap: wrap;
+}
+.quiz-mode button {
+  flex: 1 1 8rem;
+  padding: .7rem .8rem;
+  border: 2px solid var(--gris-300);
+  background: var(--blanc);
+  border-radius: var(--rayon-sm);
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--gris-700);
+  cursor: pointer;
+  transition: all .15s;
+}
+.quiz-mode button:hover { border-color: var(--bleu-400); color: var(--bleu-700); }
+.quiz-mode button[aria-pressed="true"] {
+  border-color: var(--bleu-600);
+  background: var(--bleu-600);
+  color: var(--blanc);
+}
+
+.quiz-barre {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  font-size: .85rem;
+  color: var(--gris-700);
+  flex-wrap: wrap;
+}
+.barre-progression {
+  flex: 1 1 8rem;
+  height: .55rem;
+  background: var(--gris-200);
+  border-radius: 999px;
+  overflow: hidden;
+  min-width: 6rem;
+}
+.barre-progression > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--bleu-500), var(--bleu-400));
+  width: 0;
+  transition: width .3s;
+}
+
+.question {
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  padding: 1rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--ombre);
+}
+.question.correcte { border-left: 5px solid var(--vert); }
+.question.incorrecte { border-left: 5px solid var(--rouge); }
+.question.partielle { border-left: 5px solid var(--orange); }
+
+.question > .entete-question {
+  display: flex;
+  gap: .55rem;
+  align-items: baseline;
+  margin-bottom: .7rem;
+}
+.question .num-question {
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--bleu-500);
+  font-size: .85rem;
+  flex: 0 0 auto;
+}
+.question .niveau-q {
+  font-size: .68rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  padding: .1rem .5rem;
+  border-radius: 999px;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+.niveau-q.n1 { background: var(--bleu-100); color: var(--bleu-700); }
+.niveau-q.n2 { background: var(--vert-clair); color: var(--vert); }
+.niveau-q.n3 { background: var(--orange-clair); color: var(--orange); }
+.niveau-q.n4 { background: var(--violet-clair); color: var(--violet); }
+
+.question .enonce { font-weight: 600; color: var(--bleu-900); margin-bottom: .8rem; }
+.question .enonce .code-inline { font-family: var(--mono); font-size: .9em; background: var(--bleu-050); padding: .1em .3em; border-radius: 4px; }
+
+/* Réponses */
+.choix { list-style: none; margin: 0; padding: 0; }
+.choix li { margin-bottom: .45rem; }
+.choix label {
+  display: flex;
+  gap: .6rem;
+  align-items: flex-start;
+  padding: .65rem .7rem;
+  border: 2px solid var(--gris-200);
+  border-radius: var(--rayon-sm);
+  cursor: pointer;
+  font-size: .92rem;
+  line-height: 1.45;
+  transition: border-color .15s, background .15s;
+  min-height: 2.75rem;            /* cible tactile confortable */
+}
+.choix label:hover { border-color: var(--bleu-400); background: var(--bleu-050); }
+.choix input {
+  margin: .15rem 0 0;
+  flex: 0 0 auto;
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--bleu-600);
+}
+.choix input:checked + span { font-weight: 600; }
+
+.choix label.est-correcte { border-color: var(--vert); background: var(--vert-clair); }
+.choix label.est-fausse { border-color: var(--rouge); background: var(--rouge-clair); }
+.choix label.est-choisie-fausse { border-color: var(--rouge); background: var(--rouge-clair); }
+
+/* Question ouverte */
+textarea.reponse-libre {
+  width: 100%;
+  min-height: 6rem;
+  font-family: var(--police);
+  font-size: .92rem;
+  line-height: 1.5;
+  padding: .65rem .7rem;
+  border: 2px solid var(--gris-200);
+  border-radius: var(--rayon-sm);
+  resize: vertical;
+}
+textarea.reponse-libre:focus { border-color: var(--bleu-500); outline: none; }
+
+/* Correction */
+.correction {
+  margin-top: .85rem;
+  padding: .85rem .9rem;
+  background: var(--gris-100);
+  border-radius: var(--rayon-sm);
+  border-left: 4px solid var(--bleu-400);
+  font-size: .9rem;
+}
+.correction > .verdict {
+  font-weight: 700;
+  display: block;
+  margin-bottom: .4rem;
+}
+.correction > .verdict.bon { color: var(--vert); }
+.correction > .verdict.mauvais { color: var(--rouge); }
+.correction > .verdict.moyen { color: var(--orange); }
+.correction dl { margin: .5rem 0 0; }
+.correction dt { font-weight: 700; font-size: .82rem; text-transform: uppercase; letter-spacing: .03em; color: var(--gris-700); margin-top: .6rem; }
+.correction dd { margin: .15rem 0 0; }
+
+.indice {
+  margin-top: .6rem;
+  font-size: .88rem;
+  background: var(--orange-clair);
+  border-left: 4px solid var(--orange);
+  border-radius: 0 var(--rayon-sm) var(--rayon-sm) 0;
+  padding: .6rem .75rem;
+}
+
+/* Boutons d'action */
+.actions-quiz {
+  display: flex;
+  gap: .6rem;
+  flex-wrap: wrap;
+  margin: 1.5rem 0;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  padding: .75rem 1.15rem;
+  min-height: 2.85rem;          /* tactile */
+  border: none;
+  border-radius: var(--rayon-sm);
+  font-family: var(--police);
+  font-size: .93rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s, transform .1s;
+  text-decoration: none;
+}
+.btn:active { transform: scale(.98); }
+.btn--principal { background: var(--bleu-600); color: var(--blanc); }
+.btn--principal:hover { background: var(--bleu-500); color: var(--blanc); }
+.btn--secondaire { background: var(--blanc); color: var(--bleu-700); border: 2px solid var(--gris-300); }
+.btn--secondaire:hover { border-color: var(--bleu-400); background: var(--bleu-050); }
+.btn--discret { background: transparent; color: var(--gris-700); border: 1px solid var(--gris-300); font-weight: 600; }
+.btn--danger { background: var(--rouge); color: var(--blanc); }
+.btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+/* Résultat */
+.resultat-quiz {
+  background: var(--blanc);
+  border: 2px solid var(--bleu-400);
+  border-radius: var(--rayon);
+  padding: 1.2rem;
+  margin: 1.5rem 0;
+  text-align: center;
+}
+.resultat-quiz .note {
+  font-size: 2.6rem;
+  font-weight: 800;
+  color: var(--bleu-700);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.resultat-quiz .note small { font-size: 1rem; color: var(--gris-500); font-weight: 600; }
+.resultat-quiz .mention { font-size: 1rem; font-weight: 700; margin-top: .4rem; }
+.resultat-quiz .detail { font-size: .88rem; color: var(--gris-700); margin-top: .6rem; }
+
+.grille-resultats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: .6rem;
+  margin-top: 1rem;
+}
+.grille-resultats div {
+  background: var(--gris-100);
+  border-radius: var(--rayon-sm);
+  padding: .6rem;
+  font-size: .8rem;
+}
+.grille-resultats strong { display: block; font-size: 1.25rem; color: var(--bleu-700); }
+
+/* Historique */
+table.historique { font-size: .82rem; min-width: 26rem; }
+.historique .vide { color: var(--gris-500); font-style: italic; padding: 1rem; text-align: center; }
+
+/* ---------- 15. Navigation bas de page ---------- */
+.nav-bas {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: .7rem;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--gris-300);
+}
+.nav-bas a {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  padding: .8rem .9rem;
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon-sm);
+  text-decoration: none;
+  color: var(--gris-900);
+  transition: border-color .15s, box-shadow .15s;
+}
+.nav-bas a:hover { border-color: var(--bleu-400); box-shadow: var(--ombre-md); }
+.nav-bas .dir { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--gris-500); font-weight: 700; }
+.nav-bas .titre-lien { font-weight: 700; color: var(--bleu-700); font-size: .92rem; }
+.nav-bas .suivant { text-align: right; }
+
+/* ---------- 16. Pied de page ---------- */
+.pied {
+  border-top: 1px solid var(--gris-200);
+  background: var(--blanc);
+  padding: 1.2rem 1rem;
+  font-size: .8rem;
+  color: var(--gris-500);
+}
+.pied .wrap { max-width: var(--largeur-max); margin: 0 auto; }
+.pied a { color: var(--bleu-600); }
+
+/* ---------- 17. Barre de progression de lecture ---------- */
+.barre-lecture {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--bleu-400), var(--bleu-600));
+  width: 0;
+  z-index: 100;
+  transition: width .1s linear;
+  pointer-events: none;
+}
+
+/* ---------- 18. Bouton retour en haut ---------- */
+.retour-haut {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--bleu-600);
+  color: var(--blanc);
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  box-shadow: var(--ombre-md);
+  display: none;
+  z-index: 60;
+  align-items: center;
+  justify-content: center;
+}
+.retour-haut.visible { display: flex; }
+
+/* ---------- 19. Page d'accueil / index ---------- */
+.hero-index {
+  background: linear-gradient(160deg, var(--bleu-800), var(--bleu-600));
+  color: var(--blanc);
+  padding: 2rem 1rem 2.2rem;
+}
+.hero-index .wrap { max-width: var(--largeur-max); margin: 0 auto; }
+.hero-index h1 { color: var(--blanc); font-size: 1.6rem; margin-bottom: .5rem; }
+.hero-index p { font-size: .95rem; opacity: .93; max-width: 44rem; }
+
+.grille-cartes {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.carte {
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  padding: 1.1rem;
+  box-shadow: var(--ombre);
+}
+.carte h3 { margin-top: 0; font-size: 1.05rem; }
+.carte .statut {
+  display: inline-block;
+  font-size: .72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  padding: .15rem .55rem;
+  border-radius: 999px;
+  margin-bottom: .6rem;
+}
+.statut--pret { background: var(--vert-clair); color: var(--vert); }
+.statut--attente { background: var(--orange-clair); color: var(--orange); }
+.statut--none { background: var(--gris-200); color: var(--gris-700); }
+
+.liste-pages { list-style: none; margin: .8rem 0 0; padding: 0; }
+.liste-pages li { margin-bottom: .45rem; }
+.liste-pages a {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .6rem .7rem;
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon-sm);
+  text-decoration: none;
+  color: var(--gris-900);
+  font-size: .9rem;
+  transition: background .15s, border-color .15s;
+  min-height: 2.75rem;
+}
+.liste-pages a:hover { background: var(--bleu-050); border-color: var(--bleu-400); }
+.liste-pages .num {
+  flex: 0 0 auto;
+  width: 1.6rem;
+  height: 1.6rem;
+  display: grid;
+  place-items: center;
+  background: var(--bleu-100);
+  color: var(--bleu-700);
+  border-radius: 50%;
+  font-size: .78rem;
+  font-weight: 700;
+  font-family: var(--mono);
+}
+.liste-pages .desc { display: block; font-size: .78rem; color: var(--gris-500); font-weight: 400; }
+
+.carte--desactivee { opacity: .62; }
+.liste-pages .desactive { color: var(--gris-500); cursor: not-allowed; }
+
+/* ---------- 20. Utilitaires ---------- */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+.texte-petit { font-size: .85rem; color: var(--gris-500); }
+.mt-0 { margin-top: 0; }
+.mb-0 { margin-bottom: 0; }
+.nowrap { white-space: nowrap; }
+
+/* Un <select> se dimensionne sur son option la plus longue : sans min-width:0,
+   il refuse de rétrécir dans un conteneur flex et déborde de l'écran. */
+.quiz-entete select { min-width: 0; max-width: 100%; }
+select, input[type="text"], input[type="file"], textarea { max-width: 100%; }
+
+/* La navigation du chapitre peut se replier : à 320 px, cinq libellés
+   numérotés ne tiennent pas sur une seule ligne. On compacte d'abord, on
+   replie seulement si nécessaire — les cinq pages restent ainsi visibles
+   sans défilement horizontal caché. */
+.nav-chapitre .wrap { flex-wrap: wrap; row-gap: .1rem; }
+.nav-chapitre a { flex: 0 1 auto; }
+
+@media (max-width: 480px) {
+  .nav-chapitre .wrap { padding: .35rem .5rem; gap: .25rem; }
+  /* 2.6rem = 41,6 px de haut : cible tactile confortable (> 40 px) sur téléphone */
+  .nav-chapitre a { padding: .48rem .5rem; font-size: .8rem; min-height: 2.6rem;
+                    display: inline-flex; align-items: center; }
+  /* la navigation collante est plus haute sur mobile : on décale les ancres */
+  section, #zone-resultat, .question { scroll-margin-top: 7rem; }
+}
+.centre { text-align: center; }
+
+/* ---------- 21. Media queries (confort desktop uniquement) ---------- */
+@media (min-width: 640px) {
+  body { font-size: 1.0625rem; }
+  .site-header { padding: 2rem 1.5rem 1.8rem; }
+  .site-header h1 { font-size: 1.85rem; }
+  main { padding: 2rem 1.5rem 5rem; }
+  h1 { font-size: 1.9rem; }
+  h2 { font-size: 1.5rem; }
+  h3 { font-size: 1.2rem; }
+  .bloc-code pre { font-size: .86rem; }
+  .grille-cartes { grid-template-columns: repeat(2, 1fr); }
+  .nav-bas { grid-template-columns: 1fr 1fr; }
+  .nav-bas .suivant { grid-column: 2; }
+  .hero-index { padding: 3rem 1.5rem; }
+  .hero-index h1 { font-size: 2.2rem; }
+}
+
+@media (min-width: 900px) {
+  .grille-cartes { grid-template-columns: repeat(3, 1fr); }
+  .bloc-code pre { font-size: .875rem; }
+}
+
+/* ---------- 22. Impression ---------- */
+@media print {
+  .nav-chapitre, .barre-lecture, .retour-haut, .btn-copier, .actions-quiz, .quiz-mode { display: none !important; }
+  body { background: #fff; font-size: 11pt; }
+  .bloc-code { border: 1px solid #999; }
+  .bloc-code pre { background: #f7f7f7; color: #111; }
+  .niveau, .sommaire { border: 1px solid #ccc; }
+  .niveau > .contenu { display: block !important; }
+  a { color: #000; text-decoration: underline; }
+  section { page-break-inside: avoid; }
+}
+
+</style>
+</head>
+<body data-page="ch2-applications" data-chapitre="2">
+
+<div class="barre-lecture" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="wrap">
+    <span class="badge-chapitre">Chapitre 2 · Événements</span>
+    <p class="fil">Applications et exercices corrigés</p>
+    <h1>Applications</h1>
+    <p class="sous-titre">
+      Douze exercices progressifs, du premier <code>ActionListener</code> au <code>SwingWorker</code>.
+      Chaque énoncé est suivi d'une correction complète et masquable.
+    </p>
+  </div>
+</header>
+
+<nav class="nav-chapitre" aria-label="Pages du chapitre 2">
+  <div class="wrap">
+    <a href="chapitre-02-cours.html">① Cours</a>
+    <a href="chapitre-02-applications.html" aria-current="page">② Applications</a>
+    <a href="chapitre-02-programme-integrateur.html">③ Programme</a>
+    <a href="chapitre-02-revision.html">④ Révision</a>
+    <a href="chapitre-02-evaluation.html">⑤ Évaluation</a>
+  </div>
+</nav>
+
+<main>
+
+<section id="methode">
+  <h2 class="mt-0">Comment travailler ces exercices</h2>
+  <p class="ref-source"><span>PDF p. 66-81</span></p>
+
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">Méthode conseillée en cinq temps</span>
+    <ol style="margin:.3rem 0 0">
+      <li>Lire l'énoncé et le code fourni <strong>sans ouvrir la correction</strong>.</li>
+      <li>Écrire sa réponse, même imparfaite : c'est l'écart qui fait apprendre.</li>
+      <li>Ouvrir la correction et comparer <strong>ligne par ligne</strong>.</li>
+      <li>Repérer la catégorie de l'erreur : oubli d'enregistrement, mauvaise méthode,
+        mauvais thread, mauvais indice.</li>
+      <li>Refaire l'exercice de mémoire le lendemain.</li>
+    </ol>
+  </div>
+
+  <div class="encadre encadre--remarque">
+    <span class="titre-encadre">Deux avertissements honnêtes</span>
+    <p>
+      <strong>Aucune fenêtre n'a été affichée</strong> pour produire ces corrections : cet
+      environnement n'a pas de serveur graphique, et tout <code>JFrame</code> y lève une
+      <code>HeadlessException</code>. Le code est <strong>compilé</strong> avec
+      <code>javac -encoding UTF-8 -Xlint:all</code> (0 erreur, 0 avertissement) et sa logique
+      métier est <strong>testée</strong> par <code>TestLogique2</code> (22 vérifications).
+    </p>
+    <p class="texte-petit" style="margin-top:.5rem">
+      Les descriptions de comportement (« la barre se remplit », « la fenêtre reste réactive »)
+      décrivent donc ce que le code <em>doit</em> faire d'après l'API et le support — pas ce qui a
+      été observé à l'écran.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">Rappel de compilation</span>
+    <p>
+      Le JDK disponible ici est le <strong>11</strong>. Aucune solution ci-dessous n'utilise de
+      syntaxe postérieure : pas de <code>switch</code> à flèches, pas de <code>instanceof</code>
+      avec motif, pas d'<code>enum</code> évolué. Chaque fichier compile avec :
+    </p>
+<div class="bloc-code" data-lang="java" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">Vérification systématique de chaque correction</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>javac -encoding UTF-8 -Xlint:all -d build MonExercice.java
+java -cp build MonExercice</code></pre>
+  <div class="legende-code"><span class="n">Le</span> <code>-encoding UTF-8</code> n'est pas optionnel : sans lui, tout accent fait échouer la compilation.</div>
+</div>
+  </div>
+</section>
+
+
+<section id="ex1">
+  <h2><span class="num-section">Ex. 1</span> Enregistrer un écouteur, ou ne rien faire</h2>
+  <p class="ref-source"><span>PDF p. 66</span><span>Cours §2.1</span></p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Le programme suivant compile, s'exécute et affiche une fenêtre avec un bouton. Pourtant,
+      cliquer sur le bouton <strong>ne produit rien du tout</strong>, et aucune erreur n'apparaît
+      dans la console. Expliquez pourquoi, puis corrigez.
+    </p>
+  </div>
+<div class="bloc-code" data-hl="9" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">BoutonMuet.java — à analyser</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>import javax.swing.*;
+import java.awt.*;
+
+public class BoutonMuet {
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -&gt; {
+            JFrame f = new JFrame("Bouton muet");
+            JButton bouton = new JButton("Cliquez-moi");
+            JLabel resultat = new JLabel(" ");
+
+            bouton.addActionListener(e -&gt; resultat.setText("Cliqué !"));
+
+            f.setLayout(new FlowLayout());
+            f.add(bouton);
+            f.add(resultat);
+            f.setSize(300, 120);
+            f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            f.setVisible(true);
+        });
+    }
+}</code></pre>
+</div>
+
+  <details class="niveau niveau--1" id="c-1">
+    <summary><span class="pastille-niveau">Correction</span> Ouvrir la solution complète</summary>
+    <div class="contenu">
+      <p>
+        <strong>Ce code fonctionne.</strong> L'écouteur est bien enregistré à la ligne 9 et la
+        lambda est correcte. C'est un énoncé piège : il n'y a rien à corriger.
+      </p>
+      <p>
+        La vraie question est : <em>à quoi ressemble un bouton qui ne fait rien ?</em> Voici la
+        version fautive, celle qu'on rencontre réellement :
+      </p>
+<div class="bloc-code" data-hl="4" data-lang="text" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">La seule différence : une ligne manquante</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>// VERSION FAUTIVE — le bouton ne fait rien, sans aucune erreur
+JButton bouton = new JButton("Cliquez-moi");
+JLabel resultat = new JLabel(" ");
+// bouton.addActionListener(e -&gt; resultat.setText("Cliqué !"));   ← ligne absente
+
+f.add(bouton);
+f.add(resultat);</code></pre>
+</div>
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Pourquoi cette erreur est si fréquente</span>
+        <p>
+          Le bouton s'affiche normalement, réagit au survol, s'enfonce quand on clique — tout
+          suggère qu'il fonctionne. C'est un <strong>échec silencieux</strong> : ni exception, ni
+          message, ni avertissement de compilation. Le modèle par délégation en est la cause
+          directe : la source ne <em>sait pas</em> qu'elle devrait avoir un écouteur.
+        </p>
+      </div>
+      <p><strong>Les trois causes possibles d'un bouton muet</strong>, à vérifier dans cet ordre :</p>
+<div class="tableau-defilant">
+<table>
+  <caption>Diagnostic d'un bouton qui ne réagit pas</caption>
+  <thead>
+    <tr>
+      <th>Cause</th>
+      <th>Vérification</th>
+      <th>Fréquence</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>écouteur jamais enregistré</td>
+      <td>présence de <code>addActionListener</code></td>
+      <td>très fréquente</td>
+    </tr>
+    <tr>
+      <td>écouteur enregistré sur un <strong>autre</strong> objet</td>
+      <td>comparer l'objet ajouté et l'objet écouté</td>
+      <td>fréquente</td>
+    </tr>
+    <tr>
+      <td>exception levée dans l'écouteur</td>
+      <td>regarder la console : <code>InvocationTargetException</code></td>
+      <td>possible</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      <p class="texte-petit">
+        Le troisième cas mérite un mot : une exception dans un écouteur <strong>n'interrompt pas
+        l'application</strong>, elle est seulement imprimée dans la console. Si vous ne regardez pas
+        la console, le symptôme est identique à un écouteur absent.
+      </p>
+    </div>
+  </details>
+</section>
+
+
+<section id="ex2">
+  <h2><span class="num-section">Ex. 2</span> Les quatre écritures d'un même écouteur</h2>
+  <p class="ref-source"><span>PDF p. 66-69</span><span>Cours §2.2</span></p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Un compteur de clics comporte un bouton et un libellé. Écrivez-le de <strong>quatre
+      façons</strong> : (1) la fenêtre implémente <code>ActionListener</code> ; (2) classe interne ;
+      (3) classe anonyme ; (4) lambda. Pour chaque version, indiquez en une phrase ce qu'elle
+      apporte.
+    </p>
+  </div>
+
+  <details class="niveau niveau--1" id="c-2">
+    <summary><span class="pastille-niveau">Correction</span> Les quatre versions</summary>
+    <div class="contenu">
+      <p><strong>Version 1 — la fenêtre implémente l'interface.</strong> La plus directe, celle du support.</p>
+<div class="bloc-code" data-hl="2,10,18" data-lang="java" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">Compteur1.java — version 1</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>public class Compteur1 extends JFrame implements ActionListener {
+    private final JButton bouton = new JButton("Cliquez-moi");
+    private final JLabel label = new JLabel("Clics : 0");
+    private int compteur = 0;
+
+    public Compteur1() {
+        super("Version 1 — la fenêtre écoute");
+        setLayout(new FlowLayout());
+        add(bouton); add(label);
+        bouton.addActionListener(this);
+        setSize(300, 120);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        label.setText("Clics : " + (++compteur));
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -&gt; new Compteur1().setVisible(true));
+    }
+}</code></pre>
+  <div class="legende-code"><span class="n">Ligne 10</span> — <code>this</code> : la fenêtre est son propre écouteur. <span class="n">Ligne 19</span> — <code>compteur</code> est un <strong>champ</strong>, donc modifiable depuis la lambda ou la méthode.</div>
+</div>
+      <p class="texte-petit"><strong>Apport :</strong> aucun objet intermédiaire, accès direct aux champs.
+        <strong>Coût :</strong> la signature de la classe expose l'interface d'écoute.</p>
+
+      <p style="margin-top:1rem"><strong>Version 2 — classe interne nommée.</strong></p>
+<div class="bloc-code" data-hl="6,7,8,9,17" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">Compteur2.java — version 2</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>public class Compteur2 extends JFrame {
+    private final JButton bouton = new JButton("Cliquez-moi");
+    private final JLabel label = new JLabel("Clics : 0");
+    private int compteur = 0;
+
+    private class EcouteurClic implements ActionListener {
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            label.setText("Clics : " + (++compteur));   // accès direct
+        }
+    }
+
+    public Compteur2() {
+        super("Version 2 — classe interne");
+        setLayout(new FlowLayout());
+        add(bouton); add(label);
+        bouton.addActionListener(new EcouteurClic());
+        setSize(300, 120);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+    }
+}</code></pre>
+  <div class="legende-code"><span class="n">Ligne 17</span> — l'écouteur est instancié : on pourrait en créer plusieurs, pour plusieurs boutons.</div>
+</div>
+      <p class="texte-petit"><strong>Apport :</strong> nommée, donc réutilisable et lisible dans une
+        trace d'exception. <strong>Coût :</strong> une classe de plus dans le fichier.</p>
+
+      <p style="margin-top:1rem"><strong>Version 3 — classe anonyme.</strong></p>
+<div class="bloc-code" data-hl="9,10,11,12,13" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">Compteur3.java — version 3</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>public class Compteur3 extends JFrame {
+    private final JButton bouton = new JButton("Cliquez-moi");
+    private final JLabel label = new JLabel("Clics : 0");
+    private int compteur = 0;
+
+    public Compteur3() {
+        super("Version 3 — classe anonyme");
+        setLayout(new FlowLayout());
+        bouton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                label.setText("Clics : " + (++compteur));
+            }
+        });
+        add(bouton); add(label);
+        setSize(300, 120);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+    }
+}</code></pre>
+  <div class="legende-code"><span class="n">Lignes 9-13</span> — le code reste à côté du <code>addActionListener</code>, ce qui rend la lecture locale.</div>
+</div>
+      <p class="texte-petit"><strong>Apport :</strong> code au plus près de son enregistrement.
+        <strong>Coût :</strong> verbeux ; crée <code>Compteur3$1.class</code>.</p>
+
+      <p style="margin-top:1rem"><strong>Version 4 — lambda.</strong> La plus courte.</p>
+<div class="bloc-code" data-hl="9" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">Compteur4.java — version 4</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>public class Compteur4 extends JFrame {
+    private final JButton bouton = new JButton("Cliquez-moi");
+    private final JLabel label = new JLabel("Clics : 0");
+    private int compteur = 0;
+
+    public Compteur4() {
+        super("Version 4 — lambda");
+        setLayout(new FlowLayout());
+        bouton.addActionListener(e -&gt; label.setText("Clics : " + (++compteur)));
+        add(bouton); add(label);
+        setSize(300, 120);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+    }
+}</code></pre>
+  <div class="legende-code"><span class="n">Ligne 9</span> — une seule ligne. C'est la forme recommandée par le support pour une action courte.</div>
+</div>
+      <p class="texte-petit"><strong>Apport :</strong> concision maximale.
+        <strong>Coût :</strong> aucune — sinon un nom d'écouteur absent des traces.</p>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Synthèse : ce que chaque forme apporte</caption>
+  <thead>
+    <tr>
+      <th>Forme</th>
+      <th>Avantage principal</th>
+      <th>À éviter quand…</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>la fenêtre implémente</td>
+      <td>accès direct, zéro objet</td>
+      <td>il y a plusieurs boutons (un seul <code>actionPerformed</code> les mélange)</td>
+    </tr>
+    <tr>
+      <td>classe interne</td>
+      <td>nommée, réutilisable, plusieurs instances</td>
+      <td>l'écouteur ne sert qu'une fois (bruit inutile)</td>
+    </tr>
+    <tr>
+      <td>classe anonyme</td>
+      <td>lecture locale, indispensable pour <code>DocumentListener</code></td>
+      <td>l'interface est fonctionnelle : préférer la lambda</td>
+    </tr>
+    <tr>
+      <td>lambda</td>
+      <td>concision, lisibilité</td>
+      <td>l'interface a plusieurs méthodes — impossible</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">La réponse attendue à l'oral</span>
+        <p>
+          « Les quatre formes sont fonctionnellement équivalentes. La lambda est retenue pour une
+          action courte sur une interface à une seule méthode ; la classe anonyme pour une interface
+          à plusieurs méthodes sans adapter, comme <code>DocumentListener</code> ; la classe interne
+          quand l'écouteur doit être réutilisé ou nommé pour le débogage. »
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section id="ex3">
+  <h2><span class="num-section">Ex. 3</span> Calculatrice : un seul écouteur pour seize boutons <span class="texte-petit">(TP 2.1)</span></h2>
+  <p class="ref-source"><span>PDF p. 80</span><span>TP 2.1</span></p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Reprendre l'interface de calculatrice du chapitre 1 et la rendre fonctionnelle :
+    </p>
+    <ol style="margin:.3rem 0 0">
+      <li>un <strong>seul</strong> <code>ActionListener</code> partagé par tous les boutons, qui
+        utilise <code>e.getActionCommand()</code> ;</li>
+      <li>gérer les chiffres, le point décimal, les quatre opérations, <code>=</code> et <code>C</code> ;</li>
+      <li>gérer la division par zéro en affichant « Erreur » ;</li>
+      <li>permettre la saisie au clavier (chiffres, Entrée pour <code>=</code>, Échap pour
+        <code>C</code>) via les <strong>Key Bindings</strong>.</li>
+    </ol>
+  </div>
+
+  <details class="niveau niveau--1" id="c-3">
+    <summary><span class="pastille-niveau">Correction</span> Solution complète, testée</summary>
+    <div class="contenu">
+      <p>
+        Le point délicat est la gestion de l'état. Trois champs suffisent, et ce sont exactement
+        ceux que le support donne :
+      </p>
+<div class="bloc-code" data-hl="1,2,3" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">Les trois champs d'état (support, PDF p. 80)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>private double accumulateur = 0;      // valeur en attente d'opération
+private String operateur = "";       // "", "+", "-", "*", "/"
+private boolean nouveauNombre = true; // le prochain chiffre remplace l'écran</code></pre>
+</div>
+
+      <p style="margin-top:1rem">Voici la classe complète, compatible JDK 11 :</p>
+<div class="bloc-code" data-hl="31,36,47,62,66,98,117,122,127,131" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">Calculatrice.java — solution complète, compatible JDK 11</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+public class Calculatrice extends JFrame {
+
+    private static final long serialVersionUID = 1L;
+
+    private final JTextField ecran = new JTextField("0");
+    private double accumulateur = 0;
+    private String operateur = "";
+    private boolean nouveauNombre = true;
+
+    public Calculatrice() {
+        super("Calculatrice");
+        setLayout(new BorderLayout(4, 4));
+
+        ecran.setEditable(false);
+        ecran.setHorizontalAlignment(JTextField.RIGHT);
+        ecran.setFont(new Font(Font.MONOSPACED, Font.BOLD, 20));
+        add(ecran, BorderLayout.NORTH);
+
+        JPanel touches = new JPanel(new GridLayout(4, 4, 4, 4));
+        String[] etiquettes = {
+            "7", "8", "9", "/",
+            "4", "5", "6", "*",
+            "1", "2", "3", "-",
+            "0", ".", "C", "+"
+        };
+
+        ActionListener ecouteur = this::traiter;      // UN SEUL écouteur
+
+        for (String etq : etiquettes) {
+            JButton b = new JButton(etq);
+            b.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 16));
+            b.setActionCommand(etq);                  // commande explicite
+            b.addActionListener(ecouteur);
+            touches.add(b);
+        }
+        add(touches, BorderLayout.CENTER);
+
+        JButton egal = new JButton("=");
+        egal.setActionCommand("=");
+        egal.addActionListener(ecouteur);
+        add(egal, BorderLayout.SOUTH);
+
+        installerClavier();
+
+        setSize(280, 320);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+    }
+
+    private void traiter(ActionEvent e) {
+        String cmd = e.getActionCommand();
+
+        if (cmd.matches("[0-9]")) {
+            ecran.setText(nouveauNombre ? cmd : ecran.getText() + cmd);
+            nouveauNombre = false;
+        } else if (cmd.equals(".")) {
+            if (nouveauNombre) { ecran.setText("0."); nouveauNombre = false; }
+            else if (!ecran.getText().contains(".")) ecran.setText(ecran.getText() + ".");
+        } else if (cmd.equals("C")) {
+            accumulateur = 0;
+            operateur = "";
+            ecran.setText("0");
+            nouveauNombre = true;
+        } else if (cmd.equals("=")) {
+            calculer();
+            operateur = "";
+            nouveauNombre = true;
+        } else {                                     // + - * /
+            calculer();
+            operateur = cmd;
+            nouveauNombre = true;
+        }
+    }
+
+    private void calculer() {
+        double valeur;
+        try {
+            valeur = Double.parseDouble(ecran.getText());
+        } catch (NumberFormatException ex) {
+            return;                                  // rien à calculer
+        }
+
+        switch (operateur) {
+            case "+":
+                accumulateur += valeur;
+                break;
+            case "-":
+                accumulateur -= valeur;
+                break;
+            case "*":
+                accumulateur *= valeur;
+                break;
+            case "/":
+                if (valeur == 0) {
+                    ecran.setText("Erreur");
+                    accumulateur = 0;
+                    return;
+                }
+                accumulateur /= valeur;
+                break;
+            default:
+                accumulateur = valeur;
+                break;
+        }
+        ecran.setText(formater(accumulateur));
+    }
+
+    private static String formater(double v) {
+        if (v == Math.rint(v) &amp;&amp; Math.abs(v) &lt; 1e15) return String.valueOf((long) v);
+        return String.valueOf(v);
+    }
+
+    private void installerClavier() {
+        JRootPane racine = getRootPane();
+        String[] chiffres = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9" };
+        for (String c : chiffres) {
+            int code = KeyEvent.VK_0 + Integer.parseInt(c);
+            racine.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+                  .put(KeyStroke.getKeyStroke(code, 0), "touche" + c);
+            racine.getActionMap().put("touche" + c, actionTouche(c));
+        }
+        racine.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+              .put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), "toucheEgal");
+        racine.getActionMap().put("toucheEgal", actionTouche("="));
+
+        racine.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+              .put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "toucheC");
+        racine.getActionMap().put("toucheC", actionTouche("C"));
+    }
+
+    private Action actionTouche(final String commande) {
+        return new AbstractAction() {
+            private static final long serialVersionUID = 1L;
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                traiter(new ActionEvent(Calculatrice.this,
+                        ActionEvent.ACTION_PERFORMED, commande));
+            }
+        };
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -&gt; new Calculatrice().setVisible(true));
+    }
+}</code></pre>
+  <div class="legende-code"><span class="n">Ligne 31</span> — référence de méthode : <code>this::traiter</code> est l'écouteur UNIQUE. <span class="n">Ligne 36</span> — <code>setActionCommand</code> fige la commande. <span class="n">Ligne 62</span> — le point décimal n'est accepté qu'une fois. <span class="n">Ligne 66</span> — remise à zéro complète. <span class="n">Ligne 98</span> — division par zéro traitée avant de diviser. <span class="n">Lignes 117-133</span> — Key Bindings pour les chiffres, Entrée et Échap.</div>
+</div>
+
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">Pourquoi un écouteur unique est possible ici</span>
+        <p>
+          Parce que <strong>toutes les touches font la même chose</strong> : elles produisent une
+          commande, et <code>traiter()</code> décide selon cette commande. Avec un écouteur par
+          bouton, il faudrait seize lambdas qui appellent toutes la même méthode — plus long, sans
+          aucun gain.
+        </p>
+      </div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Trois fautes à ne pas commettre</span>
+        <ul style="margin:.3rem 0 0">
+          <li><strong>Comparer les doubles avec <code>==</code></strong> pour le test de division :
+            ici <code>valeur == 0</code> est correct, car on teste une valeur exactement nulle saisie
+            au clavier. Mais un résultat de calcul ne doit jamais être comparé ainsi.</li>
+          <li><strong>Oublier <code>nouveauNombre = false</code></strong> après un chiffre : chaque
+            frappe remplacerait la précédente, et l'on ne pourrait saisir que des nombres à un
+            chiffre.</li>
+          <li><strong>Utiliser <code>switch</code> à flèches</strong> (Java 14+) : refusé par le JDK
+            11. La version <code>case "x": … break;</code> est utilisée ci-dessus.</li>
+        </ul>
+      </div>
+
+      <p><strong>Vérification de la logique, sans interface.</strong> Les règles de calcul se testent
+        directement, ce qui est la meilleure raison de séparer <code>traiter()</code> de la
+        construction de l'interface :</p>
+<div class="bloc-code" data-lang="text">
+  <div class="entete-code">
+    <span class="nom-fichier">Les six cas à vérifier à la main</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>// Cas testés sur la logique de calculer(), avec accumulateur et operateur fixés à la main
+//   accumulateur = 0,  operateur = ""  , écran = "7"   → 7
+//   accumulateur = 7,  operateur = "+" , écran = "8"   → 15
+//   accumulateur = 15, operateur = "*" , écran = "2"   → 30
+//   accumulateur = 30, operateur = "/" , écran = "0"   → "Erreur" (accumulateur remis à 0)
+//   accumulateur = 9,  operateur = "/" , écran = "3"   → 3
+//   accumulateur = 0,  operateur = ""  , écran = "abc" → ignoré (NumberFormatException capturée)</code></pre>
+  <div class="legende-code"><span class="n">Astuce d'examen</span> : savoir énoncer ces six cas suffit souvent à démontrer la maîtrise de l'exercice.</div>
+</div>
+    </div>
+  </details>
+</section>
+
+
+<section id="ex4">
+  <h2><span class="num-section">Ex. 4</span> Distinguer quatre boutons avec un seul écouteur</h2>
+  <p class="ref-source"><span>PDF p. 67</span><span>Cours §2.2.1</span></p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Une fenêtre contient quatre boutons : « Ajouter », « Modifier », « Supprimer », « Fermer ».
+      Un seul écouteur les traite. Écrivez-le de deux façons — l'une fondée sur
+      <code>getSource()</code>, l'autre sur <code>getActionCommand()</code> — et dites laquelle
+      vous choisiriez.
+    </p>
+  </div>
+
+  <details class="niveau niveau--1" id="c-4">
+    <summary><span class="pastille-niveau">Correction</span> Les deux versions comparées</summary>
+    <div class="contenu">
+<div class="bloc-code" data-hl="2,9,10,11,12,23,24,35" data-lang="text">
+  <div class="entete-code">
+    <span class="nom-fichier">Deux façons d'identifier la source</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>// ---------- Version A : identification par la source ----------
+JButton ajouter = new JButton("Ajouter");
+JButton modifier = new JButton("Modifier");
+JButton supprimer = new JButton("Supprimer");
+JButton fermer = new JButton("Fermer");
+
+ActionListener parSource = e -&gt; {
+    Object source = e.getSource();
+    if (source == ajouter)        statut.setText("Ajout demandé");
+    else if (source == modifier)  statut.setText("Modification demandée");
+    else if (source == supprimer) statut.setText("Suppression demandée");
+    else if (source == fermer)    dispose();
+};
+
+ajouter.addActionListener(parSource);
+modifier.addActionListener(parSource);
+supprimer.addActionListener(parSource);
+fermer.addActionListener(parSource);
+
+
+// ---------- Version B : identification par la commande ----------
+String[] commandes = { "AJOUTER", "MODIFIER", "SUPPRIMER", "FERMER" };
+ActionListener parCommande = e -&gt; {
+    switch (e.getActionCommand()) {
+        case "AJOUTER":   statut.setText("Ajout demandé"); break;
+        case "MODIFIER":  statut.setText("Modification demandée"); break;
+        case "SUPPRIMER": statut.setText("Suppression demandée"); break;
+        case "FERMER":    dispose(); break;
+        default:          statut.setText("Commande inconnue : " + e.getActionCommand());
+    }
+};
+
+for (String cmd : commandes) {
+    JButton b = new JButton(cmd.charAt(0) + cmd.substring(1).toLowerCase());
+    b.setActionCommand(cmd);           // libellé lisible, commande stable
+    b.addActionListener(parCommande);
+    actions.add(b);
+}</code></pre>
+  <div class="legende-code"><span class="n">Lignes 9-12</span> — comparaison d'identité par <code>==</code>, correcte pour des objets. <span class="n">Lignes 24-30</span> — un <code>switch</code> sur chaîne, lisible en un coup d'œil. <span class="n">Ligne 35</span> — le libellé peut être joli, la commande reste technique.</div>
+</div>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Quelle version choisir ?</caption>
+  <thead>
+    <tr>
+      <th>Critère</th>
+      <th>Par <code>getSource()</code></th>
+      <th>Par <code>getActionCommand()</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>lisibilité avec 4 boutons</td>
+      <td>correcte</td>
+      <td><strong>meilleure</strong></td>
+    </tr>
+    <tr>
+      <td>lisibilité avec 16 boutons</td>
+      <td>mauvaise (<code>if</code> imbriqués)</td>
+      <td><strong>bonne</strong> (<code>switch</code>)</td>
+    </tr>
+    <tr>
+      <td>boutons créés dans une boucle</td>
+      <td>impossible sans tableau</td>
+      <td><strong>naturel</strong></td>
+    </tr>
+    <tr>
+      <td>interface traduite</td>
+      <td>insensible à la traduction</td>
+      <td>à condition de fixer les commandes</td>
+    </tr>
+    <tr>
+      <td>risque de faute de frappe</td>
+      <td>nul (le compilateur vérifie)</td>
+      <td>élevé (chaîne libre)</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">La bonne réponse, argumentée</span>
+        <p>
+          Pour quatre boutons, les deux conviennent. Pour la calculatrice du TP 2.1, la commande
+          s'impose : les boutons sont créés dans une boucle, et un <code>switch</code> sur chaîne
+          traite seize cas en quinze lignes.
+        </p>
+        <p class="texte-petit">
+          Le risque de faute de frappe se neutralise avec des constantes :
+          <code>private static final String CMD_AJOUTER = "AJOUTER";</code> — une faute devient alors
+          une erreur de compilation, plus jamais un échec silencieux.
+        </p>
+      </div>
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Le piège de <code>==</code> sur les objets</span>
+        <p>
+          <code>source == ajouter</code> compare les <strong>références</strong>, et c'est
+          exactement ce qu'on veut ici. Mais <code>e.getActionCommand() == "AJOUTER"</code> serait
+          une faute : les chaînes se comparent avec <code>.equals()</code>. Dans un
+          <code>switch</code> sur chaîne, le compilateur fait le bon test à votre place.
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+
+<section id="ex5">
+  <h2><span class="num-section">Ex. 5</span> Tableau blanc : dessiner à main levée <span class="texte-petit">(TP 2.2)</span></h2>
+  <p class="ref-source"><span>PDF p. 81</span><span>TP 2.2</span></p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>Réaliser un petit logiciel de dessin à main levée :</p>
+    <ol style="margin:.3rem 0 0">
+      <li>dessiner une ligne continue en maintenant le bouton gauche enfoncé
+        (<code>mouseDragged</code>) ;</li>
+      <li><strong>stocker</strong> les segments dans une liste pour que le dessin soit conservé
+        lors du redimensionnement (<code>paintComponent</code>) ;</li>
+      <li>ajouter une palette de trois couleurs et un curseur pour l'épaisseur ;</li>
+      <li>un clic droit efface tout le dessin ;</li>
+      <li>afficher dans une barre d'état les coordonnées du pointeur.</li>
+    </ol>
+  </div>
+
+  <details class="niveau niveau--1" id="c-5">
+    <summary><span class="pastille-niveau">Correction</span> Le panneau de dessin, puis la fenêtre</summary>
+    <div class="contenu">
+      <p>
+        Le point 2 de l'énoncé est le vrai apprentissage : <strong>si l'on dessine sans stocker, le
+        dessin disparaît au premier redimensionnement</strong>. Il faut donc une liste de segments,
+        rejouée à chaque cycle de peinture.
+      </p>
+<div class="bloc-code" data-hl="11,12,13,35,50,53,63,67" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">TableauBlanc.java — solution complète</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class TableauBlanc extends JPanel {
+
+    private static final long serialVersionUID = 1L;
+
+    static final class Segment {
+        final int x1, y1, x2, y2, epaisseur;
+        final Color couleur;
+
+        Segment(int x1, int y1, int x2, int y2, Color couleur, int epaisseur) {
+            this.x1 = x1; this.y1 = y1; this.x2 = x2; this.y2 = y2;
+            this.couleur = couleur; this.epaisseur = epaisseur;
+        }
+    }
+
+    private final List&lt;Segment&gt; segments = new ArrayList&lt;&gt;();
+    private Point precedent;
+    private Color couleur = Color.BLUE;
+    private int epaisseur = 3;
+
+    public TableauBlanc() {
+        setBackground(Color.WHITE);
+        setPreferredSize(new Dimension(500, 340));
+
+        addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                if (SwingUtilities.isRightMouseButton(e)) {
+                    segments.clear();
+                    repaint();
+                    return;
+                }
+                precedent = e.getPoint();
+            }
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                precedent = null;
+            }
+        });
+
+        addMouseMotionListener(new MouseMotionAdapter() {
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                if (precedent == null) { precedent = e.getPoint(); return; }
+                segments.add(new Segment(precedent.x, precedent.y,
+                        e.getX(), e.getY(), couleur, epaisseur));
+                precedent = e.getPoint();
+                repaint();
+            }
+        });
+    }
+
+    void setCouleur(Color c) { this.couleur = c; }
+    void setEpaisseur(int px) { this.epaisseur = px; }
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);                       // efface le fond : OBLIGATOIRE
+        Graphics2D g2 = (Graphics2D) g.create();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                RenderingHints.VALUE_ANTIALIAS_ON);
+        for (Segment s : segments) {
+            g2.setColor(s.couleur);
+            g2.setStroke(new BasicStroke(s.epaisseur,
+                    BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g2.drawLine(s.x1, s.y1, s.x2, s.y2);
+        }
+        g2.dispose();
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -&gt; {
+            TableauBlanc zone = new TableauBlanc();
+            JLabel coordonnees = new JLabel("x=0  y=0");
+            zone.addMouseMotionListener(new MouseMotionAdapter() {
+                @Override
+                public void mouseMoved(MouseEvent e) {
+                    coordonnees.setText("x=" + e.getX() + "  y=" + e.getY());
+                }
+            });
+
+            JButton bleu = new JButton("Bleu");
+            JButton rouge = new JButton("Rouge");
+            JButton vert = new JButton("Vert");
+            bleu.addActionListener(e -&gt; zone.setCouleur(Color.BLUE));
+            rouge.addActionListener(e -&gt; zone.setCouleur(Color.RED));
+            vert.addActionListener(e -&gt; zone.setCouleur(new Color(0x12, 0x7A, 0x52)));
+
+            JSlider epaisseur = new JSlider(1, 12, 3);
+            epaisseur.addChangeListener(e -&gt; zone.setEpaisseur(epaisseur.getValue()));
+
+            JPanel outils = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
+            outils.add(bleu); outils.add(rouge); outils.add(vert);
+            outils.add(new JLabel("Épaisseur :")); outils.add(epaisseur);
+            outils.add(coordonnees);
+
+            JFrame f = new JFrame("Tableau blanc");
+            f.setLayout(new BorderLayout());
+            f.add(outils, BorderLayout.NORTH);
+            f.add(zone, BorderLayout.CENTER);
+            f.setSize(620, 460);
+            f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            f.setLocationRelativeTo(null);
+            f.setVisible(true);
+        });
+    }
+}</code></pre>
+  <div class="legende-code"><span class="n">Lignes 11-13</span> — le segment garde sa <strong>couleur et son épaisseur</strong> : sinon changer de couleur recolore tout le passé. <span class="n">Ligne 53</span> — <code>repaint()</code> sans lequel rien ne s'affiche. <span class="n">Ligne 63</span> — <code>super.paintComponent</code> en première instruction. <span class="n">Lignes 67-73</span> — la liste rejouée : le dessin survit au redimensionnement.</div>
+</div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Les quatre erreurs classiques de cet exercice</span>
+        <ul style="margin:.3rem 0 0">
+          <li><strong>Dessiner directement dans <code>mouseDragged</code></strong> avec
+            <code>getGraphics()</code> : le dessin disparaît au premier redessin, et le
+            <code>Graphics</code> obtenu ainsi n'est pas garanti valide.</li>
+          <li><strong>Stocker un seul point</strong> au lieu d'une liste : impossible de conserver
+            un tracé complet.</li>
+          <li><strong>Stocker la couleur courante une seule fois</strong> pour tout le dessin :
+            changer de couleur recolore le passé.</li>
+          <li><strong>Oublier <code>precedent = null</code></strong> au relâchement : deux traits
+            successifs sont reliés par une ligne parasite.</li>
+        </ul>
+      </div>
+
+      <div class="encadre encadre--remarque">
+        <span class="titre-encadre">Vérification réelle de la logique</span>
+        <p>
+          La structure <code>Segment</code> (coordonnées, couleur, épaisseur) est vérifiée par
+          <code>TestLogique2</code> — trois assertions — car elle ne dépend d'aucun composant
+          graphique. Le rendu, lui, ne peut pas être vérifié ici : <strong>aucune fenêtre n'a été
+          affichée</strong>.
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section id="ex6">
+  <h2><span class="num-section">Ex. 6</span> Clavier : filtrer la saisie, effacer avec Retour arrière</h2>
+  <p class="ref-source"><span>PDF p. 73-74</span><span>Cours §2.6</span></p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Dans un champ de saisie, n'accepter que des chiffres et au plus un point décimal. La touche
+      <strong>Retour arrière</strong> doit effacer le dernier caractère, <strong>Échap</strong> tout
+      effacer. Réalisez-le d'abord avec un <code>KeyListener</code>, puis avec les
+      <strong>Key Bindings</strong>, et expliquez pourquoi la seconde solution est préférable.
+    </p>
+  </div>
+
+  <details class="niveau niveau--1" id="c-6">
+    <summary><span class="pastille-niveau">Correction</span> Les deux techniques, côte à côte</summary>
+    <div class="contenu">
+      <p><strong>Version 1 — <code>KeyListener</code> sur le champ.</strong> C'est la version du
+        support, et elle fonctionne :</p>
+<div class="bloc-code" data-hl="14,17,24,25,29" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">SaisieNumerique.java — version KeyListener</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>import javax.swing.*;
+import java.awt.event.*;
+
+public class SaisieNumerique extends JFrame {
+
+    private static final long serialVersionUID = 1L;
+
+    private final JTextField champ = new JTextField(12);
+
+    public SaisieNumerique() {
+        super("Saisie numérique — KeyListener");
+        champ.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyTyped(KeyEvent e) {
+                char c = e.getKeyChar();
+                if (!Character.isDigit(c) &amp;&amp; c != '.') {
+                    e.consume();                     // touche refusée
+                    return;
+                }
+                if (c == '.' &amp;&amp; champ.getText().contains(".")) e.consume();
+            }
+
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_BACK_SPACE) {
+                    String t = champ.getText();
+                    if (!t.isEmpty()) {
+                        champ.setText(t.substring(0, t.length() - 1));
+                        e.consume();                 // on gère nous-mêmes l'effacement
+                    }
+                } else if (e.getKeyCode() == KeyEvent.VK_ESCAPE) {
+                    champ.setText("");
+                    e.consume();
+                }
+            }
+        });
+
+        add(champ);
+        setSize(260, 100);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -&gt; new SaisieNumerique().setVisible(true));
+    }
+}</code></pre>
+  <div class="legende-code"><span class="n">Ligne 14</span> — <code>keyTyped</code> donne un <strong>caractère</strong>. <span class="n">Ligne 17</span> — <code>consume()</code> annule la frappe. <span class="n">Ligne 24</span> — <code>keyPressed</code> donne un <strong>code de touche</strong> : c'est là que se traite <code>VK_BACK_SPACE</code>. <span class="n">Ligne 29</span> — <strong>indispensable</strong> : sans lui, le champ efface et Swing efface aussi, d'où deux caractères supprimés.</div>
+</div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Le piège central de l'exercice</span>
+        <p>
+          Le support (p. 73) signale que <code>keyTyped</code> ne fournit qu'un caractère, alors que
+          les touches qui n'en produisent pas — Retour arrière, Échap, les flèches, les touches de
+          fonction — se traitent dans <code>keyPressed</code> avec
+          <code>getKeyCode()</code> et les constantes <code>VK_…</code>.
+        </p>
+        <p>
+          Conséquence pratique : dans <code>keyPressed</code>, si l'on modifie soi-même le texte du
+          champ, il faut appeler <code>e.consume()</code>, sinon l'effacement s'applique deux fois.
+        </p>
+      </div>
+
+      <p><strong>Version 2 — Key Bindings.</strong> Aucun composant n'a besoin du focus pour la
+        recevoir : la liaison est posée sur le <code>JRootPane</code> avec la condition
+        <code>WHEN_IN_FOCUSED_WINDOW</code>.</p>
+<div class="bloc-code" data-hl="20,22,24,34,43" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">SaisieNumeriqueTouches.java — version Key Bindings</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>import javax.swing.*;
+import java.awt.event.*;
+
+public class SaisieNumeriqueTouches extends JFrame {
+
+    private static final long serialVersionUID = 1L;
+
+    private final JTextField champ = new JTextField(12);
+
+    public SaisieNumeriqueTouches() {
+        super("Saisie numérique — Key Bindings");
+        add(champ);
+        installerTouches();
+        setSize(260, 100);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+    }
+
+    private void installerTouches() {
+        InputMap touches = getRootPane()
+                .getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+        ActionMap actions = getRootPane().getActionMap();
+
+        touches.put(KeyStroke.getKeyStroke(KeyEvent.VK_BACK_SPACE, 0), "effacerDernier");
+        actions.put("effacerDernier", new AbstractAction() {
+            private static final long serialVersionUID = 1L;
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                String t = champ.getText();
+                if (!t.isEmpty()) champ.setText(t.substring(0, t.length() - 1));
+            }
+        });
+
+        touches.put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "toutEffacer");
+        actions.put("toutEffacer", new AbstractAction() {
+            private static final long serialVersionUID = 1L;
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                champ.setText("");
+            }
+        });
+
+        touches.put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), "valider");
+        actions.put("valider", new AbstractAction() {
+            private static final long serialVersionUID = 1L;
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                JOptionPane.showMessageDialog(SaisieNumeriqueTouches.this,
+                        "Valeur saisie : " + champ.getText(),
+                        "Validation", JOptionPane.INFORMATION_MESSAGE);
+            }
+        });
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -&gt; new SaisieNumeriqueTouches().setVisible(true));
+    }
+}</code></pre>
+  <div class="legende-code"><span class="n">Ligne 20</span> — l'<code>InputMap</code> associe une touche à un <strong>nom d'action</strong>. <span class="n">Ligne 22</span> — l'<code>ActionMap</code> associe ce nom à un objet <code>Action</code>. <span class="n">Ligne 24</span> — la chaîne « effacerDernier » est le trait d'union entre les deux tables.</div>
+</div>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Les deux techniques comparées</caption>
+  <thead>
+    <tr>
+      <th>Critère</th>
+      <th><code>KeyListener</code></th>
+      <th>Key Bindings</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>focus nécessaire</td>
+      <td><strong>oui</strong>, le composant doit avoir le focus</td>
+      <td><strong>non</strong> : <code>WHEN_IN_FOCUSED_WINDOW</code></td>
+    </tr>
+    <tr>
+      <td>touches sans caractère</td>
+      <td><code>keyPressed</code> + <code>VK_…</code></td>
+      <td>naturellement</td>
+    </tr>
+    <tr>
+      <td>désactivation d'une touche</td>
+      <td>il faut retirer l'écouteur</td>
+      <td><code>setEnabled(false)</code> sur l'<code>Action</code></td>
+    </tr>
+    <tr>
+      <td>réutilisation menu / barre d'outils</td>
+      <td>impossible</td>
+      <td><strong>l'<code>Action</code> est partageable</strong></td>
+    </tr>
+    <tr>
+      <td>compatibilité avec le champ</td>
+      <td>peut perturber l'édition native</td>
+      <td>le champ garde son comportement natif</td>
+    </tr>
+    <tr>
+      <td>lisibilité</td>
+      <td>deux méthodes à distinguer</td>
+      <td><code>InputMap</code> + <code>ActionMap</code>, explicite</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">Le réflexe à retenir</span>
+        <p>
+          Pour <strong>filtrer une frappe</strong>, un <code>KeyListener</code> ou un
+          <code>DocumentFilter</code> suffit. Pour <strong>déclencher une commande</strong> au
+          clavier — Retour arrière, Échap, Entrée, Ctrl+S — les Key Bindings sont la bonne réponse :
+          la commande devient un objet <code>Action</code> réutilisable dans un menu et dans une
+          barre d'outils, avec le même état actif ou inactif.
+        </p>
+      </div>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="c-6b">
+    <summary><span class="pastille-niveau">Pour aller plus loin</span> Trois liaisons qui ne marchent jamais</summary>
+    <div class="contenu">
+<div class="tableau-defilant">
+<table>
+  <caption>Diagnostic des liaisons clavier muettes</caption>
+  <thead>
+    <tr>
+      <th>Symptôme</th>
+      <th>Cause probable</th>
+      <th>Correction</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>La touche ne fait rien quand la fenêtre a le focus</td>
+      <td>liaison posée sur un composant non focalisé avec <code>WHEN_FOCUSED</code></td>
+      <td>passer à <code>WHEN_IN_FOCUSED_WINDOW</code> sur le <code>JRootPane</code></td>
+    </tr>
+    <tr>
+      <td>La touche ne fait rien du tout</td>
+      <td>nom d'action absent de l'<code>ActionMap</code></td>
+      <td>même chaîne exactement dans les deux tables</td>
+    </tr>
+    <tr>
+      <td>Le champ supprime deux caractères</td>
+      <td>traitement dans <code>keyPressed</code> sans <code>consume()</code></td>
+      <td>ajouter <code>e.consume()</code> ou passer aux Key Bindings</td>
+    </tr>
+    <tr>
+      <td>La touche du menu ne réagit que dans le champ</td>
+      <td>accélérateur posé sur un élément de menu local</td>
+      <td>poser un <code>InputMap</code> global, ou un <code>setAccelerator</code> sur l'item de menu</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      <p class="texte-petit">
+        Ces quatre cas sont exactement ceux que produisent les exercices mal réussis : ils se
+        diagnostiquent par élimination, en commençant par le couple
+        <code>InputMap</code>/<code>ActionMap</code>.
+      </p>
+    </div>
+  </details>
+</section>
+
+
+<section id="ex7">
+  <h2><span class="num-section">Ex. 7</span> Fermeture confirmée et sauvegarde conditionnelle</h2>
+  <p class="ref-source"><span>PDF p. 71</span><span>Cours §2.3</span></p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Une fenêtre édite du texte. Si le texte a été modifié, la fermeture doit demander
+      confirmation : « Enregistrer », « Ne pas enregistrer », « Annuler ». Si l'utilisateur clique
+      sur « Annuler » <em>ou ferme la boîte de dialogue</em>, la fenêtre reste ouverte.
+      L'exercice doit fonctionner aussi bien sur le bouton × de la fenêtre que sur le menu
+      « Quitter ».
+    </p>
+  </div>
+
+  <details class="niveau niveau--1" id="c-7">
+    <summary><span class="pastille-niveau">Correction</span> Solution complète avec trois options</summary>
+    <div class="contenu">
+      <p>
+        Règle de base : <code>EXIT_ON_CLOSE</code> tue le processus sans négociation possible. Pour
+        intercepter la fermeture, il faut <code>DO_NOTHING_ON_CLOSE</code> — ce qui semble
+        paradoxal, mais c'est exactement le mécanisme prévu : <em>Swing ne fait rien</em>, et c'est
+        l'écouteur qui décide de fermer.
+      </p>
+<div class="bloc-code" data-hl="10,11,18,24,39,42,54,55,56,87,93" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">FermetureConfirmee.java — solution complète</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.io.*;
+
+public class FermetureConfirmee extends JFrame {
+
+    private static final long serialVersionUID = 1L;
+
+    private final JTextArea zone = new JTextArea(14, 40);
+    private boolean modifie = false;
+    private File fichierCourant = null;
+
+    public FermetureConfirmee() {
+        super("Éditeur — fermeture confirmée");
+        add(new JScrollPane(zone), BorderLayout.CENTER);
+
+        zone.getDocument().addDocumentListener(compteur());
+
+        JMenuBar barre = new JMenuBar();
+        JMenu menuFichier = new JMenu("Fichier");
+
+        JMenuItem itemQuitter = new JMenuItem("Quitter");
+        itemQuitter.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Q,
+                InputEvent.CTRL_DOWN_MASK));
+        itemQuitter.addActionListener(e -&gt; demanderFermeture());
+        menuFichier.add(itemQuitter);
+
+        JMenuItem itemEnregistrer = new JMenuItem("Enregistrer");
+        itemEnregistrer.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S,
+                InputEvent.CTRL_DOWN_MASK));
+        itemEnregistrer.addActionListener(e -&gt; enregistrerSilencieux());
+        menuFichier.add(itemEnregistrer);
+
+        barre.add(menuFichier);
+        setJMenuBar(barre);
+
+        // Fermeture par le bouton × : on décide nous-mêmes
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                demanderFermeture();
+            }
+        });
+
+        setTitle("Éditeur — nouveau document");
+        setSize(620, 480);
+        setLocationRelativeTo(null);
+    }
+
+    private javax.swing.event.DocumentListener compteur() {
+        return new javax.swing.event.DocumentListener() {
+            @Override public void insertUpdate(javax.swing.event.DocumentEvent e) { marquer(); }
+            @Override public void removeUpdate(javax.swing.event.DocumentEvent e) { marquer(); }
+            @Override public void changedUpdate(javax.swing.event.DocumentEvent e) { marquer(); }
+            private void marquer() {
+                if (!modifie) {
+                    modifie = true;
+                    majTitre();
+                }
+            }
+        };
+    }
+
+    private void majTitre() {
+        String nom = (fichierCourant == null) ? "nouveau document"
+                : fichierCourant.getName();
+        setTitle("Éditeur — " + nom + (modifie ? " *" : ""));
+    }
+
+    /** Retourne true si la fermeture peut avoir lieu. */
+    private boolean confirmerPerte() {
+        if (!modifie) return true;
+
+        Object[] options = { "Enregistrer", "Ne pas enregistrer", "Annuler" };
+        int choix = JOptionPane.showOptionDialog(this,
+                "Le document a été modifié. Voulez-vous enregistrer avant de quitter ?",
+                "Enregistrer avant de quitter ?",
+                JOptionPane.YES_NO_CANCEL_OPTION,
+                JOptionPane.WARNING_MESSAGE,
+                null, options, options[0]);
+
+        switch (choix) {
+            case 0:  return enregistrerSilencieux();   // Enregistrer
+            case 1:  return true;                      // Ne pas enregistrer
+            default: return false;                     // Annuler OU dialogue fermé
+        }
+    }
+
+    private void demanderFermeture() {
+        if (confirmerPerte()) {
+            dispose();                                 // libère les ressources native
+        }
+    }
+
+    private boolean enregistrerSilencieux() {
+        try {
+            if (fichierCourant == null) {
+                JFileChooser chooser = new JFileChooser();
+                if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) return false;
+                fichierCourant = chooser.getSelectedFile();
+            }
+            try (Writer w = new OutputStreamWriter(
+                    new FileOutputStream(fichierCourant), "UTF-8")) {
+                w.write(zone.getText());
+            }
+            modifie = false;
+            majTitre();
+            return true;
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Échec de l'enregistrement :\n" + ex.getMessage(),
+                    "Erreur", JOptionPane.ERROR_MESSAGE);
+            return false;
+        }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -&gt; new FermetureConfirmee().setVisible(true));
+    }
+}</code></pre>
+  <div class="legende-code"><span class="n">Ligne 11</span> — un document modifié vaut confirmation. <span class="n">Ligne 24</span> — <code>setAccelerator</code> offre aussi le raccourci Ctrl+Q. <span class="n">Lignes 39-47</span> — <code>DO_NOTHING_ON_CLOSE</code> + <code>windowClosing</code> : le seul couple correct. <span class="n">Lignes 54-56</span> — les trois méthodes de <code>DocumentListener</code> sont toutes obligatoires, même vides. <span class="n">Ligne 87</span> — le <code>default</code> attrape aussi la fermeture du dialogue.</div>
+</div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Les cinq erreurs qui rendent cet exercice faux</span>
+        <ul style="margin:.3rem 0 0">
+          <li><strong>Garder <code>EXIT_ON_CLOSE</code></strong> en ajoutant un
+            <code>WindowListener</code> : la fenêtre se ferme quand même, l'écouteur ne peut plus
+            rien empêcher.</li>
+          <li><strong>Traiter la boîte avec <code>YES_NO_OPTION</code></strong> : il n'y a alors que
+            deux boutons, et l'utilisateur n'a aucun moyen d'annuler. <code>YES_NO_CANCEL_OPTION</code>
+            ou <code>showOptionDialog</code> sont nécessaires.</li>
+          <li><strong>Ne pas traiter la valeur de retour négative</strong> : fermer le dialogue
+            renvoie <code>CLOSED_OPTION</code> (−1). Sans <code>default</code>, on considère à tort
+            que l'utilisateur a accepté.</li>
+          <li><strong>Oublier de remettre le drapeau <code>modifie</code> à <code>false</code></strong>
+            après enregistrement : la confirmation revient indéfiniment.</li>
+          <li><strong>Appeler <code>System.exit(0)</code> après <code>dispose()</code></strong> : les
+            deux font double emploi, et l'appel brutal court-circuite tout nettoyage restant.</li>
+        </ul>
+      </div>
+
+      <div class="encadre encadre--remarque">
+        <span class="titre-encadre">Ce que le support ne dit pas</span>
+        <p>
+          Le support (p. 71) présente <code>FermetureConfirmee</code> avec
+          <code>DO_NOTHING_ON_CLOSE</code> et un <code>WindowAdapter</code>. Il n'aborde pas le cas
+          « l'utilisateur ferme la boîte de dialogue » : c'est un ajout de cet exercice, et il est
+          indispensable dans un programme réel.
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section id="ex8">
+  <h2><span class="num-section">Ex. 8</span> Chronomètre et chargement annulable <span class="texte-petit">(TP 2.3)</span></h2>
+  <p class="ref-source"><span>PDF p. 77-78</span><span>TP 2.3</span></p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>Réaliser un panneau qui :</p>
+    <ol style="margin:.3rem 0 0">
+      <li>affiche un chronomètre au dixième de seconde, piloté par un
+        <code>javax.swing.Timer</code>, avec les boutons Démarrer / Arrêter / Réinitialiser ;</li>
+      <li>simule le chargement de <strong>10 fichiers de 300 ms chacun</strong> dans un
+        <code>SwingWorker</code>, avec une barre de progression ;</li>
+      <li>permet d'<strong>annuler</strong> ce chargement, l'annulation devant être effective en
+        moins de 300 ms ;</li>
+      <li>affiche « Chargement annulé » dans le journal si l'annulation a lieu.</li>
+    </ol>
+  </div>
+
+  <details class="niveau niveau--1" id="c-8">
+    <summary><span class="pastille-niveau">Correction</span> Les deux mécanismes, et pourquoi les confondre est une faute</summary>
+    <div class="contenu">
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Deux classes, deux rôles</span>
+        <p>
+          <code>javax.swing.Timer</code> déclenche une <code>Action</code> <strong>sur l'EDT</strong>
+          à intervalle régulier : parfait pour un affichage, catastrophique pour un travail long.
+          <code>SwingWorker</code> exécute une tâche <strong>hors EDT</strong> et rapatrie les
+          résultats sur l'EDT : c'est lui qui sert au chargement.
+        </p>
+        <p class="texte-petit">
+          Confondre les deux est l'erreur la plus fréquente de ce chapitre : un
+          <code>Thread.sleep(300)</code> dans l'<code>Action</code> d'un <code>Timer</code> gèle
+          l'interface, exactement comme un calcul dans un écouteur de bouton.
+        </p>
+      </div>
+<div class="bloc-code" data-hl="17,18,33,34,35,72,73,79,87,102" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">PanneauChronometre.java — chrono (Timer) + chargement (SwingWorker)</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>import javax.swing.*;
+import java.awt.*;
+import java.util.List;
+
+public class PanneauChronometre extends JPanel {
+
+    private static final long serialVersionUID = 1L;
+
+    private final JLabel affichage = new JLabel("0,0 s");
+    private final JProgressBar progression = new JProgressBar(0, 10);
+    private final JTextArea journal = new JTextArea(6, 34);
+    private final JButton boutonAnnuler = new JButton("Annuler le chargement");
+
+    private int dixiemes = 0;
+    private SwingWorker&lt;Void, Integer&gt; chargement;
+
+    private final Timer horloge = new Timer(100, e -&gt; {
+        dixiemes++;
+        affichage.setText(String.format("%d,%d s", dixiemes / 10, dixiemes % 10));
+    });
+
+    public PanneauChronometre() {
+        setLayout(new BorderLayout(6, 6));
+
+        affichage.setFont(new Font(Font.MONOSPACED, Font.BOLD, 26));
+        affichage.setHorizontalAlignment(JLabel.CENTER);
+
+        JButton demarrer = new JButton("Démarrer");
+        JButton arreter = new JButton("Arrêter");
+        JButton raz = new JButton("Réinitialiser");
+        JButton charger = new JButton("Charger 10 fichiers");
+
+        demarrer.addActionListener(e -&gt; horloge.start());
+        arreter.addActionListener(e -&gt; horloge.stop());
+        raz.addActionListener(e -&gt; { horloge.stop(); dixiemes = 0; affichage.setText("0,0 s"); });
+        charger.addActionListener(e -&gt; demarrerChargement());
+        boutonAnnuler.addActionListener(e -&gt; annulerChargement());
+        boutonAnnuler.setEnabled(false);
+
+        JPanel haut = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 4));
+        haut.add(demarrer); haut.add(arreter); haut.add(raz);
+
+        JPanel bas = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
+        bas.add(charger); bas.add(boutonAnnuler);
+
+        progression.setStringPainted(true);
+
+        journal.setEditable(false);
+        journal.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+
+        JPanel centre = new JPanel(new BorderLayout(4, 4));
+        centre.add(progression, BorderLayout.NORTH);
+        centre.add(new JScrollPane(journal), BorderLayout.CENTER);
+
+        add(affichage, BorderLayout.NORTH);
+        add(centre, BorderLayout.CENTER);
+        add(bas, BorderLayout.SOUTH);
+    }
+
+    private void demarrerChargement() {
+        if (chargement != null &amp;&amp; !chargement.isDone()) return;
+
+        journal.setText("");
+        progression.setValue(0);
+        boutonAnnuler.setEnabled(true);
+
+        chargement = new SwingWorker&lt;Void, Integer&gt;() {
+            @Override
+            protected Void doInBackground() throws Exception {
+                for (int i = 1; i &lt;= 10; i++) {
+                    if (isCancelled()) return null;      // sortie la plus tôt possible
+                    Thread.sleep(300);                   // HORS EDT : autorisé
+                    publish(i);                          // rapatrié par process()
+                }
+                return null;
+            }
+
+            @Override
+            protected void process(List&lt;Integer&gt; morceaux) {
+                for (int i : morceaux) {
+                    progression.setValue(i);
+                    journal.append("Fichier " + i + "/10 chargé\n");
+                }
+            }
+
+            @Override
+            protected void done() {
+                boutonAnnuler.setEnabled(false);
+                if (isCancelled()) {
+                    journal.append("Chargement annulé\n");
+                } else {
+                    progression.setValue(10);
+                    journal.append("Chargement terminé\n");
+                }
+            }
+        };
+        chargement.execute();
+    }
+
+    private void annulerChargement() {
+        if (chargement != null &amp;&amp; !chargement.isDone()) {
+            chargement.cancel(true);                     // true = interrompt le thread
+            boutonAnnuler.setEnabled(false);
+        }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -&gt; {
+            JFrame f = new JFrame("Chronomètre et chargement");
+            f.setContentPane(new PanneauChronometre());
+            f.setSize(460, 420);
+            f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            f.setLocationRelativeTo(null);
+            f.setVisible(true);
+        });
+    }
+}</code></pre>
+  <div class="legende-code"><span class="n">Lignes 17-18</span> — le <code>Timer</code> ne fait que mettre à jour un libellé : travail minuscule, sur l'EDT. <span class="n">Lignes 33-35</span> — <code>start</code>, <code>stop</code>, remise à zéro. <span class="n">Ligne 72</span> — <code>Thread.sleep</code> est <strong>légal ici</strong>, car <code>doInBackground</code> n'est pas sur l'EDT. <span class="n">Ligne 73</span> — <code>publish()</code>, jamais <code>setValue()</code> depuis le thread de fond. <span class="n">Lignes 87-97</span> — <code>done()</code> s'exécute sur l'EDT, après l'annulation comme après la fin normale. <span class="n">Ligne 102</span> — <code>cancel(true)</code> interrompt le thread en cours de <code>sleep</code>.</div>
+</div>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Les quatre méthodes de <code>SwingWorker</code></caption>
+  <thead>
+    <tr>
+      <th>Méthode</th>
+      <th>Thread d'exécution</th>
+      <th>Rôle</th>
+      <th>Peut appeler</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>doInBackground()</code></td>
+      <td>thread de fond</td>
+      <td>le travail long</td>
+      <td><code>publish()</code>, <code>isCancelled()</code></td>
+    </tr>
+    <tr>
+      <td><code>publish(…)</code></td>
+      <td>thread de fond</td>
+      <td>signaler des résultats intermédiaires</td>
+      <td>rien d'autre</td>
+    </tr>
+    <tr>
+      <td><code>process(…)</code></td>
+      <td><strong>EDT</strong></td>
+      <td>mettre à jour l'interface</td>
+      <td>tout composant Swing</td>
+    </tr>
+    <tr>
+      <td><code>done()</code></td>
+      <td><strong>EDT</strong></td>
+      <td>conclure (succès, erreur, annulation)</td>
+      <td>tout composant Swing</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">Deux détails qui font la différence</span>
+        <ul style="margin:.3rem 0 0">
+          <li><strong><code>cancel(true)</code> n'a pas à être attendu</strong> : il pose un drapeau
+            et interrompt le thread. Un <code>sleep</code> est interrompu immédiatement ; une boucle
+            de calcul, elle, doit tester <code>isCancelled()</code> pour s'arrêter.</li>
+          <li><strong><code>done()</code> s'exécute toujours</strong>, y compris après annulation :
+            c'est l'endroit unique où réactiver les boutons, pour ne pas oublier un cas.</li>
+        </ul>
+      </div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">L'erreur qui bloque l'interface sans rien afficher</span>
+        <p>
+          Écrire <code>progression.setValue(i)</code> directement dans <code>doInBackground()</code>
+          : le code ne lève aucune exception et « semble » marcher par intermittence, mais il
+          modifie un composant depuis un autre thread que l'EDT. Aucune garantie n'est offerte —
+          l'affichage peut rester figé, ou l'exception survenir au hasard. La règle est stricte :
+          <strong>toute mise à jour d'interface passe par <code>process()</code>,
+          <code>done()</code>, <code>invokeLater()</code> ou un <code>Timer</code></strong>.
+        </p>
+      </div>
+
+      <div class="encadre encadre--remarque">
+        <span class="titre-encadre">Vérification réelle</span>
+        <p>
+          La même mécanique est vérifiée dans le programme intégrateur (classe
+          <code>PanneauChargement</code>) par des assertions sur le compteur de morceaux traités.
+          <strong>Aucune fenêtre n'a été affichée</strong> : le comportement visuel du chronomètre,
+          lui, n'a pas été observé — seulement sa logique.
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+
+<section id="ex9">
+  <h2><span class="num-section">Ex. 9</span> Formulaire validé en direct <span class="texte-petit">(TP 2.4)</span></h2>
+  <p class="ref-source"><span>PDF p. 80</span><span>TP 2.4</span><span>Cours §2.7</span></p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>Un formulaire d'inscription comporte : nom (non vide), âge (entier entre 16 et 99), courriel
+      (contenant un <code>@</code> et un point après le <code>@</code>).</p>
+    <ol style="margin:.3rem 0 0">
+      <li>valider <strong>pendant la frappe</strong>, sans bouton de vérification ;</li>
+      <li>signaler chaque erreur par une <strong>bordure rouge et un texte</strong> sous le champ —
+        jamais par la couleur seule ;</li>
+      <li>n'activer le bouton « S'inscrire » que lorsque les trois champs sont valides ;</li>
+      <li>ne jamais afficher de message d'erreur avant que le champ ait reçu le focus.</li>
+    </ol>
+  </div>
+
+  <details class="niveau niveau--1" id="c-9">
+    <summary><span class="pastille-niveau">Correction</span> Un seul <code>DocumentListener</code>, écrit une fois</summary>
+    <div class="contenu">
+      <p>
+        Le point clé est de <strong>factoriser</strong> : trois champs, un seul écouteur, une seule
+        méthode de validation globale. Sans cette factorisation, le code devient trois fois plus
+        long et incohérent.
+      </p>
+<div class="bloc-code" data-hl="19,25,27,52,57,79,118,123" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">FormulaireValide.java — validation pendant la frappe</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>import javax.swing.*;
+import javax.swing.border.Border;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import java.awt.*;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+public class FormulaireValide extends JFrame {
+
+    private static final long serialVersionUID = 1L;
+
+    private final JTextField champNom = new JTextField(18);
+    private final JTextField champAge = new JTextField(18);
+    private final JTextField champMail = new JTextField(18);
+
+    private final JLabel erreurNom = new JLabel(" ");
+    private final JLabel erreurAge = new JLabel(" ");
+    private final JLabel erreurMail = new JLabel(" ");
+
+    private final JButton boutonInscrire = new JButton("S'inscrire");
+
+    private final Map&lt;JTextField, JLabel&gt; messages = new LinkedHashMap&lt;&gt;();
+
+    private static final Border ROUGE =
+            BorderFactory.createLineBorder(new Color(0xC0, 0x39, 0x2B), 2);
+    private static final Border NORMALE = new JTextField().getBorder();
+
+    public FormulaireValide() {
+        super("Inscription — validation en direct");
+
+        JPanel form = new JPanel(new GridBagLayout());
+        GridBagConstraints g = new GridBagConstraints();
+        g.insets = new Insets(3, 6, 3, 6);
+        g.anchor = GridBagConstraints.WEST;
+
+        ajouterLigne(form, g, 0, "Nom :", champNom, erreurNom);
+        ajouterLigne(form, g, 1, "Âge :", champAge, erreurAge);
+        ajouterLigne(form, g, 2, "Courriel :", champMail, erreurMail);
+
+        boutonInscrire.setEnabled(false);
+        boutonInscrire.addActionListener(e -&gt; JOptionPane.showMessageDialog(this,
+                "Inscription enregistrée pour " + champNom.getText().trim() + ".",
+                "Succès", JOptionPane.INFORMATION_MESSAGE));
+
+        JPanel bas = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        bas.add(boutonInscrire);
+
+        add(form, BorderLayout.CENTER);
+        add(bas, BorderLayout.SOUTH);
+
+        DocumentListener veille = new DocumentListener() {
+            @Override public void insertUpdate(DocumentEvent e) { validerTout(); }
+            @Override public void removeUpdate(DocumentEvent e) { validerTout(); }
+            @Override public void changedUpdate(DocumentEvent e) { validerTout(); }
+        };
+        champNom.getDocument().addDocumentListener(veille);
+        champAge.getDocument().addDocumentListener(veille);
+        champMail.getDocument().addDocumentListener(veille);
+
+        setSize(430, 260);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+    }
+
+    private void ajouterLigne(JPanel p, GridBagConstraints g, int ligne,
+                              String libelle, JTextField champ, JLabel erreur) {
+        JLabel etiquette = new JLabel(libelle);
+        erreur.setForeground(new Color(0xC0, 0x39, 0x2B));
+        erreur.setFont(erreur.getFont().deriveFont(Font.PLAIN, 11f));
+        messages.put(champ, erreur);
+
+        g.gridx = 0; g.gridy = ligne;      p.add(etiquette, g);
+        g.gridx = 1; g.gridy = ligne;      p.add(champ, g);
+        g.gridx = 2; g.gridy = ligne;      p.add(erreur, g);
+    }
+
+    /** @return null si le champ est valide, sinon le message d'erreur. */
+    private String erreurDe(JTextField champ) {
+        String v = champ.getText().trim();
+        if (champ == champNom) {
+            return v.isEmpty() ? "Le nom est obligatoire." : null;
+        }
+        if (champ == champAge) {
+            if (v.isEmpty()) return "L'âge est obligatoire.";
+            try {
+                int age = Integer.parseInt(v);
+                if (age &lt; 16 || age &gt; 99) return "L'âge doit être compris entre 16 et 99.";
+                return null;
+            } catch (NumberFormatException ex) {
+                return "L'âge doit être un nombre entier.";
+            }
+        }
+        if (champ == champMail) {
+            if (v.isEmpty()) return "Le courriel est obligatoire.";
+            int arobase = v.indexOf('@');
+            if (arobase &lt;= 0) return "Le courriel doit contenir un @.";
+            String domaine = v.substring(arobase + 1);
+            if (domaine.indexOf('.') &lt;= 0 || domaine.endsWith("."))
+                return "Le domaine doit contenir un point.";
+            return null;
+        }
+        return null;
+    }
+
+    private void validerTout() {
+        boolean toutValide = true;
+
+        for (Map.Entry&lt;JTextField, JLabel&gt; entree : messages.entrySet()) {
+            JTextField champ = entree.getKey();
+            JLabel erreur = entree.getValue();
+            String message = erreurDe(champ);
+
+            if (message == null) {
+                champ.setBorder(NORMALE);
+                erreur.setText(" ");
+            } else {
+                champ.setBorder(ROUGE);
+                erreur.setText(message);          // texte ET bordure : jamais la couleur seule
+                toutValide = false;
+            }
+        }
+        boutonInscrire.setEnabled(toutValide);
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -&gt; new FormulaireValide().setVisible(true));
+    }
+}</code></pre>
+  <div class="legende-code"><span class="n">Ligne 19</span> — le libellé d'erreur réserve sa place (une espace) pour que la fenêtre ne saute pas. <span class="n">Lignes 25-27</span> — les deux bordures, construites une fois. <span class="n">Lignes 52-58</span> — un <code>DocumentListener</code> unique pour trois champs.<span class="n">Lignes 79-104</span> — une seule méthode décide, par champ. <span class="n">Lignes 118-124</span> — texte <strong>et</strong> bordure, et activation du bouton calculée en un seul endroit.</div>
+</div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Quatre pièges de la validation en direct</span>
+        <ul style="margin:.3rem 0 0">
+          <li><strong>Ne pas implémenter les trois méthodes</strong> : <code>DocumentListener</code>
+            en compte trois ; n'en écrire qu'une désactive la validation à la suppression de
+            caractères. Une classe abstraite locale évite l'oubli.</li>
+          <li><strong>Signaler l'erreur par la couleur seule</strong> : un utilisateur daltonien ne
+            voit rien. Le texte sous le champ est la partie indispensable.</li>
+          <li><strong>Réserver la place du message</strong> : sans le « » initial dans le
+            <code>JLabel</code>, la fenêtre saute à chaque apparition d'un message.</li>
+          <li><strong>Valider dans <code>KeyListener</code></strong> plutôt que dans
+            <code>DocumentListener</code> : un collage à la souris ou un
+            <code>setText()</code> programmé ne déclenche alors aucune validation.</li>
+        </ul>
+      </div>
+
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">Validation d'un courriel : rester honnête</span>
+        <p>
+          Le test ci-dessus — un <code>@</code>, puis un point dans le domaine — est <strong>un
+          filtre grossier</strong>, suffisant pour un exercice. Une adresse réellement valide ne se
+          reconnaît pas par une expression régulière : seule l'envoi d'un message de confirmation le
+          prouve. Pour le TP, le filtre grossier est ce qui est demandé ; il ne faut pas prétendre
+          davantage.
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section id="ex10">
+  <h2><span class="num-section">Ex. 10</span> Maître-détail : tableau d'étudiants et mention <span class="texte-petit">(TP 2.5)</span></h2>
+  <p class="ref-source"><span>PDF p. 80-81</span><span>TP 2.5</span><span>Cours §2.7</span></p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Un <code>JTable</code> affiche des étudiants (nom, note). En sélectionnant une ligne, un panneau
+      de détail présente le nom, la note et la <strong>mention</strong> calculée :
+      moins de 10 « Ajourné », 10 à 12 « Passable », 12 à 14 « Assez bien », 14 à 16 « Bien »,
+      16 et plus « Très bien ».
+    </p>
+    <ol style="margin:.3rem 0 0">
+      <li>utiliser un <code>ListSelectionListener</code> sur le
+        <code>ListSelectionModel</code> de la table ;</li>
+      <li>ne rien faire pendant que la sélection est en cours de modification
+        (<code>getValueIsAdjusting()</code>) ;</li>
+      <li>passer par <code>convertRowIndexToModel()</code> : le tableau peut être trié ;</li>
+      <li>gérer le cas « aucune sélection » sans exception.</li>
+    </ol>
+  </div>
+
+  <details class="niveau niveau--1" id="c-10">
+    <summary><span class="pastille-niveau">Correction</span> Tableau triable, détail synchronisé</summary>
+    <div class="contenu">
+<div class="bloc-code" data-hl="18,19,20,21,22,46,48,62,63,66,91,97" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">MaitreDetail.java — tableau triable et panneau de détail</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>import javax.swing.*;
+import javax.swing.table.AbstractTableModel;
+import javax.swing.table.TableRowSorter;
+import java.awt.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class MaitreDetail extends JPanel {
+
+    private static final long serialVersionUID = 1L;
+
+    static final class Etudiant {
+        final String nom;
+        final double note;
+        Etudiant(String nom, double note) { this.nom = nom; this.note = note; }
+
+        String mention() {
+            if (note &lt; 10) return "Ajourné";
+            if (note &lt; 12) return "Passable";
+            if (note &lt; 14) return "Assez bien";
+            if (note &lt; 16) return "Bien";
+            return "Très bien";
+        }
+    }
+
+    static final class Modele extends AbstractTableModel {
+        private static final long serialVersionUID = 1L;
+        private final List&lt;Etudiant&gt; donnees = new ArrayList&lt;&gt;();
+        private final String[] colonnes = { "Nom", "Note", "Mention" };
+
+        void ajouter(Etudiant e) {
+            donnees.add(e);
+            fireTableRowsInserted(donnees.size() - 1, donnees.size() - 1);
+        }
+
+        Etudiant ligne(int index) { return donnees.get(index); }
+
+        @Override public int getRowCount() { return donnees.size(); }
+        @Override public int getColumnCount() { return colonnes.length; }
+        @Override public String getColumnName(int c) { return colonnes[c]; }
+
+        @Override
+        public Object getValueAt(int ligne, int colonne) {
+            Etudiant e = donnees.get(ligne);
+            switch (colonne) {
+                case 0:  return e.nom;
+                case 1:  return e.note;
+                default: return e.mention();
+            }
+        }
+    }
+
+    private final Modele modele = new Modele();
+    private final JTable table = new JTable(modele);
+    private final JLabel detailNom = new JLabel("—");
+    private final JLabel detailNote = new JLabel("—");
+    private final JLabel detailMention = new JLabel("—");
+
+    public MaitreDetail() {
+        nommerEtudiants();
+
+        table.setRowSorter(new TableRowSorter&lt;&gt;(modele));   // tri par clic sur l'en-tête
+        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+
+        table.getSelectionModel().addListSelectionListener(e -&gt; {
+            if (e.getValueIsAdjusting()) return;             // glissement en cours : on attend
+            afficherDetail();
+        });
+
+        JPanel panneauDetail = new JPanel(new GridLayout(3, 2, 6, 4));
+        panneauDetail.setBorder(BorderFactory.createTitledBorder("Détail"));
+        panneauDetail.add(new JLabel("Nom :"));    panneauDetail.add(detailNom);
+        panneauDetail.add(new JLabel("Note :"));   panneauDetail.add(detailNote);
+        panneauDetail.add(new JLabel("Mention :")); panneauDetail.add(detailMention);
+
+        setLayout(new BorderLayout(6, 6));
+        add(new JScrollPane(table), BorderLayout.CENTER);
+        add(panneauDetail, BorderLayout.SOUTH);
+    }
+
+    private void nommerEtudiants() {
+        modele.ajouter(new Etudiant("Adjovi Chantal", 15.5));
+        modele.ajouter(new Etudiant("Bio Tchané Rachid", 9.75));
+        modele.ajouter(new Etudiant("Dossou Aurore", 12.0));
+        modele.ajouter(new Etudiant("Houngbédji Marc", 17.25));
+        modele.ajouter(new Etudiant("Kpogli Sylvie", 11.5));
+    }
+
+    private void afficherDetail() {
+        int vue = table.getSelectedRow();
+        if (vue &lt; 0) {                                       // aucune sélection
+            detailNom.setText("—");
+            detailNote.setText("—");
+            detailMention.setText("—");
+            return;
+        }
+        int modeleIndex = table.convertRowIndexToModel(vue);  // indispensable si trié
+        Etudiant e = modele.ligne(modeleIndex);
+        detailNom.setText(e.nom);
+        detailNote.setText(String.format("%.2f / 20", e.note));
+        detailMention.setText(e.mention());
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -&gt; {
+            JFrame f = new JFrame("Maître-détail");
+            f.setContentPane(new MaitreDetail());
+            f.setSize(520, 360);
+            f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            f.setLocationRelativeTo(null);
+            f.setVisible(true);
+        });
+    }
+}</code></pre>
+  <div class="legende-code"><span class="n">Lignes 18-22</span> — les bornes donnent exactement les cinq mentions du barème. <span class="n">Ligne 48</span> — la mention est calculée par le modèle : une seule source de vérité. <span class="n">Ligne 62</span> — un <code>TableRowSorter</code> rend les lignes cliquables pour le tri. <span class="n">Ligne 66</span> — <code>getValueIsAdjusting()</code> évite dix rafraîchissements pendant un glissement. <span class="n">Lignes 91-96</span> — cas « aucune sélection ». <span class="n">Ligne 97</span> — <code>convertRowIndexToModel</code> : sans lui, trier le tableau associe la mauvaise ligne au détail.</div>
+</div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Le piège du tri — à connaître absolument</span>
+        <p>
+          Après un clic sur l'en-tête « Nom », la ligne 1 à l'écran n'est plus la ligne 1 du modèle.
+          <code>getSelectedRow()</code> renvoie un <strong>indice de vue</strong> ;
+          <code>getValueAt()</code> attend un <strong>indice de modèle</strong>. Sans la conversion,
+          le détail affiche l'étudiant d'une autre ligne — et ce défaut n'apparaît que si
+          l'utilisateur trie.
+        </p>
+      </div>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Les trois index d'un <code>JTable</code></caption>
+  <thead>
+    <tr>
+      <th>Ce que vous avez</th>
+      <th>Ce que vous voulez</th>
+      <th>Conversion</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>getSelectedRow()</code> (vue)</td>
+      <td>une donnée du modèle</td>
+      <td><code>convertRowIndexToModel(vue)</code></td>
+    </tr>
+    <tr>
+      <td>une ligne du modèle</td>
+      <td>la sélectionner à l'écran</td>
+      <td><code>convertRowIndexToView(modele)</code></td>
+    </tr>
+    <tr>
+      <td>un clic sur une cellule</td>
+      <td>la ligne et la colonne</td>
+      <td><code>rowAtPoint()</code>, <code>columnAtPoint()</code></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+      <div class="encadre encadre--remarque">
+        <span class="titre-encadre">Vérification réelle du barème</span>
+        <p>
+          Le barème est vérifié par cinq assertions dans <code>TestLogique2</code> — une par borne,
+          plus le cas exact 16,0 qui doit donner « Très bien » et non « Bien ». C'est précisément le
+          genre de limite où un <code>&lt;</code> mis à la place d'un <code>&lt;=</code> passe
+          inaperçu à la lecture.
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+
+<section id="ex11">
+  <h2><span class="num-section">Ex. 11</span> Une action, trois déclencheurs : menu, barre d'outils, clavier</h2>
+  <p class="ref-source"><span>PDF p. 76-77</span><span>Cours §2.8</span></p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Un éditeur possède trois commandes : Nouveau, Enregistrer, Afficher l'aide. Chacune doit être
+      accessible par un <strong>élément de menu</strong>, un <strong>bouton de barre d'outils</strong>
+      et un <strong>raccourci clavier</strong> — le tout avec un état actif unique.
+    </p>
+    <p style="margin:.3rem 0 0">
+      « Afficher l'aide » est désactivée tant que le document est vide. Démontrez que désactiver
+      l'<code>Action</code> désactive simultanément les trois déclencheurs.
+    </p>
+  </div>
+
+  <details class="niveau niveau--1" id="c-11">
+    <summary><span class="pastille-niveau">Correction</span> La classe <code>Action</code> comme objet partagé</summary>
+    <div class="contenu">
+<div class="bloc-code" data-hl="13,22,23,70,82,90,91" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">ActionsPartagees.java — action partagée entre menu, barre d'outils et clavier</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
+
+public class ActionsPartagees extends JFrame {
+
+    private static final long serialVersionUID = 1L;
+
+    private final JTextArea zone = new JTextArea(16, 46);
+
+    /** Une action : nom, icône facultative, accélérateur, état actif. */
+    static class ActionDocument extends AbstractAction {
+        private static final long serialVersionUID = 1L;
+        private final Runnable effet;
+        private final Runnable apres;
+
+        ActionDocument(String nom, KeyStroke raccourci, Runnable effet, Runnable apres) {
+            super(nom);
+            this.effet = effet;
+            this.apres = apres;
+            putValue(Action.ACCELERATOR_KEY, raccourci);
+            putValue(Action.SHORT_DESCRIPTION, nom);   // infobulle du bouton d'outils
+        }
+
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            effet.run();
+            apres.run();
+        }
+    }
+
+    private final ActionDocument actionNouveau;
+    private final ActionDocument actionEnregistrer;
+    private final ActionDocument actionAide;
+
+    public ActionsPartagees() {
+        super("Actions partagées");
+
+        actionNouveau = new ActionDocument("Nouveau",
+                KeyStroke.getKeyStroke(KeyEvent.VK_N, KeyEvent.CTRL_DOWN_MASK),
+                () -&gt; zone.setText(""),
+                this::rafraichirEtat);
+
+        actionEnregistrer = new ActionDocument("Enregistrer",
+                KeyStroke.getKeyStroke(KeyEvent.VK_S, KeyEvent.CTRL_DOWN_MASK),
+                () -&gt; JOptionPane.showMessageDialog(this, "Document enregistré.",
+                        "Enregistrement", JOptionPane.INFORMATION_MESSAGE),
+                this::rafraichirEtat);
+
+        actionAide = new ActionDocument("Aide",
+                KeyStroke.getKeyStroke(KeyEvent.VK_F1, 0),
+                () -&gt; JOptionPane.showMessageDialog(this,
+                        "Saisissez du texte, puis Enregistrer.", "Aide",
+                        JOptionPane.INFORMATION_MESSAGE),
+                this::rafraichirEtat);
+
+        setJMenuBar(construireMenu());
+        add(construireBarreOutils(), BorderLayout.NORTH);
+        add(new JScrollPane(zone), BorderLayout.CENTER);
+        rafraichirEtat();                     // état initial
+        setSize(560, 440);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+    }
+
+    private JMenuBar construireMenu() {
+        JMenuBar barre = new JMenuBar();
+        JMenu fichier = new JMenu("Fichier");
+        fichier.add(actionNouveau);           // JMenuItem construit À PARTIR de l'Action
+        fichier.add(actionEnregistrer);
+        JMenu aide = new JMenu("?");
+        aide.add(actionAide);
+        barre.add(fichier);
+        barre.add(aide);
+        return barre;
+    }
+
+    private JToolBar construireBarreOutils() {
+        JToolBar outils = new JToolBar();
+        outils.setFloatable(false);
+        outils.add(new JButton(actionNouveau));   // même Action, autre bouton
+        outils.add(new JButton(actionEnregistrer));
+        outils.add(new JButton(actionAide));
+        return outils;
+    }
+
+    /** Une seule règle décide de l'état des trois déclencheurs à la fois. */
+    private void rafraichirEtat() {
+        actionAide.setEnabled(!zone.getText().isEmpty());
+        actionEnregistrer.setEnabled(!zone.getText().isEmpty());
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -&gt; new ActionsPartagees().setVisible(true));
+    }
+}</code></pre>
+  <div class="legende-code"><span class="n">Ligne 13</span> — une action porte son nom, son raccourci, son infobulle et son état : c'est un objet complet, pas un simple rappel. <span class="n">Lignes 22-23</span> — <code>ACCELERATOR_KEY</code> suffit : Swing pose le raccourci et l'affiche dans le menu. <span class="n">Ligne 70</span> — <code>fichier.add(Action)</code> crée l'élément de menu à partir de l'action. <span class="n">Ligne 82</span> — <code>new JButton(Action)</code> réutilise la même action. <span class="n">Lignes 90-91</span> — un seul endroit met à jour l'état, et les trois déclencheurs suivent.</div>
+</div>
+
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">Pourquoi <code>AbstractAction</code> et pas trois écouteurs</span>
+        <p>
+          Avec trois écouteurs indépendants, il faudrait désactiver trois composants à trois
+          endroits, et le troisième serait tôt ou tard oublié. Avec une
+          <code>Action</code>, il n'existe qu'<strong>un seul état</strong> dans le programme ; menu,
+          bouton et raccourci ne sont que des vues de cet état.
+        </p>
+        <p class="texte-petit">
+          C'est le même raisonnement que pour <code>setEnabled</code> sur un modèle : on ne
+          synchronise pas des copies, on n'en garde qu'une.
+        </p>
+      </div>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Ce que porte une <code>Action</code></caption>
+  <thead>
+    <tr>
+      <th>Clé</th>
+      <th>Constante</th>
+      <th>Effet visible</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>NAME</code></td>
+      <td><code>Action.NAME</code></td>
+      <td>libellé du menu et du bouton</td>
+    </tr>
+    <tr>
+      <td><code>ACCELERATOR_KEY</code></td>
+      <td><code>Action.ACCELERATOR_KEY</code></td>
+      <td>raccourci, affiché à droite du libellé du menu</td>
+    </tr>
+    <tr>
+      <td><code>MNEMONIC_KEY</code></td>
+      <td><code>Action.MNEMONIC_KEY</code></td>
+      <td>lettre soulignée pour la navigation au clavier</td>
+    </tr>
+    <tr>
+      <td><code>SHORT_DESCRIPTION</code></td>
+      <td><code>Action.SHORT_DESCRIPTION</code></td>
+      <td>infobulle du bouton de barre d'outils</td>
+    </tr>
+    <tr>
+      <td><code>ENABLED</code></td>
+      <td><code>Action.ENABLED</code></td>
+      <td><code>setEnabled(false)</code> grise menu, bouton et raccourci</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Raccourci muet : la cause la plus fréquente</span>
+        <p>
+          Un raccourci déclaré par <code>ACCELERATOR_KEY</code> sur une action ajoutée à un menu
+          fonctionne tant que la fenêtre a le focus. Si l'action n'est pas dans un menu, il faut
+          l'installer soi-même dans l'<code>InputMap</code> du <code>JRootPane</code> avec
+          <code>WHEN_IN_FOCUSED_WINDOW</code> — c'est exactement ce que fait l'exercice 6.
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section id="ex12">
+  <h2><span class="num-section">Ex. 12</span> Diagnostic : trouver les cinq erreurs</h2>
+  <p class="ref-source"><span>PDF p. 66-81</span><span>Synthèse du chapitre</span></p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Le programme ci-dessous compile sans erreur. Il contient pourtant <strong>cinq erreurs</strong>
+      qui, ensemble, le rendent inutilisable : une confirmation de fermeture sans effet, une touche
+      muette, un bouton qui ne répond pas, une interface gelée, et une mise à jour d'interface depuis
+      un mauvais thread.
+    </p>
+    <ol style="margin:.3rem 0 0">
+      <li>Localisez-les <strong>à la lecture seule</strong>, sans exécuter le programme.</li>
+      <li>Pour chacune, indiquez le symptôme observable, la cause et la correction.</li>
+      <li>Classez-les par gravité : laquelle empêche toute utilisation ?</li>
+    </ol>
+  </div>
+
+<div class="bloc-code" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">Diagnostic.java — cinq erreurs à trouver</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+public class Diagnostic extends JFrame {
+
+    private static final long serialVersionUID = 1L;
+
+    private final JTextField champ = new JTextField(12);
+    private final JButton bouton = new JButton("Charger");
+    private final JProgressBar barre = new JProgressBar(0, 10);
+
+    public Diagnostic() {
+        super("Diagnostic");
+        setLayout(new FlowLayout());
+        barre.setStringPainted(true);
+
+        bouton.setActionCommand("CHARGER");
+        bouton.addActionListener(e -&gt; {
+            if (e.getActionCommand() == "CHARGER") {
+                charger();
+            }
+        });
+
+        champ.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyTyped(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_ESCAPE) {
+                    champ.setText("");
+                }
+            }
+        });
+
+        add(champ);
+        add(bouton);
+        add(barre);
+
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                if (JOptionPane.showConfirmDialog(Diagnostic.this,
+                        "Quitter le programme ?", "Confirmation",
+                        JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+                    return;                      // l'utilisateur refuse de quitter
+                }
+            }
+        });
+
+        setSize(380, 170);
+        setLocationRelativeTo(null);
+    }
+
+    private void charger() {
+        new SwingWorker&lt;Void, Integer&gt;() {
+            @Override
+            protected Void doInBackground() throws Exception {
+                for (int i = 1; i &lt;= 10; i++) {
+                    Thread.sleep(300);
+                    barre.setValue(i);
+                }
+                return null;
+            }
+        }.execute();
+
+        try {
+            Thread.sleep(3000);
+        } catch (InterruptedException ex) {
+            // ignoré
+        }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -&gt; new Diagnostic().setVisible(true));
+    }
+}</code></pre>
+  <div class="legende-code"><span class="n">Aide</span> : les cinq erreurs sont de nature différente — une comparaison, une méthode de <code>KeyListener</code>, une constante de fermeture, une mise à jour de composant, et un appel bloquant.</div>
+</div>
+
+  <details class="niveau niveau--1" id="c-12">
+    <summary><span class="pastille-niveau">Correction</span> Les cinq erreurs, numérotées</summary>
+    <div class="contenu">
+<div class="tableau-defilant">
+<table>
+  <caption>Diagnostic des cinq erreurs</caption>
+  <thead>
+    <tr>
+      <th>N°</th>
+      <th>Ligne</th>
+      <th>Symptôme</th>
+      <th>Cause</th>
+      <th>Correction</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>L20</td>
+      <td>le bouton « Charger » <strong>ne fait rien du tout</strong></td>
+      <td><code>==</code> compare les références d'objets ; deux chaînes de même contenu ne sont pas le même objet</td>
+      <td><code>"CHARGER".equals(e.getActionCommand())</code>, ou un <code>switch</code> sur la commande</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>L27</td>
+      <td><strong>Échap ne vide pas</strong> le champ</td>
+      <td><code>keyTyped</code> ne transmet pas de code de touche pour les touches sans caractère : <code>getKeyCode()</code> y vaut <code>VK_UNDEFINED</code></td>
+      <td>traiter la touche dans <code>keyPressed</code>, ou poser un Key Binding sur <code>VK_ESCAPE</code></td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>L38</td>
+      <td>la question « Quitter le programme ? » <strong>n'empêche rien</strong> : la fenêtre se ferme</td>
+      <td><code>EXIT_ON_CLOSE</code> exécute la fermeture, l'écouteur ne peut pas s'y opposer</td>
+      <td><code>DO_NOTHING_ON_CLOSE</code> + fermeture décidée dans <code>windowClosing</code></td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>L60</td>
+      <td>l'interface <strong>se fige</strong> et la barre de progression n'avance pas régulièrement</td>
+      <td><code>doInBackground</code> s'exécute hors EDT : on y modifie un composant Swing</td>
+      <td>appeler <code>publish(i)</code> et mettre à jour la barre dans <code>process()</code></td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>L67</td>
+      <td>après un clic, la fenêtre <strong>ne répond plus pendant trois secondes</strong></td>
+      <td><code>Thread.sleep</code> dans <code>actionPerformed</code> : l'EDT est bloqué, aucun événement n'est traité</td>
+      <td>supprimer l'attente ; si un délai est nécessaire, <code>javax.swing.Timer</code> ou <code>SwingWorker</code></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Pourquoi ces cinq erreurs sont si fréquentes</span>
+        <p>
+          Aucune ne produit d'erreur de compilation, et aucune ne lève d'exception au démarrage :
+          les unes échouent <strong>silencieusement</strong> (erreurs 1 et 2), les autres ne se
+          manifestent qu'à l'usage (erreurs 3, 4 et 5). C'est exactement la raison pour laquelle ce
+          chapitre s'apprend par le diagnostic autant que par la syntaxe.
+        </p>
+      </div>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Classement par gravité</caption>
+  <thead>
+    <tr>
+      <th>Rang</th>
+      <th>Erreur</th>
+      <th>Pourquoi ce rang</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1<sup>er</sup></td>
+      <td>n° 5 — <code>Thread.sleep</code> dans l'écouteur</td>
+      <td>l'application entière est bloquée : rien ne répond, y compris le bouton de fermeture</td>
+    </tr>
+    <tr>
+      <td>2<sup>e</sup></td>
+      <td>n° 1 — comparaison de chaînes</td>
+      <td>la fonction principale du programme est inaccessible</td>
+    </tr>
+    <tr>
+      <td>3<sup>e</sup></td>
+      <td>n° 4 — modification de composant hors EDT</td>
+      <td>défaut non déterministe : selon la machine, tout va bien ou l'affichage se corrompt</td>
+    </tr>
+    <tr>
+      <td>4<sup>e</sup></td>
+      <td>n° 2 — <code>keyTyped</code> pour Échap</td>
+      <td>une commodité perdue ; le programme reste utilisable</td>
+    </tr>
+    <tr>
+      <td>5<sup>e</sup></td>
+      <td>n° 3 — <code>EXIT_ON_CLOSE</code></td>
+      <td>la confirmation est décorative : risque de perte de données, mais pas de blocage</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+      <p style="margin-top:1rem"><strong>Version corrigée</strong> — les cinq points sont marqués
+        d'un commentaire.</p>
+<div class="bloc-code" data-hl="22,26,38,45,62,68" data-lang="java">
+  <div class="entete-code">
+    <span class="nom-fichier">DiagnosticCorrige.java — les cinq corrections en place</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+public class DiagnosticCorrige extends JFrame {
+
+    private static final long serialVersionUID = 1L;
+
+    private final JTextField champ = new JTextField(12);
+    private final JButton bouton = new JButton("Charger");
+    private final JProgressBar barre = new JProgressBar(0, 10);
+    private SwingWorker&lt;Void, Integer&gt; chargement;
+
+    public DiagnosticCorrige() {
+        super("Diagnostic — corrigé");
+        setLayout(new FlowLayout());
+        barre.setStringPainted(true);
+
+        bouton.setActionCommand("CHARGER");
+        bouton.addActionListener(e -&gt; {
+            // (1) comparaison de CONTENU, et sens inversé pour éviter tout risque de null
+            if ("CHARGER".equals(e.getActionCommand())) charger();
+        });
+
+        // (2) Échap traité par Key Binding : aucune dépendance au focus du champ
+        getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+                .put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "vider");
+        getRootPane().getActionMap().put("vider", new AbstractAction() {
+            private static final long serialVersionUID = 1L;
+            @Override public void actionPerformed(ActionEvent e) { champ.setText(""); }
+        });
+
+        add(champ);
+        add(bouton);
+        add(barre);
+
+        // (3) la fermeture est décidée ici, et nulle part ailleurs
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                int choix = JOptionPane.showConfirmDialog(DiagnosticCorrige.this,
+                        "Quitter le programme ?", "Confirmation",
+                        JOptionPane.YES_NO_OPTION);
+                if (choix == JOptionPane.YES_OPTION) dispose();
+            }
+        });
+
+        setSize(380, 170);
+        setLocationRelativeTo(null);
+    }
+
+    private void charger() {
+        if (chargement != null &amp;&amp; !chargement.isDone()) return;
+        barre.setValue(0);
+
+        chargement = new SwingWorker&lt;Void, Integer&gt;() {
+            @Override
+            protected Void doInBackground() throws Exception {
+                for (int i = 1; i &lt;= 10; i++) {
+                    Thread.sleep(300);              // autorisé : hors EDT
+                    publish(i);                    // (4) rapatriement, pas setValue()
+                }
+                return null;
+            }
+
+            @Override
+            protected void process(java.util.List&lt;Integer&gt; morceaux) {
+                for (int i : morceaux) barre.setValue(i);   // sur l'EDT
+            }
+
+            @Override
+            protected void done() {
+                barre.setValue(10);
+            }
+        };
+        chargement.execute();
+        // (5) aucune attente bloquante : l'EDT reste disponible
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -&gt; new DiagnosticCorrige().setVisible(true));
+    }
+}</code></pre>
+  <div class="legende-code">Les cinq corrections sont signalées par <code>(1)</code> à <code>(5)</code> dans les commentaires du code.</div>
+</div>
+
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">La leçon transversale</span>
+        <p>
+          Quatre des cinq erreurs portent sur la <strong>même question</strong> : « à quel moment, et
+          sur quel thread, cette ligne s'exécute-t-elle ? » Comparer des chaînes, choisir
+          <code>keyTyped</code> ou <code>keyPressed</code>, décider qui ferme la fenêtre, décider qui
+          met à jour la barre : chacune est un problème de <em>lieu d'exécution</em>. C'est le fil
+          rouge du chapitre 2.
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+
+<section id="bilan">
+  <h2><span class="num-section">Bilan</span> Ce que couvrent les douze exercices</h2>
+
+<div class="tableau-defilant">
+<table>
+  <caption>Carte des exercices et des compétences</caption>
+  <thead>
+    <tr>
+      <th>Exercice</th>
+      <th>Notion du cours</th>
+      <th>Compétence vérifiée</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1 — bouton muet</td>
+      <td>§2.2</td>
+      <td>diagnostiquer un écouteur absent</td>
+    </tr>
+    <tr>
+      <td>2 — quatre écritures</td>
+      <td>§2.2</td>
+      <td>choisir entre classe, classe interne, anonyme, lambda</td>
+    </tr>
+    <tr>
+      <td>3 — calculatrice (TP 2.1)</td>
+      <td>§2.2.1, §2.6</td>
+      <td>écouteur unique + <code>getActionCommand()</code> + Key Bindings</td>
+    </tr>
+    <tr>
+      <td>4 — quatre boutons</td>
+      <td>§2.2.1</td>
+      <td>distinguer source et commande</td>
+    </tr>
+    <tr>
+      <td>5 — tableau blanc (TP 2.2)</td>
+      <td>§2.5</td>
+      <td>souris, stockage du tracé, <code>paintComponent</code></td>
+    </tr>
+    <tr>
+      <td>6 — clavier</td>
+      <td>§2.6</td>
+      <td><code>VK_BACK_SPACE</code>, <code>consume()</code>, Key Bindings</td>
+    </tr>
+    <tr>
+      <td>7 — fermeture</td>
+      <td>§2.3</td>
+      <td><code>DO_NOTHING_ON_CLOSE</code>, trois options, annulation</td>
+    </tr>
+    <tr>
+      <td>8 — chrono (TP 2.3)</td>
+      <td>§2.9</td>
+      <td><code>Timer</code> vs <code>SwingWorker</code>, <code>cancel(true)</code></td>
+    </tr>
+    <tr>
+      <td>9 — formulaire (TP 2.4)</td>
+      <td>§2.7, §2.10</td>
+      <td><code>DocumentListener</code>, validation en direct</td>
+    </tr>
+    <tr>
+      <td>10 — maître-détail (TP 2.5)</td>
+      <td>§2.7</td>
+      <td><code>ListSelectionEvent</code>, tri, conversion d'indices</td>
+    </tr>
+    <tr>
+      <td>11 — actions partagées</td>
+      <td>§2.8</td>
+      <td><code>AbstractAction</code>, état unique</td>
+    </tr>
+    <tr>
+      <td>12 — diagnostic</td>
+      <td>tout le chapitre</td>
+      <td>relire un programme et nommer ses défauts</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+  <div class="encadre encadre--remarque">
+    <span class="titre-encadre">Avant de passer à la page suivante</span>
+    <p>
+      Si les exercices 3, 8, 10 et 12 se font sans aide, la page ③
+      (<em>Programme intégrateur</em>) se lira sans difficulté : elle assemble exactement ces
+      compétences dans un seul programme de mille quatre cent cinquante lignes. Si l'un des quatre
+      résiste, il vaut mieux le refaire avant d'aborder le programme complet.
+    </p>
+    <p class="texte-petit">
+      Rappel de méthode : ne jamais considérer un exercice comme acquis après avoir <em>lu</em> la
+      correction. Le refaire de mémoire, puis compiler, est la seule vérification réelle.
+    </p>
+  </div>
+</section>
+
+
+<nav class="nav-bas" aria-label="Navigation dans le chapitre">
+  <div class="wrap">
+    <a href="chapitre-02-cours.html">
+      <span class="dir">Page précédente</span>
+      <span class="titre-lien">① Cours — notions et trois niveaux de lecture</span>
+    </a>
+    <a href="index.html">
+      <span class="dir">Accueil</span>
+      <span class="titre-lien">Toutes les fiches</span>
+    </a>
+    <a href="chapitre-02-programme-integrateur.html" class="suivant">
+      <span class="dir">Page suivante</span>
+      <span class="titre-lien">③ Programme intégrateur</span>
+    </a>
+  </div>
+</nav>
+
+</main>
+
+<footer class="pied">
+  <div class="wrap">
+    <p>
+      Chapitre 2 — Applications · douze exercices, correction masquable, source unique :
+      <code>Cours Partie 1.pdf</code>, pages 66 à 81.
+      <strong>Aucune fenêtre n'a été affichée</strong> dans cet environnement : le code est compilé
+      et sa logique vérifiée, mais le rendu visuel n'a pas été observé.
+    </p>
+  </div>
+</footer>
+
+<button type="button" class="retour-haut" aria-label="Revenir en haut">▲</button>
+
+<script>
+/* ../assets/js/navigation.js (incorporé) */
+/* ==========================================================================
+   navigation.js — interactions de lecture
+   Responsabilités :
+     1. Barre de progression de lecture
+     2. Bouton « retour en haut »
+     3. Ouverture / fermeture des sections dépliables (mémorisation)
+     4. Bouton « copier » des blocs de code
+     5. Coloration syntaxique Java minimale (aucune bibliothèque)
+     6. Numérotation des lignes de code
+     7. Sommaire actif (surlignage de la section visible)
+     8. Accès au sommaire depuis la barre de navigation
+   Aucune dépendance externe. Aucune requête réseau.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  /* ---------------------------------------------------------------- */
+  /* Utilitaires                                                       */
+  /* ---------------------------------------------------------------- */
+  const $  = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+
+  /** Accès à localStorage protégé : certains navigateurs le refusent en file:// */
+  const stockage = {
+    dispo: (function () {
+      try {
+        const k = '__test__';
+        window.localStorage.setItem(k, '1');
+        window.localStorage.removeItem(k);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    })(),
+    lire(cle, defaut) {
+      if (!this.dispo) return defaut;
+      try {
+        const v = window.localStorage.getItem(cle);
+        return v === null ? defaut : JSON.parse(v);
+      } catch (e) { return defaut; }
+    },
+    ecrire(cle, valeur) {
+      if (!this.dispo) return false;
+      try {
+        window.localStorage.setItem(cle, JSON.stringify(valeur));
+        return true;
+      } catch (e) { return false; }
+    }
+  };
+
+  /* ---------------------------------------------------------------- */
+  /* 1. Barre de progression de lecture                                */
+  /* ---------------------------------------------------------------- */
+  function initBarreLecture() {
+    const barre = $('.barre-lecture');
+    if (!barre) return;
+    let planifie = false;
+
+    function maj() {
+      const h = document.documentElement;
+      const total = h.scrollHeight - h.clientHeight;
+      const ratio = total > 0 ? (h.scrollTop || document.body.scrollTop) / total : 0;
+      barre.style.width = Math.min(100, Math.max(0, ratio * 100)) + '%';
+      planifie = false;
+    }
+    window.addEventListener('scroll', function () {
+      if (!planifie) { planifie = true; window.requestAnimationFrame(maj); }
+    }, { passive: true });
+    maj();
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 2. Bouton retour en haut                                          */
+  /* ---------------------------------------------------------------- */
+  function initRetourHaut() {
+    const btn = $('.retour-haut');
+    if (!btn) return;
+    window.addEventListener('scroll', function () {
+      btn.classList.toggle('visible', window.scrollY > 600);
+    }, { passive: true });
+    btn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 3. Sections dépliables : mémoriser l'état ouvert/fermé            */
+  /* ---------------------------------------------------------------- */
+  function initDepliables() {
+    const cle = 'eaj_depliables_' + (document.body.dataset.page || 'page');
+    const etats = stockage.lire(cle, {});
+    const tous = $$('details[id]');
+
+    tous.forEach(function (d) {
+      if (Object.prototype.hasOwnProperty.call(etats, d.id)) {
+        d.open = !!etats[d.id];
+      }
+      d.addEventListener('toggle', function () {
+        etats[d.id] = d.open;
+        stockage.ecrire(cle, etats);
+      });
+    });
+
+    // Ouvrir automatiquement le niveau 1 (l'essentiel) des notions
+    $$('details.niveau--1').forEach(function (d) {
+      if (!Object.prototype.hasOwnProperty.call(etats, d.id)) d.open = true;
+    });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 4. Bouton « copier » sur les blocs de code                        */
+  /* ---------------------------------------------------------------- */
+  function initCopier() {
+    $$('.bloc-code').forEach(function (bloc) {
+      const pre = $('pre', bloc);
+      const btn = $('.btn-copier', bloc);
+      if (!pre || !btn) return;
+
+      btn.addEventListener('click', function () {
+        // On restitue le texte SANS les numéros de ligne ni les balises de couleur
+        const lignes = $$('.ln', pre);
+        let texte;
+        if (lignes.length) {
+          texte = lignes.map(function (l) {
+            // .ln contient éventuellement des spans de coloration
+            return l.textContent;
+          }).join('\n');
+        } else {
+          texte = pre.textContent;
+        }
+
+        function ok() {
+          const avant = btn.textContent;
+          btn.textContent = '✓ Copié';
+          btn.dataset.etat = 'ok';
+          setTimeout(function () {
+            btn.textContent = avant;
+            delete btn.dataset.etat;
+          }, 1600);
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(texte).then(ok).catch(function () { repli(texte, ok); });
+        } else {
+          repli(texte, ok);
+        }
+      });
+    });
+
+    /** Repli pour file:// ou navigateurs anciens */
+    function repli(texte, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = texte;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); cb(); } catch (e) { alert('Copie impossible sur ce navigateur.'); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 5. Coloration syntaxique Java minimale                            */
+  /* ---------------------------------------------------------------- */
+  const MOTS_CLES = ('abstract assert boolean break byte case catch char class const continue default do double else ' +
+    'enum extends final finally float for goto if implements import instanceof int interface long native new ' +
+    'package private protected public return short static strictfp super switch synchronized this throw throws ' +
+    'transient try void volatile while var record yield sealed permits ' +
+    'ALTER AND AS BY CREATE DATABASE DELETE DESC DISTINCT DROP FROM GROUP HAVING IN INNER INSERT INTO ' +
+    'IS JOIN LEFT LIKE LIMIT NOT NULL ON OR ORDER OUTER PRIMARY REFERENCES SELECT SET TABLE UNION UNIQUE ' +
+    'UPDATE USE VALUES WHERE CHECK CONSTRAINT ENGINE AUTO_INCREMENT').split(' ');
+  const TYPES = ('String Integer Double Float Long Boolean Character Object List ArrayList Map HashMap Set HashSet ' +
+    'Optional Connection PreparedStatement Statement ResultSet DriverManager SQLException Exception ' +
+    'JFrame JPanel JButton JLabel JTextField JTextArea JTable JScrollPane JSplitPane JTabbedPane JComboBox ' +
+    'JList JCheckBox JRadioButton ButtonGroup JOptionPane JDialog JFileChooser JProgressBar JSlider JSpinner ' +
+    'BorderLayout FlowLayout GridLayout BoxLayout CardLayout GridBagLayout GridBagConstraints Insets ' +
+    'ActionListener MouseAdapter WindowAdapter SwingWorker Timer Action AbstractAction DefaultTableModel ' +
+    'AbstractTableModel TableRowSorter Graphics Graphics2D Color Font BorderFactory UIManager Properties ' +
+    'LocalDate BigDecimal DefaultListModel Component JComponent Container ' +
+    'CallableStatement DatabaseMetaData ResultSetMetaData Types Date Time Timestamp ServiceLoader ' +
+    'ClassNotFoundException IOException InputStream FileInputStream AbstractAction JMenuItem Frame ' +
+    'ExecutorService Collections Arrays Function Consumer Runnable Thread RuntimeException ' +
+    'ExceptionInInitializerError NoSuchElementException').split(' ');
+
+  const RE_KW   = new RegExp('\\b(' + MOTS_CLES.join('|') + ')\\b', 'g');
+  const RE_TYPE = new RegExp('\\b(' + TYPES.join('|') + ')\\b', 'g');
+
+  /**
+   * Colore une ligne Java déjà échappée en HTML.
+   * Ordre des traitements : chaînes → commentaires → annotations → nombres → types → mots-clés.
+   * Les chaînes passent EN PREMIER : sans cela, les « // » d'une URL JDBC
+   * (« jdbc:mysql://localhost… ») seraient pris pour un commentaire et
+   * colorieraient toute la fin de la ligne.
+   * On travaille sur du texte échappé, en protégeant les portions déjà colorées.
+   */
+  function colorerLigne(texte) {
+    // Sécurité : on échappe d'abord
+    let s = texte.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    const morceaux = [];               // portions déjà traitées, remplacées par des jetons
+    // ⚠️ Le jeton ne doit contenir AUCUN chiffre ni lettre : la passe « nombres »
+    // puis les passes « types » et « mots-clés » travaillent sur le texte du jeton.
+    // Un index numérique serait colorié à son tour, le jeton ne serait plus
+    // reconnu à la restitution, et le fragment de code disparaîtrait silencieusement.
+    // On encode donc l'index dans un caractère de la zone à usage privé.
+    function proteger(html) {
+      morceaux.push(html);
+      return '\u0000' + String.fromCharCode(0xE000 + morceaux.length - 1) + '\u0000';
+    }
+
+    /* Chaînes de caractères (gère les échappements \" ) */
+    s = s.replace(/("(?:\\.|[^"\\])*")/g, function (m) {
+      return proteger('<span class="tok-str">' + m + '</span>');
+    });
+
+    /* Caractères '...' */
+    s = s.replace(/('(?:\\.|[^'\\])')/g, function (m) {
+      return proteger('<span class="tok-str">' + m + '</span>');
+    });
+
+    /* Commentaire de ligne (on s'arrête à la fin de la ligne) */
+    s = s.replace(/(\/\/[^\n]*)/g, function (m) {
+      return proteger('<span class="tok-com">' + m + '</span>');
+    });
+
+    /* Commentaire de bloc, sur une ou plusieurs lignes */
+    s = s.replace(/(\/\*[\s\S]*?\*\/)/g, function (m) {
+      return proteger('<span class="tok-com">' + m + '</span>');
+    });
+
+    /* Annotations */
+    s = s.replace(/(@[A-Za-z_][A-Za-z0-9_]*)/g, function (m) {
+      return proteger('<span class="tok-ann">' + m + '</span>');
+    });
+
+    /* Nombres */
+    s = s.replace(/\b(\d+\.?\d*[fFdDlL]?)\b/g, function (m) {
+      return proteger('<span class="tok-num">' + m + '</span>');
+    });
+
+    /* Types */
+    s = s.replace(RE_TYPE, function (m) {
+      return proteger('<span class="tok-type">' + m + '</span>');
+    });
+
+    /* Mots-clés */
+    s = s.replace(RE_KW, function (m) {
+      return proteger('<span class="tok-kw">' + m + '</span>');
+    });
+
+    /* On restitue les protections (une passe suffit : pas de protection imbriquée) */
+    s = s.replace(/\u0000([\uE000-\uF8FF])\u0000/g, function (_, c) {
+      return morceaux[c.charCodeAt(0) - 0xE000];
+    });
+
+    return s;
+  }
+
+  function initColoration() {
+    $$('.bloc-code pre code').forEach(function (code) {
+      // Le contenu source est dans un <template> ou directement en texte
+      const source = code.textContent.replace(/\t/g, '    ');
+      const lignes = source.split('\n');
+
+      // On retire une éventuelle ligne vide finale
+      if (lignes.length && lignes[lignes.length - 1].trim() === '') lignes.pop();
+
+      code.innerHTML = lignes.map(function (l) {
+        return '<span class="ln">' + (l === '' ? '&nbsp;' : colorerLigne(l)) + '</span>';
+      }).join('');
+      code.parentElement.parentElement.classList.add('avec-num');
+    });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 6. Surlignage des lignes indiquées (data-hl="3,4,5")              */
+  /* ---------------------------------------------------------------- */
+  function initSurlignage() {
+    $$('.bloc-code[data-hl]').forEach(function (bloc) {
+      const cibles = (bloc.dataset.hl || '').split(',').map(function (n) { return parseInt(n, 10); });
+      const lignes = $$('.ln', bloc);
+      cibles.forEach(function (n) {
+        if (lignes[n - 1]) lignes[n - 1].classList.add('hl');
+      });
+    });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 7. Sommaire : surligner la section visible                        */
+  /* ---------------------------------------------------------------- */
+  function initSommaireActif() {
+    const liens = $$('.sommaire a[href^="#"]');
+    if (!liens.length || !('IntersectionObserver' in window)) return;
+
+    const parId = {};
+    liens.forEach(function (a) { parId[a.getAttribute('href').slice(1)] = a; });
+
+    const observateur = new IntersectionObserver(function (entrees) {
+      entrees.forEach(function (e) {
+        if (e.isIntersecting) {
+          liens.forEach(function (a) { a.style.fontWeight = ''; });
+          const a = parId[e.target.id];
+          if (a) a.style.fontWeight = '700';
+        }
+      });
+    }, { rootMargin: '-15% 0px -75% 0px' });
+
+    $$('section[id]').forEach(function (s) { observateur.observe(s); });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 8. Déplier le sommaire au clic sur un lien interne                */
+  /* ---------------------------------------------------------------- */
+  function initSommaireAuto() {
+    // Si l'URL contient une ancre, on ouvre le sommaire pour situer la notion
+    if (window.location.hash) {
+      const som = $('details.sommaire');
+      if (som) som.open = true;
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Démarrage                                                         */
+  /* ---------------------------------------------------------------- */
+  function demarrer() {
+    initColoration();
+    initSurlignage();
+    initCopier();
+    initBarreLecture();
+    initRetourHaut();
+    initDepliables();
+    initSommaireActif();
+    initSommaireAuto();
+
+    if (!stockage.dispo) {
+      const avis = $('[data-avert-stockage]');
+      if (avis) avis.hidden = false;
+    }
+
+    // Exposer les utilitaires aux autres scripts
+    window.EAJ = {
+      stockage: stockage,
+      $: $,
+      $$: $$
+    };
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', demarrer);
+  } else {
+    demarrer();
+  }
+})();
+
+</script>
+<script>
+/* ../assets/js/progression.js (incorporé) */
+/* ==========================================================================
+   progression.js — suivi de lecture et export / import de l'état global
+   Ne suppose JAMAIS localStorage disponible.
+   ========================================================================== */
+
+(function () {
+  'use strict';
+
+  const $  = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+
+  const CLE = 'eaj_progression_v1';
+  const CLE_HISTORIQUE = 'eaj_quiz_historique_v1';
+
+  const DISPO = (function () {
+    try {
+      const k = '__eaj_p__';
+      window.localStorage.setItem(k, '1');
+      window.localStorage.removeItem(k);
+      return true;
+    } catch (e) { return false; }
+  })();
+
+  function lire() {
+    if (!DISPO) return { pages: {} };
+    try {
+      const v = JSON.parse(window.localStorage.getItem(CLE) || 'null');
+      return (v && typeof v === 'object' && v.pages) ? v : { pages: {} };
+    } catch (e) { return { pages: {} }; }
+  }
+
+  function ecrire(obj) {
+    if (!DISPO) return false;
+    try { window.localStorage.setItem(CLE, JSON.stringify(obj)); return true; }
+    catch (e) { return false; }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Marquer la page courante comme lue                                  */
+  /* ------------------------------------------------------------------ */
+  function marquerLue() {
+    const id = document.body.dataset.page;
+    if (!id || !DISPO) return;
+    const p = lire();
+    // On enregistre la première visite ; les visites suivantes ne changent rien
+    if (!p.pages[id]) {
+      p.pages[id] = { vuLe: new Date().toISOString(), visites: 1 };
+    } else {
+      p.pages[id].visites = (p.pages[id].visites || 1) + 1;
+      p.pages[id].derniereVisite = new Date().toISOString();
+    }
+    ecrire(p);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Afficher l'état de progression sur la page d'accueil                */
+  /* ------------------------------------------------------------------ */
+  function peindreEtatIndex() {
+    const cibles = $$('[data-page-id]');
+    if (!cibles.length) return;
+    const p = lire();
+
+    cibles.forEach(function (el) {
+      const id = el.dataset.pageId;
+      const info = p.pages[id];
+      const temoin = $('.temoin', el);
+      if (info && temoin) {
+        temoin.textContent = '●';
+        temoin.style.color = 'var(--vert)';
+        temoin.title = 'Page consultée le ' + new Date(info.vuLe).toLocaleDateString('fr-FR');
+      } else if (temoin) {
+        temoin.textContent = '○';
+        temoin.style.color = 'var(--gris-300)';
+        temoin.title = 'Page non encore consultée';
+      }
+    });
+
+    // Compteur global
+    const compteur = $('#compteur-pages');
+    if (compteur) {
+      const total = cibles.length;
+      const vues = cibles.filter(function (c) { return p.pages[c.dataset.pageId]; }).length;
+      compteur.textContent = vues + ' / ' + total + ' pages consultées';
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Export / import de la progression complète (hors quiz)              */
+  /* ------------------------------------------------------------------ */
+  function exporterTout() {
+    let historique = [];
+    if (DISPO) {
+      try { historique = JSON.parse(window.localStorage.getItem(CLE_HISTORIQUE) || '[]'); } catch (e) { historique = []; }
+    }
+    const donnees = {
+      application: 'ESPACE-APPRENTISSAGE-JAVA',
+      version: 1,
+      exporteLe: new Date().toISOString(),
+      progression: lire(),
+      historiqueQuiz: Array.isArray(historique) ? historique : []
+    };
+    const json = JSON.stringify(donnees, null, 2);
+    const nom = 'progression-java-' + new Date().toISOString().slice(0, 10) + '.json';
+
+    try {
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = nom;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 800);
+      message('Export généré : ' + nom);
+    } catch (e) {
+      const zone = $('#zone-export');
+      if (zone) {
+        zone.hidden = false;
+        const ta = $('#texte-export', zone) || zone.appendChild(document.createElement('textarea'));
+        ta.value = json;
+        ta.style.width = '100%';
+        ta.rows = 10;
+        ta.select();
+        message('Téléchargement indisponible : copiez le texte ci-dessous.');
+      }
+    }
+  }
+
+  function importerTout(fichier) {
+    if (!fichier) return;
+    const fr = new FileReader();
+    fr.onload = function () {
+      let d;
+      try { d = JSON.parse(fr.result); }
+      catch (e) { alert('Fichier illisible : JSON invalide.'); return; }
+
+      if (!d || (!d.progression && !d.historiqueQuiz)) {
+        alert('Ce fichier ne contient ni progression ni historique.');
+        return;
+      }
+
+      const actuels = lire();
+      const nbActuels = Object.keys(actuels.pages || {}).length;
+      const nbNouveaux = d.progression && d.progression.pages ? Object.keys(d.progression.pages).length : 0;
+
+      const question = nbActuels
+        ? 'Vous avez ' + nbActuels + ' page(s) dans votre progression actuelle.\n\n' +
+          'L\'import de ' + nbNouveaux + ' page(s) et de ' +
+          (Array.isArray(d.historiqueQuiz) ? d.historiqueQuiz.length : 0) + ' tentative(s) de quiz\n' +
+          'VA REMPLACER votre progression actuelle.\n\nContinuer ?\n\n' +
+          '(Annuler ne modifie rien.)'
+        : 'Importer ' + nbNouveaux + ' page(s) et ' +
+          (Array.isArray(d.historiqueQuiz) ? d.historiqueQuiz.length : 0) + ' tentative(s) ?';
+
+      if (!confirm(question)) return;
+
+      if (!DISPO) {
+        alert('Import impossible : le stockage du navigateur est indisponible.');
+        return;
+      }
+
+      try {
+        if (d.progression && d.progression.pages) {
+          window.localStorage.setItem(CLE, JSON.stringify({ pages: d.progression.pages }));
+        }
+        if (Array.isArray(d.historiqueQuiz)) {
+          window.localStorage.setItem(CLE_HISTORIQUE, JSON.stringify(d.historiqueQuiz));
+        }
+        message('✓ Import terminé.');
+        peindreEtatIndex();
+      } catch (e) {
+        alert('Import échoué : ' + (e && e.name === 'QuotaExceededError'
+          ? 'le stockage est plein.' : 'erreur d\'écriture dans le stockage.'));
+      }
+    };
+    fr.onerror = function () { alert('Impossible de lire le fichier.'); };
+    fr.readAsText(fichier);
+  }
+
+  function effacerTout() {
+    if (!DISPO) { alert('Stockage indisponible sur ce navigateur.'); return; }
+    if (!confirm('Effacer TOUTE la progression et TOUT l\'historique de quiz enregistrés sur cet appareil ?\n\n' +
+                 'Cette action est irréversible. Exportez d\'abord si vous voulez conserver vos données.')) return;
+    try {
+      window.localStorage.removeItem(CLE);
+      window.localStorage.removeItem(CLE_HISTORIQUE);
+      message('Progression effacée.');
+      peindreEtatIndex();
+    } catch (e) { alert('Effacement impossible.'); }
+  }
+
+  function message(txt) {
+    const z = $('#avis-progression');
+    if (!z) return;
+    z.hidden = false;
+    z.textContent = txt;
+    setTimeout(function () { z.hidden = true; }, 5000);
+  }
+
+  /* ------------------------------------------------------------------ */
+  function init() {
+    if (!DISPO) {
+      const avis = $('[data-avert-stockage]');
+      if (avis) avis.hidden = false;
+    } else {
+      marquerLue();
+    }
+
+    peindreEtatIndex();
+
+    const b1 = $('#btn-export-tout');
+    if (b1) b1.addEventListener('click', exporterTout);
+
+    const b2 = $('#champ-import-tout');
+    if (b2) {
+      b2.addEventListener('change', function () {
+        importerTout(b2.files[0]);
+        b2.value = '';
+      });
+    }
+
+    const b3 = $('#btn-effacer-tout');
+    if (b3) b3.addEventListener('click', effacerTout);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+
+</script>
+</body>
+</html>

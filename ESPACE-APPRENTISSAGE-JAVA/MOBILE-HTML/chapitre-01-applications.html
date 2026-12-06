@@ -1,0 +1,3428 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapitre 1 — Applications et exercices corrigés | Espace d'apprentissage Java</title>
+<meta name="description" content="Exemples progressifs et exercices corrigés sur Swing : layouts, conteneurs, dessin, composants, tableau, validation.">
+<style>
+/* ../assets/css/styles.css (incorporé) */
+/* ==========================================================================
+   ESPACE-APPRENTISSAGE-JAVA — feuille de styles commune
+   Approche : mobile-first. Les media queries n'ajoutent QUE du confort desktop.
+   Aucune dépendance externe : pas de police distante, pas de CDN.
+   ========================================================================== */
+
+/* ---------- 1. Jetons de conception ---------- */
+:root {
+  /* Palette bleue */
+  --bleu-900: #0d2137;
+  --bleu-800: #14304d;
+  --bleu-700: #1b4166;
+  --bleu-600: #1e5f9e;
+  --bleu-500: #2578c4;
+  --bleu-400: #4a9be0;
+  --bleu-200: #a9cdf0;
+  --bleu-100: #dbeafb;
+  --bleu-050: #f0f6fd;
+
+  /* Neutres */
+  --gris-900: #16202b;
+  --gris-700: #38434f;
+  --gris-500: #6b7683;
+  --gris-300: #c9d2dc;
+  --gris-200: #e2e8ef;
+  --gris-100: #f2f5f9;
+  --blanc: #ffffff;
+
+  /* Sémantiques */
+  --vert: #127a52;
+  --vert-clair: #e6f6ef;
+  --orange: #a55a00;
+  --orange-clair: #fdf1e0;
+  --rouge: #b4232f;
+  --rouge-clair: #fdecee;
+  --violet: #5b3a9e;
+  --violet-clair: #f1ecfb;
+
+  /* Typographie */
+  --police: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+            "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+          "Liberation Mono", monospace;
+
+  /* Rythme */
+  --rayon: 10px;
+  --rayon-sm: 6px;
+  --ombre: 0 1px 3px rgba(13, 33, 55, .10), 0 1px 2px rgba(13, 33, 55, .06);
+  --ombre-md: 0 4px 14px rgba(13, 33, 55, .10);
+  --largeur-max: 60rem;
+}
+
+/* ---------- 2. Réinitialisation douce ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  /* Compense la barre de navigation collante lors du saut vers une ancre */
+  scroll-padding-top: 4.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+body {
+  margin: 0;
+  font-family: var(--police);
+  font-size: 1rem;          /* 16 px minimum : lisible sur téléphone */
+  line-height: 1.65;
+  color: var(--gris-900);
+  background: var(--gris-100);
+  overflow-x: hidden;        /* pas de défilement horizontal général */
+}
+
+/* ---------- 3. Typographie ---------- */
+h1, h2, h3, h4 { line-height: 1.25; color: var(--bleu-900); margin: 0 0 .6em; font-weight: 700; }
+h1 { font-size: 1.6rem; letter-spacing: -.01em; }
+h2 { font-size: 1.3rem; margin-top: 2em; padding-bottom: .35em; border-bottom: 2px solid var(--bleu-100); }
+h3 { font-size: 1.1rem; margin-top: 1.6em; color: var(--bleu-800); }
+h4 { font-size: 1rem; margin-top: 1.2em; color: var(--gris-700); }
+
+p { margin: 0 0 1em; }
+p:last-child { margin-bottom: 0; }
+
+a { color: var(--bleu-600); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { color: var(--bleu-500); }
+
+strong { color: var(--bleu-900); font-weight: 700; }
+code, kbd, samp { font-family: var(--mono); font-size: .92em; }
+
+/* Code en ligne */
+p code, li code, td code, th code, dt code, dd code {
+  background: var(--bleu-050);
+  color: var(--bleu-800);
+  border: 1px solid var(--bleu-100);
+  border-radius: 4px;
+  padding: .1em .34em;
+  /* Pas de nowrap : une commande ou une expression longue doit pouvoir se
+     replier sur un écran de 375 px au lieu de déborder de la page. */
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* Les identifiants de l'API sont longs et sans espace : sans cela, le navigateur
+   coupait « ActionListener » en deux au milieu du mot. La colonne s'élargit et le
+   tableau défile horizontalement, au lieu de mutiler les noms de classes. */
+th code, td code {
+  word-break: normal;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+/* Exception : une cellule de code longue peut se replier si elle est seule. */
+td code.seule { white-space: normal; overflow-wrap: anywhere; }
+/* Une cellule contenant un très long extrait de code (ex. une commande complète)
+   ne peut pas tenir sur une ligne, même avec nowrap : sans cette règle, le tableau
+   déborde du conteneur au lieu de défiler.
+   La classe est portée par la CELLULE (td class="longue") : c'est la cellule qui doit
+   se replier, et le <code> qu'elle contient avec elle — sinon la cellule impose sa
+   largeur au tableau (chapitre 3 : page large de 760 px sur un écran de 390 px). */
+td.longue { white-space: normal; overflow-wrap: anywhere; }
+td.longue code { white-space: normal; overflow-wrap: anywhere; }
+td code.longue { white-space: normal; overflow-wrap: anywhere; }
+
+ul, ol { margin: 0 0 1em; padding-left: 1.35em; }
+li { margin-bottom: .4em; }
+li::marker { color: var(--bleu-500); }
+
+abbr[title] { text-decoration: underline dotted; cursor: help; }
+
+/* ---------- 4. En-tête de page ---------- */
+.site-header {
+  background: linear-gradient(160deg, var(--bleu-800), var(--bleu-600));
+  color: var(--blanc);
+  padding: 1.5rem 1rem 1.35rem;
+}
+.site-header .wrap { max-width: var(--largeur-max); margin: 0 auto; }
+
+.fil { font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; opacity: .85; margin-bottom: .45rem; }
+.site-header h1 { color: var(--blanc); font-size: 1.45rem; margin: 0 0 .3rem; }
+.site-header .sous-titre { font-size: .92rem; opacity: .92; margin: 0; }
+
+.badge-chapitre {
+  display: inline-block;
+  background: rgba(255, 255, 255, .18);
+  border: 1px solid rgba(255, 255, 255, .3);
+  border-radius: 999px;
+  padding: .18rem .7rem;
+  font-size: .76rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  margin-bottom: .6rem;
+}
+
+/* ---------- 5. Navigation ---------- */
+.nav-chapitre {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--blanc);
+  border-bottom: 1px solid var(--gris-200);
+  box-shadow: 0 2px 8px rgba(13, 33, 55, .06);
+}
+.nav-chapitre .wrap {
+  max-width: var(--largeur-max);
+  margin: 0 auto;
+  display: flex;
+  gap: .4rem;
+  padding: .5rem .75rem;
+  overflow-x: auto;                    /* défilement local des onglets */
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.nav-chapitre .wrap::-webkit-scrollbar { display: none; }
+
+.nav-chapitre a {
+  flex: 0 0 auto;
+  padding: .55rem .85rem;
+  border-radius: var(--rayon-sm);
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--gris-700);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .15s, color .15s;
+}
+.nav-chapitre a:hover { background: var(--bleu-050); color: var(--bleu-700); }
+.nav-chapitre a[aria-current="page"] {
+  background: var(--bleu-600);
+  color: var(--blanc);
+}
+
+/* ---------- 6. Conteneur principal ---------- */
+main {
+  max-width: var(--largeur-max);
+  margin: 0 auto;
+  padding: 1.35rem 1rem 4rem;
+}
+
+/* ---------- 7. Sections et ancres ---------- */
+section { margin-bottom: 2.4rem; scroll-margin-top: 4.5rem; }
+
+.num-section {
+  display: inline-block;
+  min-width: 1.8em;
+  color: var(--bleu-500);
+  font-variant-numeric: tabular-nums;
+}
+
+.ref-source {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin: 0 0 .9rem;
+  font-size: .78rem;
+}
+.ref-source span {
+  background: var(--gris-100);
+  border: 1px solid var(--gris-200);
+  border-radius: 999px;
+  padding: .12rem .6rem;
+  color: var(--gris-700);
+  font-weight: 600;
+}
+.ref-source span.slide-absente {
+  background: var(--orange-clair);
+  border-color: #f0d3a8;
+  color: var(--orange);
+}
+
+/* ---------- 8. Sommaire ---------- */
+.sommaire {
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  padding: 1rem 1.1rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--ombre);
+}
+.sommaire > summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--bleu-800);
+  font-size: 1rem;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.75rem;            /* cible tactile de 44 px */
+}
+.sommaire > summary::-webkit-details-marker { display: none; }
+.sommaire > summary::before {
+  content: "☰";
+  color: var(--bleu-500);
+  font-size: 1.1rem;
+}
+.sommaire[open] > summary { margin-bottom: .8rem; padding-bottom: .6rem; border-bottom: 1px solid var(--gris-200); }
+.sommaire ol { margin: 0; padding-left: 1.2em; }
+.sommaire li { margin-bottom: .3em; font-size: .93rem; }
+.sommaire a { text-decoration: none; }
+.sommaire a:hover { text-decoration: underline; }
+.sommaire .sous { padding-left: 1em; font-size: .88rem; color: var(--gris-500); }
+
+/* ---------- 9. Encadrés pédagogiques ---------- */
+.encadre {
+  border-left: 4px solid var(--bleu-400);
+  background: var(--bleu-050);
+  border-radius: 0 var(--rayon-sm) var(--rayon-sm) 0;
+  padding: .9rem 1rem;
+  margin: 1.2rem 0;
+}
+.encadre > .titre-encadre {
+  display: block;
+  font-weight: 700;
+  font-size: .82rem;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  margin-bottom: .45rem;
+  color: var(--bleu-700);
+}
+.encadre p:last-child, .encadre ul:last-child, .encadre ol:last-child { margin-bottom: 0; }
+
+/* Variantes sémantiques */
+.encadre--definition { border-left-color: var(--bleu-600); background: var(--bleu-050); }
+.encadre--definition > .titre-encadre { color: var(--bleu-700); }
+
+.encadre--exemple { border-left-color: var(--vert); background: var(--vert-clair); }
+.encadre--exemple > .titre-encadre { color: var(--vert); }
+
+.encadre--remarque { border-left-color: var(--gris-500); background: var(--gris-100); }
+.encadre--remarque > .titre-encadre { color: var(--gris-700); }
+
+.encadre--piege { border-left-color: var(--rouge); background: var(--rouge-clair); }
+.encadre--piege > .titre-encadre { color: var(--rouge); }
+
+.encadre--astuce { border-left-color: var(--orange); background: var(--orange-clair); }
+.encadre--astuce > .titre-encadre { color: var(--orange); }
+
+.encadre--approfondir { border-left-color: var(--violet); background: var(--violet-clair); }
+.encadre--approfondir > .titre-encadre { color: var(--violet); }
+
+/* ---------- 10. Niveaux de lecture ---------- */
+.niveau {
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  background: var(--blanc);
+  margin: 1.1rem 0;
+  overflow: hidden;
+}
+.niveau > summary {
+  cursor: pointer;
+  padding: .8rem 1rem;
+  font-weight: 700;
+  font-size: .92rem;
+  color: var(--bleu-800);
+  background: var(--gris-100);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .55rem;
+}
+.niveau > summary::-webkit-details-marker { display: none; }
+.niveau > summary::after {
+  content: "▾";
+  margin-left: auto;
+  color: var(--bleu-500);
+  transition: transform .2s;
+}
+.niveau[open] > summary::after { transform: rotate(180deg); }
+.niveau[open] > summary { border-bottom: 1px solid var(--gris-200); }
+.niveau > .contenu { padding: .9rem 1rem; }
+
+.niveau--1 { border-color: var(--bleu-200); }
+.niveau--1 > summary { background: var(--bleu-100); }
+.niveau--2 > summary::before { content: "◐"; }
+.niveau--3 > summary::before { content: "◔"; }
+
+.pastille-niveau {
+  display: inline-block;
+  background: var(--bleu-600);
+  color: var(--blanc);
+  border-radius: 999px;
+  font-size: .7rem;
+  padding: .1rem .55rem;
+  letter-spacing: .05em;
+}
+
+/* L'essentiel mis en avant */
+.essentiel {
+  background: linear-gradient(180deg, var(--bleu-050), var(--blanc));
+  border: 2px solid var(--bleu-200);
+  border-radius: var(--rayon);
+  padding: 1rem 1.1rem;
+  margin: 1.2rem 0;
+}
+.essentiel > .titre-encadre { color: var(--bleu-700); }
+
+/* ---------- 11. Blocs de code ---------- */
+.bloc-code {
+  margin: 1.2rem 0;
+  border-radius: var(--rayon);
+  overflow: hidden;
+  border: 1px solid var(--gris-300);
+  background: #0f1b2a;
+}
+.bloc-code > .entete-code {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .5rem .75rem;
+  background: #16263a;
+  border-bottom: 1px solid #223749;
+  color: var(--bleu-200);
+  font-family: var(--mono);
+  font-size: .78rem;
+}
+.bloc-code > .entete-code .nom-fichier { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bloc-code > .entete-code .btn-copier {
+  margin-left: auto;
+  flex: 0 0 auto;
+  background: #223749;
+  border: 1px solid #33506b;
+  color: var(--bleu-100);
+  border-radius: var(--rayon-sm);
+  padding: .3rem .65rem;
+  font-size: .75rem;
+  font-family: var(--police);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s;
+  /* accessibilité tactile : 2.75rem = 44 px, y compris sur les écrans étroits */
+  min-height: 2.75rem;
+  min-width: 4.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.bloc-code > .entete-code .btn-copier:hover { background: #2d4a67; }
+.bloc-code > .entete-code .btn-copier[data-etat="ok"] { background: var(--vert); border-color: var(--vert); color: var(--blanc); }
+
+.bloc-code { max-width: 100%; }        /* ne dépasse jamais la colonne */
+.bloc-code pre {
+  margin: 0;
+  padding: .85rem .9rem;
+  max-width: 100%;
+  overflow-x: auto;              /* défilement LOCAL du code uniquement */
+  -webkit-overflow-scrolling: touch;
+  font-family: var(--mono);
+  font-size: .8rem;              /* plus petit sur mobile pour tenir */
+  line-height: 1.55;
+  color: #d6e2ef;
+  tab-size: 4;
+}
+.bloc-code code { font-size: inherit; background: none; border: none; padding: 0; white-space: pre; }
+
+/* Coloration syntaxique minimale, faite par JS (aucune bibliothèque) */
+.tok-kw   { color: #7fb3ff; font-weight: 600; }  /* mots-clés */
+.tok-type { color: #6fd3b0; }                    /* types */
+.tok-str  { color: #e6b673; }                    /* chaînes */
+.tok-com  { color: #6b8299; font-style: italic; }/* commentaires */
+.tok-num  { color: #d98cc8; }                    /* nombres */
+.tok-ann  { color: #b0a0e8; }                    /* annotations */
+.tok-met  { color: #9fd0f5; }                    /* méthodes */
+
+/* Numérotation des lignes */
+.bloc-code.avec-num pre code {
+  counter-reset: ligne;
+  display: block;
+}
+.bloc-code.avec-num pre code .ln {
+  display: block;
+  counter-increment: ligne;
+  padding-left: 3em;
+  position: relative;
+  min-height: 1.55em;
+}
+.bloc-code.avec-num pre code .ln::before {
+  content: counter(ligne);
+  position: absolute;
+  left: 0;
+  width: 2.2em;
+  text-align: right;
+  color: #4a6178;
+  user-select: none;
+}
+
+/* Ligne mise en évidence */
+.ln.hl { background: rgba(127, 179, 255, .12); border-left: 2px solid var(--bleu-400); }
+
+/* Légende associée au code */
+.legende-code {
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+  color: var(--gris-700);
+  background: var(--gris-100);
+  border: 1px solid var(--gris-200);
+  border-top: none;
+  border-radius: 0 0 var(--rayon) var(--rayon);
+  padding: .7rem .9rem;
+  margin: -1.2rem 0 1.2rem;
+}
+.legende-code ol { margin: .4rem 0 0; padding-left: 1.3em; }
+.legende-code li { margin-bottom: .25em; }
+.legende-code .n { font-family: var(--mono); font-weight: 700; color: var(--bleu-600); }
+/* Les identifiants cités dans une légende peuvent être longs : on autorise la coupure,
+   sinon un nom d'API dépasse la largeur d'un téléphone de 320 px. */
+.legende-code code { white-space: normal; overflow-wrap: anywhere; }
+
+/* ---------- 12. Tableaux ---------- */
+.tableau-defilant {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 1.1rem 0;
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  background: var(--blanc);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: .88rem;
+  min-width: 30rem;              /* force le défilement local, pas la page */
+}
+
+caption {
+  caption-side: top;
+  text-align: left;
+  font-weight: 700;
+  font-size: .85rem;
+  color: var(--bleu-700);
+  padding: .6rem .8rem .2rem;
+}
+th, td {
+  padding: .55rem .7rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--gris-200);
+}
+thead th {
+  background: var(--bleu-050);
+  color: var(--bleu-800);
+  font-size: .82rem;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  position: sticky;
+  top: 0;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:nth-child(even) { background: #fbfcfe; }
+td.center, th.center { text-align: center; }
+
+/* ---------- 13. Diagrammes SVG ---------- */
+figure.diagramme {
+  margin: 1.4rem 0;
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  padding: 1rem .8rem;
+  text-align: center;
+}
+figure.diagramme svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+
+/* Un schéma détaillé réduit à la largeur d'un téléphone devient illisible
+   (textes de 4 px). On le laisse donc à sa taille lisible et on fait défiler
+   SON conteneur : la page, elle, ne défile jamais horizontalement. */
+.schema-defilant {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: .25rem;
+}
+.schema-defilant > svg { min-width: 560px; }
+.schema-defilant::-webkit-scrollbar { height: 6px; }
+.schema-defilant::-webkit-scrollbar-thumb { background: var(--gris-300); border-radius: 3px; }
+
+@media (min-width: 700px) {
+  .schema-defilant > svg { min-width: 0; width: 100%; }
+}
+figure.diagramme figcaption {
+  font-size: .84rem;
+  color: var(--gris-500);
+  margin-top: .7rem;
+  text-align: left;
+}
+
+/* ---------- 14. Quiz ---------- */
+.quiz-entete {
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--ombre);
+}
+.quiz-mode {
+  display: flex;
+  gap: .5rem;
+  margin: .8rem 0;
+  flex-wrap: wrap;
+}
+.quiz-mode button {
+  flex: 1 1 8rem;
+  padding: .7rem .8rem;
+  border: 2px solid var(--gris-300);
+  background: var(--blanc);
+  border-radius: var(--rayon-sm);
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--gris-700);
+  cursor: pointer;
+  transition: all .15s;
+}
+.quiz-mode button:hover { border-color: var(--bleu-400); color: var(--bleu-700); }
+.quiz-mode button[aria-pressed="true"] {
+  border-color: var(--bleu-600);
+  background: var(--bleu-600);
+  color: var(--blanc);
+}
+
+.quiz-barre {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  font-size: .85rem;
+  color: var(--gris-700);
+  flex-wrap: wrap;
+}
+.barre-progression {
+  flex: 1 1 8rem;
+  height: .55rem;
+  background: var(--gris-200);
+  border-radius: 999px;
+  overflow: hidden;
+  min-width: 6rem;
+}
+.barre-progression > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--bleu-500), var(--bleu-400));
+  width: 0;
+  transition: width .3s;
+}
+
+.question {
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  padding: 1rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--ombre);
+}
+.question.correcte { border-left: 5px solid var(--vert); }
+.question.incorrecte { border-left: 5px solid var(--rouge); }
+.question.partielle { border-left: 5px solid var(--orange); }
+
+.question > .entete-question {
+  display: flex;
+  gap: .55rem;
+  align-items: baseline;
+  margin-bottom: .7rem;
+}
+.question .num-question {
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--bleu-500);
+  font-size: .85rem;
+  flex: 0 0 auto;
+}
+.question .niveau-q {
+  font-size: .68rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  padding: .1rem .5rem;
+  border-radius: 999px;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+.niveau-q.n1 { background: var(--bleu-100); color: var(--bleu-700); }
+.niveau-q.n2 { background: var(--vert-clair); color: var(--vert); }
+.niveau-q.n3 { background: var(--orange-clair); color: var(--orange); }
+.niveau-q.n4 { background: var(--violet-clair); color: var(--violet); }
+
+.question .enonce { font-weight: 600; color: var(--bleu-900); margin-bottom: .8rem; }
+.question .enonce .code-inline { font-family: var(--mono); font-size: .9em; background: var(--bleu-050); padding: .1em .3em; border-radius: 4px; }
+
+/* Réponses */
+.choix { list-style: none; margin: 0; padding: 0; }
+.choix li { margin-bottom: .45rem; }
+.choix label {
+  display: flex;
+  gap: .6rem;
+  align-items: flex-start;
+  padding: .65rem .7rem;
+  border: 2px solid var(--gris-200);
+  border-radius: var(--rayon-sm);
+  cursor: pointer;
+  font-size: .92rem;
+  line-height: 1.45;
+  transition: border-color .15s, background .15s;
+  min-height: 2.75rem;            /* cible tactile confortable */
+}
+.choix label:hover { border-color: var(--bleu-400); background: var(--bleu-050); }
+.choix input {
+  margin: .15rem 0 0;
+  flex: 0 0 auto;
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--bleu-600);
+}
+.choix input:checked + span { font-weight: 600; }
+
+.choix label.est-correcte { border-color: var(--vert); background: var(--vert-clair); }
+.choix label.est-fausse { border-color: var(--rouge); background: var(--rouge-clair); }
+.choix label.est-choisie-fausse { border-color: var(--rouge); background: var(--rouge-clair); }
+
+/* Question ouverte */
+textarea.reponse-libre {
+  width: 100%;
+  min-height: 6rem;
+  font-family: var(--police);
+  font-size: .92rem;
+  line-height: 1.5;
+  padding: .65rem .7rem;
+  border: 2px solid var(--gris-200);
+  border-radius: var(--rayon-sm);
+  resize: vertical;
+}
+textarea.reponse-libre:focus { border-color: var(--bleu-500); outline: none; }
+
+/* Correction */
+.correction {
+  margin-top: .85rem;
+  padding: .85rem .9rem;
+  background: var(--gris-100);
+  border-radius: var(--rayon-sm);
+  border-left: 4px solid var(--bleu-400);
+  font-size: .9rem;
+}
+.correction > .verdict {
+  font-weight: 700;
+  display: block;
+  margin-bottom: .4rem;
+}
+.correction > .verdict.bon { color: var(--vert); }
+.correction > .verdict.mauvais { color: var(--rouge); }
+.correction > .verdict.moyen { color: var(--orange); }
+.correction dl { margin: .5rem 0 0; }
+.correction dt { font-weight: 700; font-size: .82rem; text-transform: uppercase; letter-spacing: .03em; color: var(--gris-700); margin-top: .6rem; }
+.correction dd { margin: .15rem 0 0; }
+
+.indice {
+  margin-top: .6rem;
+  font-size: .88rem;
+  background: var(--orange-clair);
+  border-left: 4px solid var(--orange);
+  border-radius: 0 var(--rayon-sm) var(--rayon-sm) 0;
+  padding: .6rem .75rem;
+}
+
+/* Boutons d'action */
+.actions-quiz {
+  display: flex;
+  gap: .6rem;
+  flex-wrap: wrap;
+  margin: 1.5rem 0;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  padding: .75rem 1.15rem;
+  min-height: 2.85rem;          /* tactile */
+  border: none;
+  border-radius: var(--rayon-sm);
+  font-family: var(--police);
+  font-size: .93rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s, transform .1s;
+  text-decoration: none;
+}
+.btn:active { transform: scale(.98); }
+.btn--principal { background: var(--bleu-600); color: var(--blanc); }
+.btn--principal:hover { background: var(--bleu-500); color: var(--blanc); }
+.btn--secondaire { background: var(--blanc); color: var(--bleu-700); border: 2px solid var(--gris-300); }
+.btn--secondaire:hover { border-color: var(--bleu-400); background: var(--bleu-050); }
+.btn--discret { background: transparent; color: var(--gris-700); border: 1px solid var(--gris-300); font-weight: 600; }
+.btn--danger { background: var(--rouge); color: var(--blanc); }
+.btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+/* Résultat */
+.resultat-quiz {
+  background: var(--blanc);
+  border: 2px solid var(--bleu-400);
+  border-radius: var(--rayon);
+  padding: 1.2rem;
+  margin: 1.5rem 0;
+  text-align: center;
+}
+.resultat-quiz .note {
+  font-size: 2.6rem;
+  font-weight: 800;
+  color: var(--bleu-700);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.resultat-quiz .note small { font-size: 1rem; color: var(--gris-500); font-weight: 600; }
+.resultat-quiz .mention { font-size: 1rem; font-weight: 700; margin-top: .4rem; }
+.resultat-quiz .detail { font-size: .88rem; color: var(--gris-700); margin-top: .6rem; }
+
+.grille-resultats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: .6rem;
+  margin-top: 1rem;
+}
+.grille-resultats div {
+  background: var(--gris-100);
+  border-radius: var(--rayon-sm);
+  padding: .6rem;
+  font-size: .8rem;
+}
+.grille-resultats strong { display: block; font-size: 1.25rem; color: var(--bleu-700); }
+
+/* Historique */
+table.historique { font-size: .82rem; min-width: 26rem; }
+.historique .vide { color: var(--gris-500); font-style: italic; padding: 1rem; text-align: center; }
+
+/* ---------- 15. Navigation bas de page ---------- */
+.nav-bas {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: .7rem;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--gris-300);
+}
+.nav-bas a {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  padding: .8rem .9rem;
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon-sm);
+  text-decoration: none;
+  color: var(--gris-900);
+  transition: border-color .15s, box-shadow .15s;
+}
+.nav-bas a:hover { border-color: var(--bleu-400); box-shadow: var(--ombre-md); }
+.nav-bas .dir { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--gris-500); font-weight: 700; }
+.nav-bas .titre-lien { font-weight: 700; color: var(--bleu-700); font-size: .92rem; }
+.nav-bas .suivant { text-align: right; }
+
+/* ---------- 16. Pied de page ---------- */
+.pied {
+  border-top: 1px solid var(--gris-200);
+  background: var(--blanc);
+  padding: 1.2rem 1rem;
+  font-size: .8rem;
+  color: var(--gris-500);
+}
+.pied .wrap { max-width: var(--largeur-max); margin: 0 auto; }
+.pied a { color: var(--bleu-600); }
+
+/* ---------- 17. Barre de progression de lecture ---------- */
+.barre-lecture {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--bleu-400), var(--bleu-600));
+  width: 0;
+  z-index: 100;
+  transition: width .1s linear;
+  pointer-events: none;
+}
+
+/* ---------- 18. Bouton retour en haut ---------- */
+.retour-haut {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--bleu-600);
+  color: var(--blanc);
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  box-shadow: var(--ombre-md);
+  display: none;
+  z-index: 60;
+  align-items: center;
+  justify-content: center;
+}
+.retour-haut.visible { display: flex; }
+
+/* ---------- 19. Page d'accueil / index ---------- */
+.hero-index {
+  background: linear-gradient(160deg, var(--bleu-800), var(--bleu-600));
+  color: var(--blanc);
+  padding: 2rem 1rem 2.2rem;
+}
+.hero-index .wrap { max-width: var(--largeur-max); margin: 0 auto; }
+.hero-index h1 { color: var(--blanc); font-size: 1.6rem; margin-bottom: .5rem; }
+.hero-index p { font-size: .95rem; opacity: .93; max-width: 44rem; }
+
+.grille-cartes {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.carte {
+  background: var(--blanc);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon);
+  padding: 1.1rem;
+  box-shadow: var(--ombre);
+}
+.carte h3 { margin-top: 0; font-size: 1.05rem; }
+.carte .statut {
+  display: inline-block;
+  font-size: .72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  padding: .15rem .55rem;
+  border-radius: 999px;
+  margin-bottom: .6rem;
+}
+.statut--pret { background: var(--vert-clair); color: var(--vert); }
+.statut--attente { background: var(--orange-clair); color: var(--orange); }
+.statut--none { background: var(--gris-200); color: var(--gris-700); }
+
+.liste-pages { list-style: none; margin: .8rem 0 0; padding: 0; }
+.liste-pages li { margin-bottom: .45rem; }
+.liste-pages a {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .6rem .7rem;
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon-sm);
+  text-decoration: none;
+  color: var(--gris-900);
+  font-size: .9rem;
+  transition: background .15s, border-color .15s;
+  min-height: 2.75rem;
+}
+.liste-pages a:hover { background: var(--bleu-050); border-color: var(--bleu-400); }
+.liste-pages .num {
+  flex: 0 0 auto;
+  width: 1.6rem;
+  height: 1.6rem;
+  display: grid;
+  place-items: center;
+  background: var(--bleu-100);
+  color: var(--bleu-700);
+  border-radius: 50%;
+  font-size: .78rem;
+  font-weight: 700;
+  font-family: var(--mono);
+}
+.liste-pages .desc { display: block; font-size: .78rem; color: var(--gris-500); font-weight: 400; }
+
+.carte--desactivee { opacity: .62; }
+.liste-pages .desactive { color: var(--gris-500); cursor: not-allowed; }
+
+/* ---------- 20. Utilitaires ---------- */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+.texte-petit { font-size: .85rem; color: var(--gris-500); }
+.mt-0 { margin-top: 0; }
+.mb-0 { margin-bottom: 0; }
+.nowrap { white-space: nowrap; }
+
+/* Un <select> se dimensionne sur son option la plus longue : sans min-width:0,
+   il refuse de rétrécir dans un conteneur flex et déborde de l'écran. */
+.quiz-entete select { min-width: 0; max-width: 100%; }
+select, input[type="text"], input[type="file"], textarea { max-width: 100%; }
+
+/* La navigation du chapitre peut se replier : à 320 px, cinq libellés
+   numérotés ne tiennent pas sur une seule ligne. On compacte d'abord, on
+   replie seulement si nécessaire — les cinq pages restent ainsi visibles
+   sans défilement horizontal caché. */
+.nav-chapitre .wrap { flex-wrap: wrap; row-gap: .1rem; }
+.nav-chapitre a { flex: 0 1 auto; }
+
+@media (max-width: 480px) {
+  .nav-chapitre .wrap { padding: .35rem .5rem; gap: .25rem; }
+  /* 2.6rem = 41,6 px de haut : cible tactile confortable (> 40 px) sur téléphone */
+  .nav-chapitre a { padding: .48rem .5rem; font-size: .8rem; min-height: 2.6rem;
+                    display: inline-flex; align-items: center; }
+  /* la navigation collante est plus haute sur mobile : on décale les ancres */
+  section, #zone-resultat, .question { scroll-margin-top: 7rem; }
+}
+.centre { text-align: center; }
+
+/* ---------- 21. Media queries (confort desktop uniquement) ---------- */
+@media (min-width: 640px) {
+  body { font-size: 1.0625rem; }
+  .site-header { padding: 2rem 1.5rem 1.8rem; }
+  .site-header h1 { font-size: 1.85rem; }
+  main { padding: 2rem 1.5rem 5rem; }
+  h1 { font-size: 1.9rem; }
+  h2 { font-size: 1.5rem; }
+  h3 { font-size: 1.2rem; }
+  .bloc-code pre { font-size: .86rem; }
+  .grille-cartes { grid-template-columns: repeat(2, 1fr); }
+  .nav-bas { grid-template-columns: 1fr 1fr; }
+  .nav-bas .suivant { grid-column: 2; }
+  .hero-index { padding: 3rem 1.5rem; }
+  .hero-index h1 { font-size: 2.2rem; }
+}
+
+@media (min-width: 900px) {
+  .grille-cartes { grid-template-columns: repeat(3, 1fr); }
+  .bloc-code pre { font-size: .875rem; }
+}
+
+/* ---------- 22. Impression ---------- */
+@media print {
+  .nav-chapitre, .barre-lecture, .retour-haut, .btn-copier, .actions-quiz, .quiz-mode { display: none !important; }
+  body { background: #fff; font-size: 11pt; }
+  .bloc-code { border: 1px solid #999; }
+  .bloc-code pre { background: #f7f7f7; color: #111; }
+  .niveau, .sommaire { border: 1px solid #ccc; }
+  .niveau > .contenu { display: block !important; }
+  a { color: #000; text-decoration: underline; }
+  section { page-break-inside: avoid; }
+}
+
+</style>
+</head>
+<body data-page="ch1-applications" data-chapitre="1">
+
+<div class="barre-lecture" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="wrap">
+    <span class="badge-chapitre">Chapitre 1 · Swing</span>
+    <p class="fil">Applications et exercices</p>
+    <h1>Applications et exercices corrigés</h1>
+    <p class="sous-titre">
+      Des exemples progressifs, puis 12 exercices dont la correction est masquée.
+      Cherchez d'abord : comparez ensuite.
+    </p>
+  </div>
+</header>
+
+<nav class="nav-chapitre" aria-label="Pages du chapitre 1">
+  <div class="wrap">
+    <a href="chapitre-01-cours.html">① Cours</a>
+    <a href="chapitre-01-applications.html" aria-current="page">② Applications</a>
+    <a href="chapitre-01-programme-integrateur.html">③ Programme</a>
+    <a href="chapitre-01-revision.html">④ Révision</a>
+    <a href="chapitre-01-evaluation.html">⑤ Évaluation</a>
+  </div>
+</nav>
+
+<main>
+
+<details class="sommaire" id="sommaire">
+  <summary>Sommaire de cette page</summary>
+  <ol>
+    <li><a href="#methode">Comment travailler ces exercices</a></li>
+    <li><a href="#ex1">Ex. 1 — Repérer Swing et AWT</a></li>
+    <li><a href="#ex2">Ex. 2 — Ordre de création d'une fenêtre</a></li>
+    <li><a href="#ex3">Ex. 3 — Choisir le bon layout</a></li>
+    <li><a href="#ex4">Ex. 4 — Composer avec des JPanel imbriqués</a></li>
+    <li><a href="#ex5">Ex. 5 — GridBagLayout : corriger un formulaire</a></li>
+    <li><a href="#ex6">Ex. 6 — JScrollPane : réparer le défilement</a></li>
+    <li><a href="#ex7">Ex. 7 — CardLayout : assistant multi-écrans (TP 2)</a></li>
+    <li><a href="#ex8">Ex. 8 — paintComponent : tableau de bord (TP 3)</a></li>
+    <li><a href="#ex9">Ex. 9 — ButtonGroup et cases à cocher</a></li>
+    <li><a href="#ex10">Ex. 10 — AbstractTableModel : tri et filtre</a></li>
+    <li><a href="#ex11">Ex. 11 — Le bug du convertRowIndexToModel</a></li>
+    <li><a href="#ex12">Ex. 12 — Validation complète d'un formulaire</a></li>
+    <li><a href="#synthese">Synthèse : ce que ces exercices ont fait travailler</a></li>
+  </ol>
+</details>
+
+<section id="methode">
+  <h2 class="mt-0">Comment travailler ces exercices</h2>
+
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">La méthode en quatre temps</span>
+    <ol style="margin:.3rem 0 0">
+      <li><strong>Lisez l'énoncé</strong> sans regarder la correction.</li>
+      <li><strong>Écrivez votre réponse</strong> — sur papier, dans votre IDE, ou ici même.</li>
+      <li><strong>Dépliez la correction</strong> et comparez. Ne vous contentez pas de « oui, c'est ça ».</li>
+      <li><strong>Notez ce qui vous a manqué</strong> : c'est la seule chose qui vaille la peine d'être relue.</li>
+    </ol>
+  </div>
+
+  <div class="encadre encadre--remarque">
+    <span class="titre-encadre">Une précision honnête sur ce que vous allez lire</span>
+    <p>
+      Les corrections de cette page ont été <strong>écrites et relues</strong>, et leur syntaxe Java
+      a été <strong>vérifiée par compilation</strong> lorsque le code est complet. En revanche,
+      <strong>aucune fenêtre n'a pu être affichée</strong> pendant la production : l'environnement de
+      travail n'avait pas d'affichage graphique.
+    </p>
+    <p style="margin-top:.5rem">
+      Autrement dit : le code est correct, mais <strong>le rendu visuel n'a pas été constaté de mes
+      yeux</strong>. Les effets décrits découlent du fonctionnement documenté des composants. C'est à
+      vous de les observer — et c'est justement le but de ces exercices.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">Ce qu'il faut avoir sous la main</span>
+    <p>
+      Un JDK 17 ou supérieur, et un éditeur ou un IDE. Aucune bibliothèque externe n'est nécessaire :
+      tout le chapitre 1 n'utilise que <code>javax.swing</code> et <code>java.awt</code>, présents dans
+      le JDK.
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================== -->
+<section id="ex1">
+  <h2><span class="num-section">Ex. 1</span> Repérer Swing et AWT</h2>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>Pour chacun de ces composants, dites s'il appartient à AWT ou à Swing, et corrigez-le si nécessaire :</p>
+    <div class="tableau-defilant">
+      <table>
+        <thead><tr><th>#</th><th>Composant</th><th>Votre réponse</th></tr></thead>
+        <tbody>
+          <tr><td>a</td><td><code>Frame</code></td><td>?</td></tr>
+          <tr><td>b</td><td><code>JButton</code></td><td>?</td></tr>
+          <tr><td>c</td><td><code>TextField</code></td><td>?</td></tr>
+          <tr><td>d</td><td><code>Panel</code></td><td>?</td></tr>
+          <tr><td>e</td><td><code>JTextField</code></td><td>?</td></tr>
+          <tr><td>f</td><td><code>Label</code></td><td>?</td></tr>
+          <tr><td>g</td><td><code>JTable</code></td><td>?</td></tr>
+          <tr><td>h</td><td><code>Button</code></td><td>?</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <details class="niveau niveau--2" id="corr-ex1">
+    <summary>Voir la correction</summary>
+    <div class="contenu">
+      <div class="tableau-defilant">
+        <table>
+          <thead><tr><th>#</th><th>Composant</th><th>Réponse</th><th>Équivalent dans l'autre boîte à outils</th></tr></thead>
+          <tbody>
+            <tr><td>a</td><td><code>Frame</code></td><td><strong>AWT</strong></td><td><code>JFrame</code></td></tr>
+            <tr><td>b</td><td><code>JButton</code></td><td><strong>Swing</strong></td><td><code>Button</code></td></tr>
+            <tr><td>c</td><td><code>TextField</code></td><td><strong>AWT</strong></td><td><code>JTextField</code></td></tr>
+            <tr><td>d</td><td><code>Panel</code></td><td><strong>AWT</strong></td><td><code>JPanel</code></td></tr>
+            <tr><td>e</td><td><code>JTextField</code></td><td><strong>Swing</strong></td><td><code>TextField</code></td></tr>
+            <tr><td>f</td><td><code>Label</code></td><td><strong>AWT</strong></td><td><code>JLabel</code></td></tr>
+            <tr><td>g</td><td><code>JTable</code></td><td><strong>Swing</strong></td><td><em>aucun</em> — AWT n'a pas d'équivalent</td></tr>
+            <tr><td>h</td><td><code>Button</code></td><td><strong>AWT</strong></td><td><code>JButton</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">La règle, et sa limite</span>
+        <p>
+          <strong>Un composant qui commence par <code>J</code> est en Swing ; sinon il est en AWT.</strong>
+        </p>
+        <p style="margin-top:.5rem">
+          <strong>La limite :</strong> les <em>layouts</em> et les <em>écouteurs</em> ne suivent pas cette
+          règle. <code>FlowLayout</code>, <code>BorderLayout</code>, <code>ActionListener</code> sont en
+          AWT et s'utilisent tels quels en Swing. C'est ce que le cours appelle l'héritage d'AWT.
+        </p>
+      </div>
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Le piège de l'examen</span>
+        <p>
+          La question porte souvent sur <code>JFrame</code> : on pourrait croire qu'il est « AWT parce
+          qu'une fenêtre est native ». <strong>Non</strong> : <code>JFrame</code> est en
+          <code>javax.swing</code>, il hérite de <code>java.awt.Frame</code>. L'héritage traverse les
+          deux boîtes à outils.
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ================================================================== -->
+<section id="ex2">
+  <h2><span class="num-section">Ex. 2</span> Ordre de création d'une fenêtre</h2>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Le code suivant compile et s'exécute, mais l'utilisateur voit une fenêtre vide. Expliquez pourquoi,
+      puis corrigez-le.
+    </p>
+    <div class="bloc-code" data-lang="java" data-origine="page">
+      <div class="entete-code">
+        <span class="nom-fichier">FenetreCassee.java</span>
+        <button type="button" class="btn-copier">Copier</button>
+      </div>
+<pre><code>import javax.swing.*;
+import java.awt.BorderLayout;
+
+public class FenetreCassee {
+    public static void main(String[] args) {
+        JFrame f = new JFrame("Test");
+        f.setVisible(true);
+        f.setSize(500, 300);
+        f.add(new JLabel("Bonjour"), BorderLayout.CENTER);
+        f.setLocationRelativeTo(null);
+    }
+}</code></pre>
+    </div>
+  </div>
+
+  <details class="niveau niveau--2" id="corr-ex2">
+    <summary>Voir la correction</summary>
+    <div class="contenu">
+      <p>
+        <strong>Deux défauts</strong>, dont un seul est visible immédiatement.
+      </p>
+
+      <h4>Défaut 1 — <code>setVisible(true)</code> avant <code>add()</code></h4>
+      <p>
+        La fenêtre est affichée <strong>avant</strong> que le libellé y soit ajouté. Swing affiche donc
+        une fenêtre vide, et l'ajout ultérieur n'a aucun effet visible : la mise en page n'est pas
+        recalculée.
+      </p>
+      <p>
+        Le cours l'énonce explicitement (§1.4.1) : <code>setVisible(true)</code> intervient
+        <strong>en dernier</strong>.
+      </p>
+
+      <h4>Défaut 2 — pas de <code>setDefaultCloseOperation</code></h4>
+      <p>
+        La constante par défaut est <code>HIDE_ON_CLOSE</code>. Fermer la fenêtre la masque, mais
+        <strong>la JVM continue de tourner</strong>. Le programme semble ne pas s'arrêter.
+      </p>
+
+      <h4>Code corrigé</h4>
+      <div class="bloc-code" data-hl="6,7,8,9,10" data-lang="java" data-origine="page">
+        <div class="entete-code">
+          <span class="nom-fichier">FenetreCorrigee.java</span>
+          <button type="button" class="btn-copier">Copier</button>
+        </div>
+<pre><code>import javax.swing.*;
+import java.awt.BorderLayout;
+
+public class FenetreCorrigee {
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -&gt; {
+            JFrame f = new JFrame("Test");
+            f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            f.setSize(500, 300);
+            f.setLocationRelativeTo(null);
+            f.add(new JLabel("Bonjour"), BorderLayout.CENTER);
+            f.setVisible(true);              // EN DERNIER
+        });
+    }
+}</code></pre>
+        <div class="legende-code">
+          <span class="n">Ligne 6</span> — la création passe sur l'EDT, conformément au §1.4.2.
+          <br><span class="n">Ligne 8</span> — la fermeture est configurée avant l'affichage.
+          <br><span class="n">Ligne 12</span> — <code>setVisible(true)</code> est la dernière instruction.
+        </div>
+      </div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">La question piège à retenir</span>
+        <p>
+          <strong>« Que faire si j'ai déjà appelé <code>setVisible(true)</code> et que je veux ajouter un
+          composant après ? »</strong>
+        </p>
+        <p style="margin-top:.5rem">
+          Il faut <strong>forcer la recomposition</strong> :
+        </p>
+        <div class="bloc-code" style="margin:.5rem 0 0" data-lang="text">
+          <div class="entete-code"><span class="nom-fichier">Ajouter après affichage</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>f.add(nouveauComposant, BorderLayout.SOUTH);
+f.revalidate();      // recalcule la mise en page
+f.repaint();         // redessine</code></pre>
+        </div>
+        <p style="margin-top:.5rem">
+          <code>revalidate()</code> est indispensable : sans elle, le layout ne sait pas qu'un enfant a
+          été ajouté. <strong>Mais la bonne pratique reste d'ajouter avant d'afficher.</strong>
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ================================================================== -->
+<section id="ex3">
+  <h2><span class="num-section">Ex. 3</span> Choisir le bon layout</h2>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Pour chaque besoin, indiquez le layout le plus adapté. Justifiez en une phrase.
+    </p>
+    <div class="tableau-defilant">
+      <table>
+        <thead><tr><th>#</th><th>Besoin</th></tr></thead>
+        <tbody>
+          <tr><td>a</td><td>Une barre de trois boutons en bas d'une fenêtre, qui doivent se replier sur deux lignes si la fenêtre est étroite</td></tr>
+          <tr><td>b</td><td>Une fenêtre avec un en-tête, un menu à gauche, un tableau au centre et une barre d'état en bas</td></tr>
+          <tr><td>c</td><td>Un pavé de 16 boutons de calculatrice, tous de la même taille</td></tr>
+          <tr><td>d</td><td>Un formulaire d'inscription avec des libellés à droite et des champs qui s'étirent</td></tr>
+          <tr><td>e</td><td>Un assistant en trois étapes : Accueil, Saisie, Confirmation</td></tr>
+          <tr><td>f</td><td>Une colonne : un titre, un sous-titre, puis le contenu qui doit rester collé en bas</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <details class="niveau niveau--2" id="corr-ex3">
+    <summary>Voir la correction</summary>
+    <div class="contenu">
+      <div class="tableau-defilant">
+        <table>
+          <thead><tr><th>#</th><th>Layout</th><th>Justification</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>a</td>
+              <td><strong><code>FlowLayout</code></strong></td>
+              <td>C'est le seul layout qui replie automatiquement les composants à la ligne suivante. Et il respecte la taille naturelle des boutons.</td>
+            </tr>
+            <tr>
+              <td>b</td>
+              <td><strong><code>BorderLayout</code></strong></td>
+              <td>Quatre régions distinctes : <code>NORTH</code> (en-tête), <code>WEST</code> (menu), <code>CENTER</code> (tableau), <code>SOUTH</code> (barre d'état). Le tableau profite justement de l'étirement de <code>CENTER</code>.</td>
+            </tr>
+            <tr>
+              <td>c</td>
+              <td><strong><code>GridLayout</code></strong></td>
+              <td>Grille strictement uniforme, 4 × 4. C'est exactement son cas d'usage.</td>
+            </tr>
+            <tr>
+              <td>d</td>
+              <td><strong><code>GridBagLayout</code></strong></td>
+              <td>Il faut des colonnes de largeurs différentes (libellés fixes, champs extensibles) — impossible avec <code>GridLayout</code>.</td>
+            </tr>
+            <tr>
+              <td>e</td>
+              <td><strong><code>CardLayout</code></strong></td>
+              <td>Un seul écran visible à la fois, avec un changement piloté par le code.</td>
+            </tr>
+            <tr>
+              <td>f</td>
+              <td><strong><code>BoxLayout</code> en <code>Y_AXIS</code></strong></td>
+              <td>Empilement vertical, avec un <code>Box.createVerticalGlue()</code> entre le sous-titre et le contenu pour repousser celui-ci en bas.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Attention à la question (b) — la réponse complète</span>
+        <p>
+          « <code>BorderLayout</code> » est la bonne réponse, mais <strong>elle est incomplète telle
+          quelle</strong> : le <code>BorderLayout</code> n'accepte <strong>qu'un composant par
+          région</strong>. Si la barre de trois boutons doit elle-même être en bas, il faut :
+        </p>
+        <div class="bloc-code" style="margin:.5rem 0 0" data-lang="text" data-origine="page">
+          <div class="entete-code"><span class="nom-fichier">La structure réelle</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>JFrame
+└── BorderLayout
+      ├── NORTH  : JPanel (en-tête)
+      ├── WEST   : JPanel (menu)
+      ├── CENTER : JScrollPane contenant le JTable
+      └── SOUTH  : JPanel en FlowLayout  ← trois boutons</code></pre>
+        </div>
+        <p style="margin-top:.5rem">
+          C'est la réponse d'autoévaluation du chapitre : <strong>des <code>JPanel</code> imbriqués avec
+          plusieurs <code>LayoutManager</code>s</strong>.
+        </p>
+      </div>
+
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">La question (f) — pourquoi pas <code>BorderLayout</code> ?</span>
+        <p>
+          Ce serait acceptable (<code>NORTH</code> pour le titre, <code>CENTER</code> pour le contenu
+          collé en bas). Mais <code>BoxLayout</code> + <code>Glue</code> est plus direct : le
+          <code>Glue</code> absorbe l'espace libre et pousse tout ce qui suit vers le bas,
+          <strong>sans avoir à découper la fenêtre en régions</strong>.
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ================================================================== -->
+<section id="ex4">
+  <h2><span class="num-section">Ex. 4</span> Composer avec des JPanel imbriqués</h2>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Écrivez le code d'une fenêtre contenant :
+    </p>
+    <ul style="margin:.4rem 0 0">
+      <li>en haut, deux boutons « Nouveau » et « Supprimer », alignés à gauche ;</li>
+      <li>au centre, une zone de texte multiligne défilante ;</li>
+      <li>en bas, une ligne de statut « Prêt ».</li>
+    </ul>
+    <p style="margin-top:.6rem">
+      <em>Indication :</em> le <code>BorderLayout</code> n'accepte qu'un composant par région.
+    </p>
+  </div>
+
+  <details class="niveau niveau--2" id="corr-ex4">
+    <summary>Voir la correction</summary>
+    <div class="contenu">
+      <div class="bloc-code" data-hl="8,9,10,11,12,14,20" data-lang="java" data-origine="page">
+        <div class="entete-code">
+          <span class="nom-fichier">Composition.java</span>
+          <button type="button" class="btn-copier">Copier</button>
+        </div>
+<pre><code>import javax.swing.*;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+
+public class Composition {
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -&gt; {
+            JFrame f = new JFrame("Composition");
+            f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+            // 1. Barre d'outils : un PANNEAU qui contient deux boutons
+            JPanel barre = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 6));
+            barre.add(new JButton("Nouveau"));
+            barre.add(new JButton("Supprimer"));
+
+            // 2. Zone de texte : le JScrollPane reçoit le JTextArea au CONSTRUCTEUR
+            JTextArea zone = new JTextArea(10, 40);
+            zone.setLineWrap(true);
+            zone.setWrapStyleWord(true);
+            JScrollPane defilement = new JScrollPane(zone);
+
+            // 3. Ligne de statut
+            JLabel statut = new JLabel("Prêt");
+
+            // 4. Assemblage
+            f.add(barre,      BorderLayout.NORTH);
+            f.add(defilement, BorderLayout.CENTER);
+            f.add(statut,     BorderLayout.SOUTH);
+
+            f.setSize(600, 400);
+            f.setLocationRelativeTo(null);
+            f.setVisible(true);
+        });
+    }
+}</code></pre>
+        <div class="legende-code">
+          <span class="n">Lignes 8-12</span> — un <code>JPanel</code> en <code>FlowLayout</code> gauche
+          regroupe les deux boutons. C'est <strong>ce panneau</strong>, et non les boutons, qui ira en
+          <code>NORTH</code>.
+          <br><span class="n">Ligne 14</span> — <code>FlowLayout(LEFT, 6, 6)</code> : alignement à gauche
+          et 6 px d'espacement, plutôt que le centrage par défaut.
+          <br><span class="n">Lignes 20-22</span> — trois <code>add()</code> sur <strong>trois régions
+          différentes</strong>. Aucun remplacement.
+        </div>
+      </div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">L'erreur à ne pas commettre</span>
+        <div class="bloc-code" style="margin:.5rem 0 0" data-lang="text">
+          <div class="entete-code"><span class="nom-fichier">Ce qui ne marche pas</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>// ❌ Le second bouton REMPLACE le premier, sans aucune erreur
+f.add(new JButton("Nouveau"),   BorderLayout.NORTH);
+f.add(new JButton("Supprimer"), BorderLayout.NORTH);</code></pre>
+        </div>
+        <p style="margin-top:.5rem">
+          Aucune exception, aucun avertissement. Seul « Supprimer » apparaît. C'est le piège que le cours
+          signale au §1.6.2 : <strong>un seul composant par région</strong>.
+        </p>
+      </div>
+
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">Le test à faire une fois le code écrit</span>
+        <ol style="margin:.3rem 0 0">
+          <li>Agrandissez la fenêtre : la zone de texte doit s'étirer, la barre et le statut garder leur hauteur.</li>
+          <li>Réduisez fortement en largeur : les deux boutons doivent rester visibles (le <code>FlowLayout</code> les replierait si nécessaire).</li>
+          <li>Écrivez beaucoup de lignes : les barres de défilement du <code>JScrollPane</code> doivent apparaître.</li>
+        </ol>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ================================================================== -->
+<section id="ex5">
+  <h2><span class="num-section">Ex. 5</span> GridBagLayout : corriger un formulaire</h2>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Ce formulaire devait afficher deux lignes « Libellé → Champ », avec les libellés alignés à droite et
+      les champs étirés. Voici ce qu'on obtient à l'exécution :
+    </p>
+    <ul style="margin:.4rem 0 0">
+      <li>le libellé « Nom : » est étiré sur toute la largeur ;</li>
+      <li>le libellé « Prénom : » aussi ;</li>
+      <li>rien ne s'étire quand on agrandit la fenêtre.</li>
+    </ul>
+    <p style="margin-top:.6rem">Trouvez les trois défauts et corrigez le code.</p>
+    <div class="bloc-code" data-lang="text" data-origine="page">
+      <div class="entete-code">
+        <span class="nom-fichier">FormuCassee.java</span>
+        <button type="button" class="btn-copier">Copier</button>
+      </div>
+<pre><code>JPanel form = new JPanel(new GridBagLayout());
+GridBagConstraints c = new GridBagConstraints();
+c.insets = new Insets(4, 4, 4, 4);
+
+// Libellé 1
+c.gridx = 0; c.gridy = 0;
+c.anchor = GridBagConstraints.EAST;
+form.add(new JLabel("Nom :"), c);
+
+// Champ 1
+c.gridx = 1;
+c.weightx = 1.0;
+c.fill = GridBagConstraints.HORIZONTAL;
+form.add(new JTextField(20), c);
+
+// Libellé 2
+c.gridx = 0; c.gridy = 1;
+form.add(new JLabel("Prénom :"), c);      // rien n'a été réinitialisé
+
+// Champ 2
+c.gridx = 1; c.gridy = 2;
+form.add(new JTextField(20), c);</code></pre>
+    </div>
+  </div>
+
+  <details class="niveau niveau--2" id="corr-ex5">
+    <summary>Voir la correction</summary>
+    <div class="contenu">
+      <h3 style="margin-top:0">Les trois défauts</h3>
+      <div class="tableau-defilant">
+        <table>
+          <thead><tr><th>#</th><th>Défaut</th><th>Symptôme observé</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>1</strong></td>
+              <td><code>weightx</code> et <code>fill</code> non réinitialisés avant le libellé 2</td>
+              <td>Le libellé « Prénom : » hérite de <code>weightx = 1.0</code> et
+                  <code>fill = HORIZONTAL</code> → il s'étire</td>
+            </tr>
+            <tr>
+              <td><strong>2</strong></td>
+              <td>Le champ 2 est placé sur <code>gridy = 2</code></td>
+              <td>Il y a un trou : le champ est une ligne <em>sous</em> son libellé</td>
+            </tr>
+            <tr>
+              <td><strong>3</strong></td>
+              <td><code>weightx</code> de la colonne 0 jamais défini explicitement à 0</td>
+              <td>La colonne des libellés peut s'étirer avec l'espace libre</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Code corrigé — méthode manuelle</h3>
+      <div class="bloc-code" data-hl="12,13,14,19" data-lang="java" data-origine="page">
+        <div class="entete-code">
+          <span class="nom-fichier">FormuCorrigee.java</span>
+          <button type="button" class="btn-copier">Copier</button>
+        </div>
+<pre><code>JPanel form = new JPanel(new GridBagLayout());
+GridBagConstraints c = new GridBagConstraints();
+c.insets = new Insets(4, 4, 4, 4);
+
+// Libellé 1
+c.gridx = 0; c.gridy = 0;
+c.anchor = GridBagConstraints.EAST;
+c.weightx = 0;                              // colonne des libellés : fixe
+c.fill = GridBagConstraints.NONE;           // ne remplit pas sa cellule
+form.add(new JLabel("Nom :"), c);
+
+// Champ 1
+c.gridx = 1; c.gridy = 0;                   // MÊME ligne que son libellé
+c.anchor = GridBagConstraints.WEST;
+c.weightx = 1.0;                            // absorbe l'espace
+c.fill = GridBagConstraints.HORIZONTAL;
+form.add(new JTextField(20), c);
+
+// Libellé 2 — TOUT réinitialiser
+c.gridx = 0; c.gridy = 1;
+c.anchor = GridBagConstraints.EAST;
+c.weightx = 0;
+c.fill = GridBagConstraints.NONE;
+form.add(new JLabel("Prénom :"), c);
+
+// Champ 2
+c.gridx = 1; c.gridy = 1;
+c.anchor = GridBagConstraints.WEST;
+c.weightx = 1.0;
+c.fill = GridBagConstraints.HORIZONTAL;
+form.add(new JTextField(20), c);</code></pre>
+        <div class="legende-code">
+          <span class="n">Ligne 12</span> — <code>gridy = 0</code> : le champ est sur la même ligne que
+          son libellé. C'est le défaut le plus visible.
+          <br><span class="n">Lignes 13-15</span> — réinitialisation <strong>complète</strong> :
+          <code>anchor</code>, <code>weightx</code>, <code>fill</code>. Oublier une seule de ces trois
+          valeurs suffit à produire un défaut.
+          <br><span class="n">Ligne 19</span> — la répétition est la source d'erreur. C'est pourquoi la
+          seconde correction est préférable.
+        </div>
+      </div>
+
+      <h3>Code corrigé — méthode de la fabrique (recommandée)</h3>
+      <div class="bloc-code" data-lang="java">
+        <div class="entete-code">
+          <span class="nom-fichier">FormuCorrigee2.java — le risque d'oubli disparaît</span>
+          <button type="button" class="btn-copier">Copier</button>
+        </div>
+<pre><code>private static void ajouter(JPanel form, Component comp, int x, int y,
+                            double weightx, int fill, int anchor) {
+    GridBagConstraints c = new GridBagConstraints();   // NEUVE à chaque appel
+    c.gridx = x;
+    c.gridy = y;
+    c.weightx = weightx;
+    c.fill = fill;
+    c.anchor = anchor;
+    c.insets = new Insets(4, 4, 4, 4);
+    form.add(comp, c);
+}
+
+// Le code d'appel devient lisible et sans répétition
+ajouter(form, new JLabel("Nom :"),     0, 0, 0,   GridBagConstraints.NONE,       GridBagConstraints.EAST);
+ajouter(form, new JTextField(20),      1, 0, 1.0, GridBagConstraints.HORIZONTAL, GridBagConstraints.WEST);
+ajouter(form, new JLabel("Prénom :"),  0, 1, 0,   GridBagConstraints.NONE,       GridBagConstraints.EAST);
+ajouter(form, new JTextField(20),      1, 1, 1.0, GridBagConstraints.HORIZONTAL, GridBagConstraints.WEST);</code></pre>
+        <div class="legende-code">
+          <strong>C'est la version à retenir.</strong> Le défaut n°1 devient
+          <em>structurellement impossible</em> : il n'existe plus d'objet partagé à réinitialiser.
+        </div>
+      </div>
+
+      <div class="encadre encadre--exemple">
+        <span class="titre-encadre">Ce que cet exercice enseigne vraiment</span>
+        <p>
+          Les trois défauts viennent tous de la même cause : <strong>un objet réutilisé qu'on oublie de
+          remettre à zéro</strong>. Ce n'est pas une difficulté de syntaxe, c'est une difficulté
+          <em>d'organisation</em>.
+        </p>
+        <p style="margin-top:.5rem">
+          Le réflexe professionnel : quand une ressource doit être réinitialisée entre deux usages,
+          <strong>fabriquer une nouvelle instance</strong> plutôt que de compter sur sa mémoire. C'est
+          exactement ce que fait la fabrique ci-dessus.
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ================================================================== -->
+<section id="ex6">
+  <h2><span class="num-section">Ex. 6</span> JScrollPane : réparer le défilement</h2>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Le code suivant affiche une zone de texte avec des barres de défilement… qui ne défilent rien.
+      Expliquez et corrigez.
+    </p>
+    <div class="bloc-code" data-lang="text">
+      <div class="entete-code">
+        <span class="nom-fichier">DefilementCasse.java</span>
+        <button type="button" class="btn-copier">Copier</button>
+      </div>
+<pre><code>JTextArea zone = new JTextArea(10, 40);
+for (int i = 1; i &lt;= 100; i++) {
+    zone.append("Ligne " + i + "\n");
+}
+
+JScrollPane sp = new JScrollPane();
+sp.add(zone);
+f.add(sp, BorderLayout.CENTER);</code></pre>
+    </div>
+  </div>
+
+  <details class="niveau niveau--2" id="corr-ex6">
+    <summary>Voir la correction</summary>
+    <div class="contenu">
+      <p>
+        <strong>Le défaut :</strong> <code>sp.add(zone)</code> ajoute la zone de texte comme
+        <strong>enfant supplémentaire du panneau de défilement</strong>, et non comme contenu de son
+        <em>viewport</em>.
+      </p>
+      <p>
+        Le <code>JScrollPane</code> a une structure interne fixe : un viewport au centre, deux barres sur
+        les côtés. Un <code>add()</code> place le composant par-dessus, en <code>CENTER</code> du
+        <code>BorderLayout</code> interne — donc <strong>le viewport est écrasé</strong>. Les barres
+        existent, mais il n'y a plus rien à faire défiler.
+      </p>
+
+      <h3>Deux corrections possibles</h3>
+      <div class="bloc-code" data-hl="3,7" data-lang="java" data-origine="page">
+        <div class="entete-code">
+          <span class="nom-fichier">Les deux écritures correctes</span>
+          <button type="button" class="btn-copier">Copier</button>
+        </div>
+<pre><code>JTextArea zone = new JTextArea(10, 40);
+zone.setLineWrap(true);
+zone.setWrapStyleWord(true);
+
+// ✅ Solution 1 : le constructeur — la plus courante
+JScrollPane sp = new JScrollPane(zone);
+
+// ✅ Solution 2 : setViewportView() — équivalent explicite
+JScrollPane sp2 = new JScrollPane();
+sp2.setViewportView(zone);      // au lieu de sp2.add(zone)
+
+f.add(sp, BorderLayout.CENTER);</code></pre>
+        <div class="legende-code">
+          <span class="n">Ligne 6</span> — le constructeur appelle <code>setViewportView</code> pour vous.
+          <br><span class="n">Ligne 10</span> — la méthode explicite, si le <code>JScrollPane</code> doit
+          être créé avant son contenu.
+        </div>
+      </div>
+
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">Pourquoi la ligne 2-3 de la correction est importante</span>
+        <p>
+          Sans <code>setLineWrap(true)</code>, les 100 lignes s'affichent sur une seule ligne
+          horizontale : la barre <strong>horizontale</strong> apparaît, pas la verticale. On croit alors
+          que le défilement est cassé alors qu'il fonctionne — il défile simplement dans l'autre sens.
+        </p>
+      </div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Le diagnostic général</span>
+        <p>
+          <strong>Symptôme :</strong> barres de défilement visibles mais inertes.
+          <br><strong>Cause :</strong> le contenu n'est pas dans le viewport.
+          <br><strong>Vérification :</strong> la méthode <code>getViewport().getView()</code> doit
+          renvoyer votre composant. Si elle renvoie <code>null</code>, le contenu n'y est pas.
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ================================================================== -->
+<section id="ex7">
+  <h2><span class="num-section">Ex. 7</span> CardLayout : assistant multi-écrans <span class="texte-petit">(TP 2 du support)</span></h2>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>Construisez un assistant en trois étapes :</p>
+    <ul style="margin:.4rem 0 0">
+      <li>Écran 1 « Accueil » : un texte de bienvenue et un bouton « Suivant » ;</li>
+      <li>Écran 2 « Saisie » : un champ de nom et deux boutons « Précédent » / « Suivant » ;</li>
+      <li>Écran 3 « Confirmation » : un récapitulatif du nom saisi, et un bouton « Recommencer ».</li>
+    </ul>
+    <p style="margin-top:.6rem">
+      Aucune fenêtre supplémentaire : tout se passe dans la même <code>JFrame</code>.
+    </p>
+  </div>
+
+  <details class="niveau niveau--2" id="corr-ex7">
+    <summary>Voir la correction</summary>
+    <div class="contenu">
+      <p class="texte-petit">
+        Le code ci-dessous est complet et compilable. Les écouteurs de boutons sont détaillés au
+        chapitre 2 ; ici, on utilise la forme la plus courte (lambda) sans l'expliquer en profondeur.
+      </p>
+
+      <div class="bloc-code" data-hl="6,7,8,12,19,26,31,32" data-lang="java">
+        <div class="entete-code">
+          <span class="nom-fichier">Assistant.java</span>
+          <button type="button" class="btn-copier">Copier</button>
+        </div>
+<pre><code>import javax.swing.*;
+import java.awt.*;
+
+public class Assistant {
+
+    // Constantes de nom : le compilateur détecte les fautes de frappe
+    private static final String ACCUEIL       = "ACCUEIL";
+    private static final String SAISIE        = "SAISIE";
+    private static final String CONFIRMATION  = "CONFIRMATION";
+
+    private final CardLayout cartes = new CardLayout();
+    private final JPanel contenu = new JPanel(cartes);
+    private final JTextField champNom = new JTextField(20);
+    private final JLabel recapitulatif = new JLabel();
+
+    public Assistant() {
+        contenu.add(creerAccueil(),      ACCUEIL);
+        contenu.add(creerSaisie(),       SAISIE);
+        contenu.add(creerConfirmation(), CONFIRMATION);
+
+        JFrame f = new JFrame("Assistant d'inscription");
+        f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        f.add(contenu);
+        f.setSize(520, 320);
+        f.setLocationRelativeTo(null);
+        f.setVisible(true);
+    }
+
+    private JPanel creerAccueil() {
+        JPanel p = new JPanel(new BorderLayout(10, 10));
+        p.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        p.add(new JLabel("Bienvenue dans l'assistant d'inscription."), BorderLayout.CENTER);
+
+        JButton suivant = new JButton("Suivant");
+        suivant.addActionListener(e -&gt; cartes.show(contenu, SAISIE));
+
+        JPanel bas = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        bas.add(suivant);
+        p.add(bas, BorderLayout.SOUTH);
+        return p;
+    }
+
+    private JPanel creerSaisie() {
+        JPanel p = new JPanel(new BorderLayout(10, 10));
+        p.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        JPanel ligne = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 8));
+        ligne.add(new JLabel("Nom :"));
+        ligne.add(champNom);
+        p.add(ligne, BorderLayout.CENTER);
+
+        JButton precedent = new JButton("Précédent");
+        JButton suivant = new JButton("Suivant");
+
+        precedent.addActionListener(e -&gt; cartes.show(contenu, ACCUEIL));
+        suivant.addActionListener(e -&gt; {
+            String nom = champNom.getText().trim();
+            if (nom.isEmpty()) {
+                JOptionPane.showMessageDialog(p,
+                        "Saisissez un nom avant de continuer.",
+                        "Champ obligatoire", JOptionPane.WARNING_MESSAGE);
+                champNom.requestFocusInWindow();
+                return;                                  // on RESTE sur l'écran
+            }
+            recapitulatif.setText("Nom enregistré : " + nom);
+            cartes.show(contenu, CONFIRMATION);
+        });
+
+        JPanel bas = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        bas.add(precedent);
+        bas.add(suivant);
+        p.add(bas, BorderLayout.SOUTH);
+        return p;
+    }
+
+    private JPanel creerConfirmation() {
+        JPanel p = new JPanel(new BorderLayout(10, 10));
+        p.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        p.add(recapitulatif, BorderLayout.CENTER);
+
+        JButton recommencer = new JButton("Recommencer");
+        recommencer.addActionListener(e -&gt; {
+            champNom.setText("");
+            recapitulatif.setText("");
+            cartes.show(contenu, ACCUEIL);
+        });
+
+        JPanel bas = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        bas.add(recommencer);
+        p.add(bas, BorderLayout.SOUTH);
+        return p;
+      }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(Assistant::new);
+    }
+}</code></pre>
+        <div class="legende-code">
+          <span class="n">Lignes 6-8</span> — les <strong>constantes de nom</strong>. Une faute de frappe
+          sur <code>SAISI</code> ne compile pas, alors que <code>"SAISI"</code> échouerait
+          silencieusement.
+          <br><span class="n">Lignes 11-12</span> — <code>CardLayout</code> et le panneau qui le porte
+          sont des <strong>champs</strong> : toutes les méthodes y accèdent.
+          <br><span class="n">Ligne 31</span> — <code>f.add(contenu)</code> : la fenêtre ne contient
+          qu'un seul objet, le panneau à cartes.
+          <br><span class="n">Lignes 63-70</span> — la validation bloque le passage : si le nom est vide,
+          <code>return</code> empêche le changement d'écran.
+        </div>
+      </div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Les trois erreurs classiques sur CardLayout</span>
+        <ol style="margin:.3rem 0 0">
+          <li>
+            <strong>Écrire <code>contenu.show(SAISIE)</code></strong> → ne compile pas. C'est
+            <code>cartes.show(contenu, SAISIE)</code> : le layout reçoit le conteneur.
+          </li>
+          <li>
+            <strong>Utiliser une chaîne littérale</strong> → une faute de frappe provoque un changement
+            d'écran silencieusement sans effet.
+          </li>
+          <li>
+            <strong>Recréer les panneaux à chaque changement</strong> → la saisie précédente est perdue.
+            Les trois panneaux doivent être créés <strong>une fois</strong>, dans le constructeur.
+          </li>
+        </ol>
+      </div>
+
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">Le point de méthode important</span>
+        <p>
+          Chaque écran est fabriqué par une <strong>méthode privée</strong>
+          (<code>creerAccueil()</code>, <code>creerSaisie()</code>, <code>creerConfirmation()</code>).
+          Le constructeur reste lisible : trois lignes d'assemblage au lieu de cent.
+        </p>
+        <p style="margin-top:.5rem">
+          C'est la réponse pratique à la question « comment écrire une grande interface sans faire une
+          méthode géante ? » — et le prolongement naturel du §1.4.3.
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ================================================================== -->
+<section id="ex8">
+  <h2><span class="num-section">Ex. 8</span> paintComponent : tableau de bord <span class="texte-petit">(TP 3 du support)</span></h2>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Réalisez un panneau qui dessine un histogramme de trois barres représentant les effectifs
+      Licence / Master / Doctorat (par exemple 120, 80, 40).
+    </p>
+    <ul style="margin:.4rem 0 0">
+      <li>Les barres doivent <strong>s'adapter à la taille du panneau</strong>.</li>
+      <li>Chaque barre porte son effectif écrit au-dessus.</li>
+      <li>Un bouton permet d'ajouter 10 étudiants à la Licence, et le dessin doit se mettre à jour.</li>
+    </ul>
+  </div>
+
+  <details class="niveau niveau--2" id="corr-ex8">
+    <summary>Voir la correction</summary>
+    <div class="contenu">
+      <p class="texte-petit">
+        Cette correction intègre volontairement les deux améliorations signalées dans le cours :
+        les données sont des <strong>champs</strong> (et non des variables locales recréées à chaque
+        peinture, défaut relevé au §1.8 du support), et le dessin est <strong>proportionnel</strong>
+        à la taille réelle.
+      </p>
+
+      <div class="bloc-code" data-hl="6,7,8,16,21,24,29,38" data-lang="java">
+        <div class="entete-code">
+          <span class="nom-fichier">Histogramme.java</span>
+          <button type="button" class="btn-copier">Copier</button>
+        </div>
+<pre><code>import javax.swing.*;
+import java.awt.*;
+
+public class Histogramme {
+
+    /** Panneau qui dessine l'histogramme. */
+    static class PanneauHisto extends JPanel {
+
+        // DONNÉES en champs : stables d'une peinture à l'autre
+        private final String[] etiquettes = { "Licence", "Master", "Doctorat" };
+        private final int[] effectifs      = { 120, 80, 40 };
+        private final Color[] couleurs = {
+                new Color(0x1E, 0x5F, 0x9E),
+                new Color(0x25, 0x78, 0xC4),
+                new Color(0x4A, 0x9B, 0xE0)
+        };
+
+        PanneauHisto() {
+            setBackground(Color.WHITE);
+            setPreferredSize(new Dimension(460, 300));
+        }
+
+        public void ajouterAuPremier(int delta) {
+            effectifs[0] += delta;
+            repaint();                     // indispensable : la donnée a changé
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);       // OBLIGATOIRE en premier
+
+            Graphics2D g2 = (Graphics2D) g;
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                                RenderingHints.VALUE_ANTIALIAS_ON);
+
+            int largeurDispo = getWidth();
+            int hauteurDispo = getHeight();
+            int margeGauche = 50, margeDroite = 30, margeHaut = 50, margeBas = 50;
+
+            int zoneL = largeurDispo - margeGauche - margeDroite;
+            int zoneH = hauteurDispo - margeHaut - margeBas;
+            if (zoneL &lt;= 0 || zoneH &lt;= 0) return;   // panneau trop petit
+
+            // Échelle : la plus grande barre occupe toute la hauteur disponible
+            int maxi = 1;
+            for (int e : effectifs) maxi = Math.max(maxi, e);
+
+            // Axes
+            g2.setColor(new Color(0xC9, 0xD2, 0xDC));
+            g2.drawLine(margeGauche, margeHaut + zoneH,
+                        margeGauche + zoneL, margeHaut + zoneH);
+            g2.drawLine(margeGauche, margeHaut,
+                        margeGauche, margeHaut + zoneH);
+
+            int n = effectifs.length;
+            int largeurBarre = (int) (zoneL * 0.5 / n);
+            int ecart = (zoneL - largeurBarre * n) / (n + 1);
+
+            g2.setFont(new Font("SansSerif", Font.PLAIN, 12));
+            FontMetrics fm = g2.getFontMetrics();
+
+            for (int i = 0; i &lt; n; i++) {
+                int h = (int) ((double) effectifs[i] / maxi * zoneH);
+                int x = margeGauche + ecart + i * (largeurBarre + ecart);
+                int y = margeHaut + zoneH - h;
+
+                // Barre
+                g2.setColor(couleurs[i]);
+                g2.fillRect(x, y, largeurBarre, h);
+
+                // Effectif au-dessus de la barre
+                String val = String.valueOf(effectifs[i]);
+                g2.setColor(new Color(0x16, 0x20, 0x2B));
+                g2.drawString(val,
+                        x + (largeurBarre - fm.stringWidth(val)) / 2,
+                        y - 6);
+
+                // Étiquette sous l'axe
+                String etiq = etiquettes[i];
+                g2.drawString(etiq,
+                        x + (largeurBarre - fm.stringWidth(etiq)) / 2,
+                        margeHaut + zoneH + 20);
+            }
+
+            // Titre
+            g2.setFont(new Font("SansSerif", Font.BOLD, 14));
+            g2.setColor(new Color(0x14, 0x30, 0x4D));
+            g2.drawString("Effectifs par niveau", margeGauche, 28);
+        }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -&gt; {
+            PanneauHisto panneau = new PanneauHisto();
+
+            JButton ajouter = new JButton("+10 en Licence");
+            ajouter.addActionListener(e -&gt; panneau.ajouterAuPremier(10));
+
+            JFrame f = new JFrame("Tableau de bord");
+            f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            f.setLayout(new BorderLayout());
+            f.add(panneau, BorderLayout.CENTER);
+            f.add(ajouter, BorderLayout.SOUTH);
+            f.setSize(520, 400);
+            f.setLocationRelativeTo(null);
+            f.setVisible(true);
+        });
+    }
+}</code></pre>
+        <div class="legende-code">
+          <span class="n">Lignes 6-12</span> — les données sont des <strong>champs finaux</strong>. C'est
+          la correction du défaut de performance du support : rien n'est recréé à chaque peinture.
+          <br><span class="n">Ligne 16</span> — <code>setPreferredSize</code> donne une taille initiale
+          correcte ; sans cela, la fenêtre serait minuscule.
+          <br><span class="n">Ligne 21</span> — <code>repaint()</code> après la modification. Sans lui,
+          le chiffre change en mémoire mais l'écran ne bouge pas.
+          <br><span class="n">Ligne 24</span> — <code>super.paintComponent(g)</code> en premier.
+          <br><span class="n">Ligne 29</span> — <code>getWidth()</code>/<code>getHeight()</code> :
+          <strong>la taille réelle</strong>, pas une constante. C'est ce qui rend le dessin adaptatif.
+          <br><span class="n">Ligne 38</span> — le test <code>return</code> si le panneau est trop petit
+          évite des coordonnées négatives et des exceptions de dessin.
+        </div>
+      </div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Le piège des coordonnées fausses</span>
+        <p>
+          <strong>Trois méthodes de dessin ont des coordonnées contre-intuitives :</strong>
+        </p>
+        <div class="tableau-defilant" style="margin:.5rem 0 0">
+          <table>
+            <thead><tr><th>Méthode</th><th>Ce qu'on croit</th><th>La réalité</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><code>drawString(s, x, y)</code></td>
+                <td><code>y</code> = haut du texte</td>
+                <td><code>y</code> = <strong>ligne de base</strong> (le bas des lettres sans jambage)</td>
+              </tr>
+              <tr>
+                <td><code>drawOval(x, y, l, h)</code></td>
+                <td><code>x, y</code> = centre</td>
+                <td><code>x, y</code> = coin du rectangle <strong>englobant</strong></td>
+              </tr>
+              <tr>
+                <td><code>fillRect(x, y, l, h)</code></td>
+                <td><code>y</code> = bas du rectangle</td>
+                <td><code>y</code> = <strong>haut</strong> du rectangle (l'axe Y descend)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin-top:.5rem">
+          D'où le calcul <code>y = margeHaut + zoneH - h</code> : on part du bas de la zone et on remonte
+          de la hauteur de la barre. C'est le point qui bloque le plus souvent quand on dessine pour la
+          première fois.
+        </p>
+      </div>
+
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">Les trois tests à faire</span>
+        <ol style="margin:.3rem 0 0">
+          <li><strong>Redimensionner</strong> la fenêtre : les barres doivent se réétaler, les textes rester centrés.</li>
+          <li><strong>Réduire au maximum</strong> : aucun plantage (le <code>return</code> de la ligne 38 fait son travail).</li>
+          <li><strong>Cliquer « +10 »</strong> : la barre Licence doit grandir <em>immédiatement</em>. Si elle ne bouge qu'au redimensionnement, <code>repaint()</code> est oublié.</li>
+        </ol>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ================================================================== -->
+<section id="ex9">
+  <h2><span class="num-section">Ex. 9</span> ButtonGroup et cases à cocher</h2>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Ce code devait afficher trois boutons radio (Licence / Master / Doctorat) et deux cases à cocher
+      (Sport / Musique). À l'exécution, <strong>l'interface est vide</strong>.
+    </p>
+    <div class="bloc-code" data-lang="text">
+      <div class="entete-code">
+        <span class="nom-fichier">GroupeCasse.java</span>
+        <button type="button" class="btn-copier">Copier</button>
+      </div>
+<pre><code>JPanel panneau = new JPanel();
+
+JRadioButton licence = new JRadioButton("Licence", true);
+JRadioButton master  = new JRadioButton("Master");
+JRadioButton doctorat = new JRadioButton("Doctorat");
+
+ButtonGroup groupe = new ButtonGroup();
+groupe.add(licence);
+groupe.add(master);
+groupe.add(doctorat);
+
+JCheckBox sport   = new JCheckBox("Sport");
+JCheckBox musique = new JCheckBox("Musique");
+
+// (aucun add() sur le panneau)</code></pre>
+    </div>
+  </div>
+
+  <details class="niveau niveau--2" id="corr-ex9">
+    <summary>Voir la correction</summary>
+    <div class="contenu">
+      <p>
+        <strong>Le défaut :</strong> confondre <code>ButtonGroup</code> et conteneur.
+      </p>
+      <p>
+        <code>ButtonGroup</code> est un objet <strong>logique</strong>, invisible : il ne fait
+        qu'assurer l'exclusivité. Il n'a aucune existence graphique et ne peut rien afficher. Or le code
+        n'ajoute jamais les boutons au <code>panneau</code>.
+      </p>
+
+      <div class="bloc-code" data-hl="12,13,14,16,17" data-lang="text" data-origine="page">
+        <div class="entete-code">
+          <span class="nom-fichier">GroupeCorrige.java</span>
+          <button type="button" class="btn-copier">Copier</button>
+        </div>
+<pre><code>JPanel panneau = new JPanel();
+panneau.setLayout(new BoxLayout(panneau, BoxLayout.Y_AXIS));
+
+JRadioButton licence  = new JRadioButton("Licence", true);
+JRadioButton master   = new JRadioButton("Master");
+JRadioButton doctorat = new JRadioButton("Doctorat");
+
+ButtonGroup groupe = new ButtonGroup();
+groupe.add(licence);
+groupe.add(master);
+groupe.add(doctorat);
+
+// ÉTAPE 2, souvent oubliée : ajouter au PANNEAU
+panneau.add(licence);
+panneau.add(master);
+panneau.add(doctorat);
+
+JCheckBox sport   = new JCheckBox("Sport");
+JCheckBox musique = new JCheckBox("Musique");
+
+panneau.add(sport);
+panneau.add(musique);</code></pre>
+        <div class="legende-code">
+          <span class="n">Lignes 8-11</span> — l'exclusivité (logique).
+          <br><span class="n">Lignes 12-15</span> — l'affichage (visuel). <strong>Les deux sont
+          nécessaires</strong> et portent sur des objets différents.
+        </div>
+      </div>
+
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">La formule à mémoriser</span>
+        <p>
+          <strong><code>ButtonGroup</code> = exclusivité. <code>JPanel</code> = affichage.</strong>
+          <code>groupe.add()</code> ne remplace pas <code>panneau.add()</code>.
+        </p>
+      </div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">La question de suivi : lire la sélection</span>
+        <p>
+          <code>ButtonGroup</code> n'a pas de méthode <code>getSelectedItem()</code>. Voici les deux
+          façons de lire le choix :
+        </p>
+        <div class="bloc-code" style="margin:.5rem 0 0" data-lang="text">
+          <div class="entete-code"><span class="nom-fichier">Lire un groupe radio</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>// Méthode 1 : tester chaque bouton
+String niveau = null;
+if (licence.isSelected())       niveau = "Licence";
+else if (master.isSelected())   niveau = "Master";
+else if (doctorat.isSelected()) niveau = "Doctorat";
+
+// Méthode 2 : demander au groupe (plus court)
+if (groupe.getSelection() == null) {
+    // aucun choix : à traiter !
+}</code></pre>
+        </div>
+        <p style="margin-top:.5rem">
+          <strong>Attention au cas « aucun choix » :</strong> il survient au démarrage si aucun bouton
+          n'a reçu <code>true</code>. Un formulaire qui suppose un choix par défaut lève une
+          <code>NullPointerException</code>.
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ================================================================== -->
+<section id="ex10">
+  <h2><span class="num-section">Ex. 10</span> AbstractTableModel : tri et filtre</h2>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      On affiche des étudiants dans un <code>JTable</code> construit sur un
+      <code>DefaultTableModel</code>. Deux problèmes apparaissent :
+    </p>
+    <ol style="margin:.4rem 0 0">
+      <li>En cliquant sur la colonne « Effectif », le tri donne 100, 20, 3, 45 — pas l'ordre numérique.</li>
+      <li>Les cellules sont modifiables au double-clic, ce qui n'est pas souhaité.</li>
+    </ol>
+    <p style="margin-top:.6rem">
+      Corrigez les deux défauts, et expliquez pourquoi le premier se produit.
+    </p>
+  </div>
+
+  <details class="niveau niveau--2" id="corr-ex10">
+    <summary>Voir la correction</summary>
+    <div class="contenu">
+      <h3 style="margin-top:0">Pourquoi le tri est faux</h3>
+      <p>
+        <code>DefaultTableModel</code> stocke <strong>tout comme <code>Object</code></strong>, et sans
+        indication de type, le trieur considère chaque valeur comme du <strong>texte</strong>. Il compare
+        donc caractère par caractère : <code>"100"</code> vient avant <code>"20"</code> parce que
+        <code>'1'</code> vient avant <code>'2'</code>.
+      </p>
+      <p>
+        Le même problème touche les dates : <code>"12/03/2024"</code> se classe avant
+        <code>"05/01/2024"</code> par comparaison de texte.
+      </p>
+
+      <h3>Correction 1 — déclarer le type des colonnes</h3>
+      <div class="bloc-code" data-hl="2,3,4,6" data-lang="java" data-origine="page">
+        <div class="entete-code">
+          <span class="nom-fichier">DefaultTableModel typé</span>
+          <button type="button" class="btn-copier">Copier</button>
+        </div>
+<pre><code>DefaultTableModel modele = new DefaultTableModel(colonnes, 0) {
+    @Override
+    public Class&lt;?&gt; getColumnClass(int colonne) {
+        return colonne == 2 ? Integer.class : String.class;   // colonne 2 = effectif
+    }
+
+    @Override
+    public boolean isCellEditable(int ligne, int colonne) {
+        return false;                                          // lecture seule
+    }
+};</code></pre>
+        <div class="legende-code">
+          <span class="n">Ligne 3</span> — le trieur compare désormais des <code>Integer</code> :
+          l'ordre est numérique.
+          <br><span class="n">Ligne 7-9</span> — plus aucune cellule n'est modifiable.
+        </div>
+      </div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">L'étape indispensable qui accompagne <code>getColumnClass</code></span>
+        <p>
+          Déclarer <code>Integer.class</code> ne suffit pas si les valeurs stockées sont des
+          <strong>chaînes</strong>. Le trieur convertirait alors en nombre… ou lèverait une exception
+          selon le contenu. Il faut que les valeurs ajoutées soient réellement des <code>Integer</code> :
+        </p>
+        <div class="bloc-code" style="margin:.5rem 0 0" data-lang="text">
+          <div class="entete-code"><span class="nom-fichier">Ajouter avec le bon type</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>// ❌ Tout en chaîne : getColumnClass ment sur le contenu
+modele.addRow(new Object[]{ "Koffi", "Ama", "45" });
+
+// ✅ Le bon type
+modele.addRow(new Object[]{ "Koffi", "Ama", Integer.valueOf(45) });</code></pre>
+        </div>
+      </div>
+
+      <h3>Correction 2 — la version AbstractTableModel (recommandée)</h3>
+      <p>
+        Pour un vrai projet, les deux corrections précédentes deviennent inutiles : un modèle sur mesure
+        les gère <strong>par construction</strong>.
+      </p>
+      <div class="bloc-code" data-hl="18,19,20,21,26" data-lang="java" data-origine="page">
+        <div class="entete-code">
+          <span class="nom-fichier">ModeleEffectifs.java</span>
+          <button type="button" class="btn-copier">Copier</button>
+        </div>
+<pre><code>import javax.swing.table.AbstractTableModel;
+import java.util.ArrayList;
+import java.util.List;
+
+public class ModeleEffectifs extends AbstractTableModel {
+
+    static class LigneEffectif {
+        final String niveau;
+        final int effectif;
+        LigneEffectif(String niveau, int effectif) {
+            this.niveau = niveau;
+            this.effectif = effectif;
+        }
+    }
+
+    private static final String[] COLONNES = { "Niveau", "Effectif" };
+    private final List&lt;LigneEffectif&gt; lignes = new ArrayList&lt;&gt;();
+
+    @Override public int getRowCount()    { return lignes.size(); }
+    @Override public int getColumnCount() { return COLONNES.length; }
+    @Override public String getColumnName(int c) { return COLONNES[c]; }
+
+    @Override
+    public Class&lt;?&gt; getColumnClass(int c) {
+        return c == 1 ? Integer.class : String.class;   // tri numérique garanti
+    }
+
+    @Override
+    public boolean isCellEditable(int l, int c) {
+        return false;                                    // lecture seule garantie
+    }
+
+    @Override
+    public Object getValueAt(int l, int c) {
+        LigneEffectif e = lignes.get(l);
+        return c == 0 ? e.niveau : Integer.valueOf(e.effectif);
+    }
+
+    public void remplacerTout(List&lt;LigneEffectif&gt; nouvelles) {
+        lignes.clear();
+        lignes.addAll(nouvelles);
+        fireTableDataChanged();          // SANS CECI, LA TABLE N'EST PAS MISE À JOUR
+    }
+}</code></pre>
+        <div class="legende-code">
+          <span class="n">Ligne 26-28</span> — <code>getColumnClass</code> fait partie du modèle :
+          impossible de l'oublier.
+          <br><span class="n">Ligne 31-33</span> — idem pour <code>isCellEditable</code>.
+          <br><span class="n">Ligne 44</span> — la notification reste <strong>manuelle</strong> : c'est
+          le seul point où l'on peut encore se tromper.
+        </div>
+      </div>
+
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">Le test qui révèle tout</span>
+        <p>
+          Ajoutez trois lignes, cliquez sur l'en-tête de la colonne numérique, et vérifiez l'ordre.
+          Puis ajoutez une ligne <strong>après</strong> le tri : si elle n'apparaît pas, vous avez oublié
+          <code>fireTableDataChanged()</code> ou l'une des méthodes <code>fireTableRows…</code>.
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ================================================================== -->
+<section id="ex11">
+  <h2><span class="num-section">Ex. 11</span> Le bug du <code>convertRowIndexToModel</code></h2>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Une application affiche des étudiants dans un tableau triable. L'utilisateur sélectionne une ligne
+      et clique sur « Supprimer ». Le test fonctionne parfaitement… <strong>jusqu'au jour où quelqu'un
+      trie le tableau</strong>. À partir de là, la suppression concerne parfois un autre étudiant.
+    </p>
+    <p style="margin-top:.6rem">
+      Expliquez la cause et corrigez le code :
+    </p>
+    <div class="bloc-code" data-lang="text">
+      <div class="entete-code">
+        <span class="nom-fichier">SuppressionBuggee.java</span>
+        <button type="button" class="btn-copier">Copier</button>
+      </div>
+<pre><code>supprimer.addActionListener(e -&gt; {
+    int ligne = table.getSelectedRow();
+    int id = (int) table.getValueAt(ligne, 0);
+    dao.supprimer(id);
+    modele.remplacerTout(dao.listerTous());
+});</code></pre>
+    </div>
+  </div>
+
+  <details class="niveau niveau--2" id="corr-ex11">
+    <summary>Voir la correction</summary>
+    <div class="contenu">
+      <h3 style="margin-top:0">La cause</h3>
+      <p>
+        Dès qu'un <code>RowSorter</code> est actif (tri ou filtre), la table établit une
+        <strong>correspondance</strong> entre les lignes <em>affichées</em> et les lignes du
+        <em>modèle</em>. Les deux numérotations divergent.
+      </p>
+      <figure class="diagramme">
+        <div class="schema-defilant"><svg viewBox="0 0 500 200" role="img" aria-label="Correspondance entre indices de vue et de modèle">
+          <g font-family="sans-serif" font-size="10">
+            <text x="90" y="18" text-anchor="middle" font-weight="700" fill="#14304d">Ce que voit l'utilisateur</text>
+            <text x="380" y="18" text-anchor="middle" font-weight="700" fill="#0d4d33">Le modèle (les données)</text>
+
+            <g fill="#dbeafb" stroke="#1e5f9e">
+              <rect x="20" y="30" width="140" height="26" rx="4"/>
+              <rect x="20" y="62" width="140" height="26" rx="4"/>
+              <rect x="20" y="94" width="140" height="26" rx="4"/>
+              <rect x="20" y="126" width="140" height="26" rx="4"/>
+            </g>
+            <g fill="#16202b" font-size="9.5">
+              <text x="30" y="47">0 · Dossou</text>
+              <text x="30" y="79">1 · Koffi</text>
+              <text x="30" y="111">2 · Adjovi</text>
+              <text x="30" y="143">3 · Sossou</text>
+            </g>
+
+            <g fill="#e6f6ef" stroke="#127a52">
+              <rect x="300" y="30" width="150" height="26" rx="4"/>
+              <rect x="300" y="62" width="150" height="26" rx="4"/>
+              <rect x="300" y="94" width="150" height="26" rx="4"/>
+              <rect x="300" y="126" width="150" height="26" rx="4"/>
+            </g>
+            <g fill="#16202b" font-size="9.5">
+              <text x="310" y="47">0 · Koffi</text>
+              <text x="310" y="79">1 · Dossou</text>
+              <text x="310" y="111">2 · Sossou</text>
+              <text x="310" y="143">3 · Adjovi</text>
+            </g>
+
+            <g stroke="#b4232f" stroke-width="1.6" fill="none" stroke-dasharray="4,3">
+              <path d="M160,43 Q230,43 300,75"/>
+              <path d="M160,75 Q230,75 300,43"/>
+              <path d="M160,107 Q230,107 300,139"/>
+              <path d="M160,139 Q230,139 300,107"/>
+            </g>
+
+            <text x="250" y="178" text-anchor="middle" font-size="9.5" fill="#b4232f" font-weight="600">
+              Sans conversion, la ligne 1 de la vue (« Koffi ») envoie l'identifiant de « Dossou » (modèle 1)
+            </text>
+          </g>
+        </svg></div>
+        <figcaption>
+          Après un tri alphabétique, l'ordre affiché ne correspond plus à l'ordre du modèle. Lire
+          <code>getValueAt(ligneVue, …)</code> renvoie donc les données de la mauvaise personne.
+        </figcaption>
+      </figure>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Pourquoi le test ne le détecte jamais</span>
+        <p>
+          Sans tri, la correspondance est <strong>l'identité</strong> : vue 0 = modèle 0, vue 1 = modèle 1.
+          Le code est donc parfaitement correct… tant que personne ne clique sur un en-tête de colonne.
+        </p>
+        <p style="margin-top:.5rem">
+          C'est la définition d'un bug de production : <strong>invisible pendant le développement,
+          destructeur chez l'utilisateur</strong>.
+        </p>
+      </div>
+
+      <h3>Correction</h3>
+      <div class="bloc-code" data-hl="4,7,8,9" data-lang="text" data-origine="page">
+        <div class="entete-code">
+          <span class="nom-fichier">SuppressionCorrigee.java</span>
+          <button type="button" class="btn-copier">Copier</button>
+        </div>
+<pre><code>supprimer.addActionListener(e -&gt; {
+    int ligneVue = table.getSelectedRow();
+
+    // 1. Toujours tester -1 (aucune sélection)
+    if (ligneVue == -1) {
+        JOptionPane.showMessageDialog(panneau,
+                "Sélectionnez d'abord une ligne.",
+                "Aucune sélection", JOptionPane.WARNING_MESSAGE);
+        return;
+    }
+
+    // 2. CONVERTIR vers l'indice du modèle
+    int ligneModele = table.convertRowIndexToModel(ligneVue);
+
+    // 3. Lire dans le MODÈLE, pas dans la table
+    int id = (int) table.getModel().getValueAt(ligneModele, 0);
+
+    dao.supprimer(id);
+    modele.remplacerTout(dao.listerTous());
+});</code></pre>
+        <div class="legende-code">
+          <span class="n">Ligne 4-10</span> — le test <code>-1</code>. Sans lui,
+          <code>convertRowIndexToModel(-1)</code> lève une
+          <code>IndexOutOfBoundsException</code>.
+          <br><span class="n">Ligne 13</span> — la conversion. Après elle, tous les indices sont des
+          indices de modèle.
+          <br><span class="n">Ligne 16</span> — <code>table.getModel().getValueAt(...)</code> :
+          <strong>on lit dans le modèle</strong>, avec un indice de modèle.
+        </div>
+      </div>
+
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">La règle générale</span>
+        <p>
+          <strong>Dès qu'un sorter est actif : tout indice venant de la vue doit être converti avant
+          d'aller vers le modèle.</strong>
+        </p>
+        <p style="margin-top:.5rem">
+          La conversion inverse existe aussi — <code>convertRowIndexToView(indiceModele)</code> — pour
+          sélectionner par programme la ligne correspondant à un objet connu.
+        </p>
+        <div class="bloc-code" style="margin:.6rem 0 0" data-lang="text">
+          <div class="entete-code"><span class="nom-fichier">Sélectionner la ligne d'un étudiant donné</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>int indiceModele = modele.indexOf(etudiant);
+if (indiceModele &gt;= 0) {
+    int indiceVue = table.convertRowIndexToView(indiceModele);
+    table.setRowSelectionInterval(indiceVue, indiceVue);
+}</code></pre>
+        </div>
+      </div>
+
+      <div class="encadre encadre--remarque">
+        <span class="titre-encadre">Variante encore plus sûre</span>
+        <p>
+          Une autre approche, fréquente en production : <strong>ne jamais se fier à un indice</strong>,
+          mais transporter l'identifiant dans l'objet de la ligne.
+        </p>
+        <div class="bloc-code" style="margin:.5rem 0 0" data-lang="text" data-origine="page">
+          <div class="entete-code"><span class="nom-fichier">Passer par l'objet</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>int ligneVue = table.getSelectedRow();
+if (ligneVue == -1) return;
+
+int ligneModele = table.convertRowIndexToModel(ligneVue);
+Etudiant e = modele.getEtudiant(ligneModele);   // l'OBJET, pas un indice
+dao.supprimer(e.getId());</code></pre>
+        </div>
+        <p style="margin-top:.5rem">
+          L'identifiant vient de l'objet métier, qui le porte de bout en bout. C'est ce que fait le
+          programme intégrateur du chapitre.
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ================================================================== -->
+<section id="ex12">
+  <h2><span class="num-section">Ex. 12</span> Validation complète d'un formulaire</h2>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Écrivez la méthode de validation d'un formulaire à trois champs :
+      <strong>nom</strong> (2 caractères minimum), <strong>âge</strong> (entier entre 16 et 120),
+      <strong>filière</strong> (une valeur obligatoire dans une liste déroulante).
+    </p>
+    <p style="margin-top:.6rem">Le respect des trois règles du cours est exigé :</p>
+    <ol style="margin:.4rem 0 0">
+      <li>message <strong>précis</strong> ;</li>
+      <li><code>requestFocusInWindow()</code> sur le champ fautif ;</li>
+      <li>bordure rouge <strong>et</strong> texte.</li>
+    </ol>
+    <p style="margin-top:.6rem">
+      Contrainte supplémentaire : signaler <strong>toutes</strong> les erreurs à la fois, et ne pas
+      laisser un champ en rouge après correction.
+    </p>
+  </div>
+
+  <details class="niveau niveau--2" id="corr-ex12">
+    <summary>Voir la correction</summary>
+    <div class="contenu">
+      <div class="bloc-code" data-hl="8,9,10,15,20,28,35,44,48" data-lang="java">
+        <div class="entete-code">
+          <span class="nom-fichier">Validation.java</span>
+          <button type="button" class="btn-copier">Copier</button>
+        </div>
+<pre><code>import javax.swing.*;
+import javax.swing.border.Border;
+import java.awt.Color;
+import java.util.ArrayList;
+import java.util.List;
+
+public class Validation {
+
+    /** Bordure normale, mémorisée UNE fois pour pouvoir la restaurer. */
+    private static final Border BORDURE_NORMALE =
+            BorderFactory.createLineBorder(new Color(0x99, 0xA5, 0xB2), 1);
+    private static final Border BORDURE_ERREUR =
+            BorderFactory.createLineBorder(Color.RED, 2);
+
+    private final JTextField champNom    = new JTextField(20);
+    private final JTextField champAge    = new JTextField(5);
+    private final JComboBox&lt;String&gt; champFiliere = new JComboBox&lt;&gt;();
+    private final JLabel messageErreur   = new JLabel(" ");
+
+    /**
+     * Valide le formulaire entier.
+     * @return true si tout est correct ; false sinon (les champs fautifs sont signalés)
+     */
+    public boolean valider() {
+        List&lt;JComponent&gt; fautifs = new ArrayList&lt;&gt;();
+        StringBuilder messages = new StringBuilder();
+
+        // ---- 1. NOM ----
+        String nom = champNom.getText().trim();
+        if (nom.length() &lt; 2) {
+            marquer(champNom, true);
+            fautifs.add(champNom);
+            ajouterMessage(messages,
+                    "Le nom doit contenir au moins 2 caractères (actuellement " + nom.length() + ").");
+        } else {
+            marquer(champNom, false);       // REMETTRE la bordure normale
+        }
+
+        // ---- 2. ÂGE ----
+        String ageTexte = champAge.getText().trim();
+        marquer(champAge, false);
+        if (ageTexte.isEmpty()) {
+            marquer(champAge, true);
+            fautifs.add(champAge);
+            ajouterMessage(messages, "L'âge est obligatoire.");
+        } else {
+            try {
+                int age = Integer.parseInt(ageTexte);
+                if (age &lt; 16 || age &gt; 120) {
+                    marquer(champAge, true);
+                    fautifs.add(champAge);
+                    ajouterMessage(messages,
+                            "L'âge doit être compris entre 16 et 120 (saisi : " + age + ").");
+                }
+            } catch (NumberFormatException ex) {
+                marquer(champAge, true);
+                fautifs.add(champAge);
+                ajouterMessage(messages,
+                        "L'âge doit être un nombre entier (« " + ageTexte + " » n'en est pas un).");
+            }
+        }
+
+        // ---- 3. FILIÈRE ----
+        Object choix = champFiliere.getSelectedItem();
+        if (choix == null || choix.toString().trim().isEmpty()) {
+            marquer(champFiliere, true);
+            fautifs.add(champFiliere);
+            ajouterMessage(messages, "Choisissez une filière dans la liste.");
+        } else {
+            marquer(champFiliere, false);
+        }
+
+        // ---- SYNTHÈSE ----
+        if (fautifs.isEmpty()) {
+            messageErreur.setText(" ");
+            messageErreur.setForeground(Color.DARK_GRAY);
+            return true;
+        }
+
+        // Message PRÉCIS : on énumère tout ce qui ne va pas
+        messageErreur.setText("&lt;html&gt;" + messages.toString().replace("|", "&lt;br&gt;") + "&lt;/html&gt;");
+        messageErreur.setForeground(Color.RED);
+
+        // Focus sur le PREMIER champ fautif (ordre de lecture)
+        SwingUtilities.invokeLater(() -&gt; fautifs.get(0).requestFocusInWindow());
+
+        return false;
+    }
+
+    private void marquer(JComponent c, boolean enErreur) {
+        c.setBorder(enErreur ? BORDURE_ERREUR : BORDURE_NORMALE);
+        c.setToolTipText(enErreur ? "Champ à corriger — voir le message ci-dessous." : null);
+    }
+
+    private void ajouterMessage(StringBuilder sb, String m) {
+        if (sb.length() &gt; 0) sb.append("|");
+        sb.append("• ").append(m);
+    }
+}</code></pre>
+        <div class="legende-code">
+          <span class="n">Lignes 12-16</span> — les deux bordures sont <strong>constantes</strong> :
+          mémorisées une fois, réutilisées. On ne reconstruit pas des objets à chaque validation.
+          <br><span class="n">Ligne 8</span> — <code>BORDURE_NORMALE</code> est le point clé de la
+          contrainte « ne pas laisser un champ en rouge ».
+          <br><span class="n">Lignes 44-53</span> — l'âge gère <strong>trois cas distincts</strong> :
+          vide, non numérique, hors bornes. Chacun a son message.
+          <br><span class="n">Lignes 28, 35, 44</span> — chaque branche réussie appelle
+          <code>marquer(..., false)</code> : la bordure est restaurée.
+          <br><span class="n">Ligne 83</span> — le focus va au <strong>premier</strong> champ fautif,
+          dans l'ordre de lecture.
+        </div>
+      </div>
+
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">Cinq décisions à savoir justifier</span>
+        <div class="tableau-defilant" style="margin:.5rem 0 0">
+          <table>
+            <thead><tr><th>Décision</th><th>Pourquoi</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>Un message par erreur, énumérés</td>
+                <td>Règle 1 : « message précis ». « Erreur de saisie » obligerait l'utilisateur à chercher.</td>
+              </tr>
+              <tr>
+                <td>Tous les champs validés, pas seulement le premier</td>
+                <td>Éviter les allers-retours : l'utilisateur corrige tout d'un coup.</td>
+              </tr>
+              <tr>
+                <td>Bordure <strong>et</strong> texte</td>
+                <td>Règle 3 : la couleur seule est inaccessible et imprécise.</td>
+              </tr>
+              <tr>
+                <td><code>invokeLater</code> autour du focus</td>
+                <td>Le focus ne peut pas être donné tant que la mise en page n'est pas terminée. Le planifier le rend fiable.</td>
+              </tr>
+              <tr>
+                <td>Restaurer la bordure à chaque validation</td>
+                <td>Sans cela, un champ reste rouge après correction — la contrainte explicite de l'énoncé.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Les erreurs à ne pas commettre</span>
+        <ol style="margin:.3rem 0 0">
+          <li>
+            <strong><code>Integer.parseInt</code> sans <code>try/catch</code></strong> → l'application
+            plante dès que l'utilisateur tape une lettre dans le champ d'âge.
+          </li>
+          <li>
+            <strong>Valider dans le constructeur</strong> → on valide des champs vides, avant toute
+            saisie. C'est le défaut de l'exemple du support (§1.14 du cours).
+          </li>
+          <li>
+            <strong>Créer une nouvelle bordure à chaque fois pour « restaurer »</strong> → on obtient une
+            bordure différente de l'originale. Il faut mémoriser l'originale.
+          </li>
+          <li>
+            <strong>Utiliser <code>getSelectedIndex()</code> sans tester <code>-1</code></strong> →
+            <code>IndexOutOfBoundsException</code> si la liste est vide.
+          </li>
+        </ol>
+      </div>
+
+      <div class="encadre encadre--remarque">
+        <span class="titre-encadre">Le prolongement au chapitre 2</span>
+        <p>
+          Cette validation se déclenche au clic. On peut aller plus loin : valider
+          <strong>pendant la frappe</strong> avec un <code>DocumentListener</code>, et
+          <strong>désactiver le bouton</strong> tant que le formulaire est invalide. C'est la forme la
+          plus aboutie du principe de prévention.
+        </p>
+        <p style="margin-top:.5rem">
+          Ces deux techniques reposent sur les événements — chapitre 2. Le programme intégrateur de ce
+          chapitre se limite donc à la validation au clic.
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ================================================================== -->
+<section id="synthese">
+  <h2>Synthèse : ce que ces exercices ont fait travailler</h2>
+
+  <div class="tableau-defilant">
+    <table>
+      <caption>Correspondance entre les exercices et les sections du cours</caption>
+      <thead><tr><th>Exercice</th><th>Notions</th><th>Section</th><th>Difficulté</th></tr></thead>
+      <tbody>
+        <tr><td>1 — Swing / AWT</td><td>Panorama, reconnaissance</td><td>§1.2</td><td>★</td></tr>
+        <tr><td>2 — Ordre de création</td><td><code>JFrame</code>, EDT, <code>EXIT_ON_CLOSE</code></td><td>§1.4</td><td>★</td></tr>
+        <tr><td>3 — Choisir un layout</td><td>Les six layouts</td><td>§1.6</td><td>★★</td></tr>
+        <tr><td>4 — Composition</td><td><code>JPanel</code> imbriqués, <code>BorderLayout</code></td><td>§1.5, §1.6.2</td><td>★★</td></tr>
+        <tr><td>5 — GridBagLayout</td><td><code>GridBagConstraints</code>, réinitialisation</td><td>§1.6.6</td><td>★★★</td></tr>
+        <tr><td>6 — JScrollPane</td><td>Viewport</td><td>§1.5.2</td><td>★★</td></tr>
+        <tr><td>7 — CardLayout (TP 2)</td><td><code>CardLayout</code>, composition, validation</td><td>§1.6.5</td><td>★★★</td></tr>
+        <tr><td>8 — paintComponent (TP 3)</td><td>Dessin, <code>Graphics2D</code>, <code>repaint</code></td><td>§1.8</td><td>★★★</td></tr>
+        <tr><td>9 — ButtonGroup</td><td>Choix exclusif, cases à cocher</td><td>§1.10.1</td><td>★★</td></tr>
+        <tr><td>10 — AbstractTableModel</td><td>Modèle, <code>getColumnClass</code>, notification</td><td>§1.11.2</td><td>★★★</td></tr>
+        <tr><td>11 — convertRowIndexToModel</td><td>Tri, filtre, indice de vue / de modèle</td><td>§1.11.4</td><td>★★★★</td></tr>
+        <tr><td>12 — Validation</td><td>Message, focus, bordure + texte</td><td>§1.14</td><td>★★★</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="encadre encadre--exemple">
+    <span class="titre-encadre">Les quatre pièges qui reviennent</span>
+    <ol style="margin:.3rem 0 0">
+      <li><strong>Un objet réutilisé qu'on oublie de réinitialiser</strong> — <code>GridBagConstraints</code> (ex. 5), renderers, bordures.</li>
+      <li><strong>Une donnée modifiée sans le dire à la vue</strong> — <code>repaint()</code> (ex. 8), <code>fireTableDataChanged()</code> (ex. 10).</li>
+      <li><strong>Deux conteneurs confondus</strong> — <code>ButtonGroup</code> / <code>JPanel</code> (ex. 9), <code>JScrollPane</code> / vue (ex. 6).</li>
+      <li><strong>Un indice qui change de sens</strong> — vue / modèle (ex. 11).</li>
+    </ol>
+    <p style="margin-top:.6rem">
+      Aucun de ces quatre pièges n'est une question de syntaxe. Ce sont tous des questions de
+      <strong>compréhension d'un mécanisme</strong>. C'est précisément ce que l'évaluation du chapitre
+      va tester.
+    </p>
+  </div>
+
+  <nav class="nav-bas" aria-label="Navigation dans le chapitre">
+  <div class="wrap">
+    <a href="chapitre-01-cours.html">
+      <span class="dir">Page précédente</span>
+      <span class="titre-lien">① Cours — notions et trois niveaux de lecture</span>
+    </a>
+    <a href="index.html">
+      <span class="dir">Accueil</span>
+      <span class="titre-lien">Toutes les fiches</span>
+    </a>
+    <a href="chapitre-01-programme-integrateur.html" class="suivant">
+      <span class="dir">Page suivante</span>
+      <span class="titre-lien">③ Programme intégrateur</span>
+    </a>
+  </div>
+</nav>
+</section>
+
+</main>
+
+<footer class="pied">
+  <div class="wrap">
+    <p>
+      Chapitre 1 — Applications et exercices · les 3 TP du support (diapos 46-48) sont couverts par
+      les exercices 7, 8 et par le programme intégrateur.
+    </p>
+  </div>
+</footer>
+
+<button type="button" class="retour-haut" aria-label="Revenir en haut">▲</button>
+
+<script>
+/* ../assets/js/navigation.js (incorporé) */
+/* ==========================================================================
+   navigation.js — interactions de lecture
+   Responsabilités :
+     1. Barre de progression de lecture
+     2. Bouton « retour en haut »
+     3. Ouverture / fermeture des sections dépliables (mémorisation)
+     4. Bouton « copier » des blocs de code
+     5. Coloration syntaxique Java minimale (aucune bibliothèque)
+     6. Numérotation des lignes de code
+     7. Sommaire actif (surlignage de la section visible)
+     8. Accès au sommaire depuis la barre de navigation
+   Aucune dépendance externe. Aucune requête réseau.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  /* ---------------------------------------------------------------- */
+  /* Utilitaires                                                       */
+  /* ---------------------------------------------------------------- */
+  const $  = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+
+  /** Accès à localStorage protégé : certains navigateurs le refusent en file:// */
+  const stockage = {
+    dispo: (function () {
+      try {
+        const k = '__test__';
+        window.localStorage.setItem(k, '1');
+        window.localStorage.removeItem(k);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    })(),
+    lire(cle, defaut) {
+      if (!this.dispo) return defaut;
+      try {
+        const v = window.localStorage.getItem(cle);
+        return v === null ? defaut : JSON.parse(v);
+      } catch (e) { return defaut; }
+    },
+    ecrire(cle, valeur) {
+      if (!this.dispo) return false;
+      try {
+        window.localStorage.setItem(cle, JSON.stringify(valeur));
+        return true;
+      } catch (e) { return false; }
+    }
+  };
+
+  /* ---------------------------------------------------------------- */
+  /* 1. Barre de progression de lecture                                */
+  /* ---------------------------------------------------------------- */
+  function initBarreLecture() {
+    const barre = $('.barre-lecture');
+    if (!barre) return;
+    let planifie = false;
+
+    function maj() {
+      const h = document.documentElement;
+      const total = h.scrollHeight - h.clientHeight;
+      const ratio = total > 0 ? (h.scrollTop || document.body.scrollTop) / total : 0;
+      barre.style.width = Math.min(100, Math.max(0, ratio * 100)) + '%';
+      planifie = false;
+    }
+    window.addEventListener('scroll', function () {
+      if (!planifie) { planifie = true; window.requestAnimationFrame(maj); }
+    }, { passive: true });
+    maj();
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 2. Bouton retour en haut                                          */
+  /* ---------------------------------------------------------------- */
+  function initRetourHaut() {
+    const btn = $('.retour-haut');
+    if (!btn) return;
+    window.addEventListener('scroll', function () {
+      btn.classList.toggle('visible', window.scrollY > 600);
+    }, { passive: true });
+    btn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 3. Sections dépliables : mémoriser l'état ouvert/fermé            */
+  /* ---------------------------------------------------------------- */
+  function initDepliables() {
+    const cle = 'eaj_depliables_' + (document.body.dataset.page || 'page');
+    const etats = stockage.lire(cle, {});
+    const tous = $$('details[id]');
+
+    tous.forEach(function (d) {
+      if (Object.prototype.hasOwnProperty.call(etats, d.id)) {
+        d.open = !!etats[d.id];
+      }
+      d.addEventListener('toggle', function () {
+        etats[d.id] = d.open;
+        stockage.ecrire(cle, etats);
+      });
+    });
+
+    // Ouvrir automatiquement le niveau 1 (l'essentiel) des notions
+    $$('details.niveau--1').forEach(function (d) {
+      if (!Object.prototype.hasOwnProperty.call(etats, d.id)) d.open = true;
+    });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 4. Bouton « copier » sur les blocs de code                        */
+  /* ---------------------------------------------------------------- */
+  function initCopier() {
+    $$('.bloc-code').forEach(function (bloc) {
+      const pre = $('pre', bloc);
+      const btn = $('.btn-copier', bloc);
+      if (!pre || !btn) return;
+
+      btn.addEventListener('click', function () {
+        // On restitue le texte SANS les numéros de ligne ni les balises de couleur
+        const lignes = $$('.ln', pre);
+        let texte;
+        if (lignes.length) {
+          texte = lignes.map(function (l) {
+            // .ln contient éventuellement des spans de coloration
+            return l.textContent;
+          }).join('\n');
+        } else {
+          texte = pre.textContent;
+        }
+
+        function ok() {
+          const avant = btn.textContent;
+          btn.textContent = '✓ Copié';
+          btn.dataset.etat = 'ok';
+          setTimeout(function () {
+            btn.textContent = avant;
+            delete btn.dataset.etat;
+          }, 1600);
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(texte).then(ok).catch(function () { repli(texte, ok); });
+        } else {
+          repli(texte, ok);
+        }
+      });
+    });
+
+    /** Repli pour file:// ou navigateurs anciens */
+    function repli(texte, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = texte;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); cb(); } catch (e) { alert('Copie impossible sur ce navigateur.'); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 5. Coloration syntaxique Java minimale                            */
+  /* ---------------------------------------------------------------- */
+  const MOTS_CLES = ('abstract assert boolean break byte case catch char class const continue default do double else ' +
+    'enum extends final finally float for goto if implements import instanceof int interface long native new ' +
+    'package private protected public return short static strictfp super switch synchronized this throw throws ' +
+    'transient try void volatile while var record yield sealed permits ' +
+    'ALTER AND AS BY CREATE DATABASE DELETE DESC DISTINCT DROP FROM GROUP HAVING IN INNER INSERT INTO ' +
+    'IS JOIN LEFT LIKE LIMIT NOT NULL ON OR ORDER OUTER PRIMARY REFERENCES SELECT SET TABLE UNION UNIQUE ' +
+    'UPDATE USE VALUES WHERE CHECK CONSTRAINT ENGINE AUTO_INCREMENT').split(' ');
+  const TYPES = ('String Integer Double Float Long Boolean Character Object List ArrayList Map HashMap Set HashSet ' +
+    'Optional Connection PreparedStatement Statement ResultSet DriverManager SQLException Exception ' +
+    'JFrame JPanel JButton JLabel JTextField JTextArea JTable JScrollPane JSplitPane JTabbedPane JComboBox ' +
+    'JList JCheckBox JRadioButton ButtonGroup JOptionPane JDialog JFileChooser JProgressBar JSlider JSpinner ' +
+    'BorderLayout FlowLayout GridLayout BoxLayout CardLayout GridBagLayout GridBagConstraints Insets ' +
+    'ActionListener MouseAdapter WindowAdapter SwingWorker Timer Action AbstractAction DefaultTableModel ' +
+    'AbstractTableModel TableRowSorter Graphics Graphics2D Color Font BorderFactory UIManager Properties ' +
+    'LocalDate BigDecimal DefaultListModel Component JComponent Container ' +
+    'CallableStatement DatabaseMetaData ResultSetMetaData Types Date Time Timestamp ServiceLoader ' +
+    'ClassNotFoundException IOException InputStream FileInputStream AbstractAction JMenuItem Frame ' +
+    'ExecutorService Collections Arrays Function Consumer Runnable Thread RuntimeException ' +
+    'ExceptionInInitializerError NoSuchElementException').split(' ');
+
+  const RE_KW   = new RegExp('\\b(' + MOTS_CLES.join('|') + ')\\b', 'g');
+  const RE_TYPE = new RegExp('\\b(' + TYPES.join('|') + ')\\b', 'g');
+
+  /**
+   * Colore une ligne Java déjà échappée en HTML.
+   * Ordre des traitements : chaînes → commentaires → annotations → nombres → types → mots-clés.
+   * Les chaînes passent EN PREMIER : sans cela, les « // » d'une URL JDBC
+   * (« jdbc:mysql://localhost… ») seraient pris pour un commentaire et
+   * colorieraient toute la fin de la ligne.
+   * On travaille sur du texte échappé, en protégeant les portions déjà colorées.
+   */
+  function colorerLigne(texte) {
+    // Sécurité : on échappe d'abord
+    let s = texte.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    const morceaux = [];               // portions déjà traitées, remplacées par des jetons
+    // ⚠️ Le jeton ne doit contenir AUCUN chiffre ni lettre : la passe « nombres »
+    // puis les passes « types » et « mots-clés » travaillent sur le texte du jeton.
+    // Un index numérique serait colorié à son tour, le jeton ne serait plus
+    // reconnu à la restitution, et le fragment de code disparaîtrait silencieusement.
+    // On encode donc l'index dans un caractère de la zone à usage privé.
+    function proteger(html) {
+      morceaux.push(html);
+      return '\u0000' + String.fromCharCode(0xE000 + morceaux.length - 1) + '\u0000';
+    }
+
+    /* Chaînes de caractères (gère les échappements \" ) */
+    s = s.replace(/("(?:\\.|[^"\\])*")/g, function (m) {
+      return proteger('<span class="tok-str">' + m + '</span>');
+    });
+
+    /* Caractères '...' */
+    s = s.replace(/('(?:\\.|[^'\\])')/g, function (m) {
+      return proteger('<span class="tok-str">' + m + '</span>');
+    });
+
+    /* Commentaire de ligne (on s'arrête à la fin de la ligne) */
+    s = s.replace(/(\/\/[^\n]*)/g, function (m) {
+      return proteger('<span class="tok-com">' + m + '</span>');
+    });
+
+    /* Commentaire de bloc, sur une ou plusieurs lignes */
+    s = s.replace(/(\/\*[\s\S]*?\*\/)/g, function (m) {
+      return proteger('<span class="tok-com">' + m + '</span>');
+    });
+
+    /* Annotations */
+    s = s.replace(/(@[A-Za-z_][A-Za-z0-9_]*)/g, function (m) {
+      return proteger('<span class="tok-ann">' + m + '</span>');
+    });
+
+    /* Nombres */
+    s = s.replace(/\b(\d+\.?\d*[fFdDlL]?)\b/g, function (m) {
+      return proteger('<span class="tok-num">' + m + '</span>');
+    });
+
+    /* Types */
+    s = s.replace(RE_TYPE, function (m) {
+      return proteger('<span class="tok-type">' + m + '</span>');
+    });
+
+    /* Mots-clés */
+    s = s.replace(RE_KW, function (m) {
+      return proteger('<span class="tok-kw">' + m + '</span>');
+    });
+
+    /* On restitue les protections (une passe suffit : pas de protection imbriquée) */
+    s = s.replace(/\u0000([\uE000-\uF8FF])\u0000/g, function (_, c) {
+      return morceaux[c.charCodeAt(0) - 0xE000];
+    });
+
+    return s;
+  }
+
+  function initColoration() {
+    $$('.bloc-code pre code').forEach(function (code) {
+      // Le contenu source est dans un <template> ou directement en texte
+      const source = code.textContent.replace(/\t/g, '    ');
+      const lignes = source.split('\n');
+
+      // On retire une éventuelle ligne vide finale
+      if (lignes.length && lignes[lignes.length - 1].trim() === '') lignes.pop();
+
+      code.innerHTML = lignes.map(function (l) {
+        return '<span class="ln">' + (l === '' ? '&nbsp;' : colorerLigne(l)) + '</span>';
+      }).join('');
+      code.parentElement.parentElement.classList.add('avec-num');
+    });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 6. Surlignage des lignes indiquées (data-hl="3,4,5")              */
+  /* ---------------------------------------------------------------- */
+  function initSurlignage() {
+    $$('.bloc-code[data-hl]').forEach(function (bloc) {
+      const cibles = (bloc.dataset.hl || '').split(',').map(function (n) { return parseInt(n, 10); });
+      const lignes = $$('.ln', bloc);
+      cibles.forEach(function (n) {
+        if (lignes[n - 1]) lignes[n - 1].classList.add('hl');
+      });
+    });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 7. Sommaire : surligner la section visible                        */
+  /* ---------------------------------------------------------------- */
+  function initSommaireActif() {
+    const liens = $$('.sommaire a[href^="#"]');
+    if (!liens.length || !('IntersectionObserver' in window)) return;
+
+    const parId = {};
+    liens.forEach(function (a) { parId[a.getAttribute('href').slice(1)] = a; });
+
+    const observateur = new IntersectionObserver(function (entrees) {
+      entrees.forEach(function (e) {
+        if (e.isIntersecting) {
+          liens.forEach(function (a) { a.style.fontWeight = ''; });
+          const a = parId[e.target.id];
+          if (a) a.style.fontWeight = '700';
+        }
+      });
+    }, { rootMargin: '-15% 0px -75% 0px' });
+
+    $$('section[id]').forEach(function (s) { observateur.observe(s); });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 8. Déplier le sommaire au clic sur un lien interne                */
+  /* ---------------------------------------------------------------- */
+  function initSommaireAuto() {
+    // Si l'URL contient une ancre, on ouvre le sommaire pour situer la notion
+    if (window.location.hash) {
+      const som = $('details.sommaire');
+      if (som) som.open = true;
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Démarrage                                                         */
+  /* ---------------------------------------------------------------- */
+  function demarrer() {
+    initColoration();
+    initSurlignage();
+    initCopier();
+    initBarreLecture();
+    initRetourHaut();
+    initDepliables();
+    initSommaireActif();
+    initSommaireAuto();
+
+    if (!stockage.dispo) {
+      const avis = $('[data-avert-stockage]');
+      if (avis) avis.hidden = false;
+    }
+
+    // Exposer les utilitaires aux autres scripts
+    window.EAJ = {
+      stockage: stockage,
+      $: $,
+      $$: $$
+    };
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', demarrer);
+  } else {
+    demarrer();
+  }
+})();
+
+</script>
+<script>
+/* ../assets/js/progression.js (incorporé) */
+/* ==========================================================================
+   progression.js — suivi de lecture et export / import de l'état global
+   Ne suppose JAMAIS localStorage disponible.
+   ========================================================================== */
+
+(function () {
+  'use strict';
+
+  const $  = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+
+  const CLE = 'eaj_progression_v1';
+  const CLE_HISTORIQUE = 'eaj_quiz_historique_v1';
+
+  const DISPO = (function () {
+    try {
+      const k = '__eaj_p__';
+      window.localStorage.setItem(k, '1');
+      window.localStorage.removeItem(k);
+      return true;
+    } catch (e) { return false; }
+  })();
+
+  function lire() {
+    if (!DISPO) return { pages: {} };
+    try {
+      const v = JSON.parse(window.localStorage.getItem(CLE) || 'null');
+      return (v && typeof v === 'object' && v.pages) ? v : { pages: {} };
+    } catch (e) { return { pages: {} }; }
+  }
+
+  function ecrire(obj) {
+    if (!DISPO) return false;
+    try { window.localStorage.setItem(CLE, JSON.stringify(obj)); return true; }
+    catch (e) { return false; }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Marquer la page courante comme lue                                  */
+  /* ------------------------------------------------------------------ */
+  function marquerLue() {
+    const id = document.body.dataset.page;
+    if (!id || !DISPO) return;
+    const p = lire();
+    // On enregistre la première visite ; les visites suivantes ne changent rien
+    if (!p.pages[id]) {
+      p.pages[id] = { vuLe: new Date().toISOString(), visites: 1 };
+    } else {
+      p.pages[id].visites = (p.pages[id].visites || 1) + 1;
+      p.pages[id].derniereVisite = new Date().toISOString();
+    }
+    ecrire(p);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Afficher l'état de progression sur la page d'accueil                */
+  /* ------------------------------------------------------------------ */
+  function peindreEtatIndex() {
+    const cibles = $$('[data-page-id]');
+    if (!cibles.length) return;
+    const p = lire();
+
+    cibles.forEach(function (el) {
+      const id = el.dataset.pageId;
+      const info = p.pages[id];
+      const temoin = $('.temoin', el);
+      if (info && temoin) {
+        temoin.textContent = '●';
+        temoin.style.color = 'var(--vert)';
+        temoin.title = 'Page consultée le ' + new Date(info.vuLe).toLocaleDateString('fr-FR');
+      } else if (temoin) {
+        temoin.textContent = '○';
+        temoin.style.color = 'var(--gris-300)';
+        temoin.title = 'Page non encore consultée';
+      }
+    });
+
+    // Compteur global
+    const compteur = $('#compteur-pages');
+    if (compteur) {
+      const total = cibles.length;
+      const vues = cibles.filter(function (c) { return p.pages[c.dataset.pageId]; }).length;
+      compteur.textContent = vues + ' / ' + total + ' pages consultées';
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Export / import de la progression complète (hors quiz)              */
+  /* ------------------------------------------------------------------ */
+  function exporterTout() {
+    let historique = [];
+    if (DISPO) {
+      try { historique = JSON.parse(window.localStorage.getItem(CLE_HISTORIQUE) || '[]'); } catch (e) { historique = []; }
+    }
+    const donnees = {
+      application: 'ESPACE-APPRENTISSAGE-JAVA',
+      version: 1,
+      exporteLe: new Date().toISOString(),
+      progression: lire(),
+      historiqueQuiz: Array.isArray(historique) ? historique : []
+    };
+    const json = JSON.stringify(donnees, null, 2);
+    const nom = 'progression-java-' + new Date().toISOString().slice(0, 10) + '.json';
+
+    try {
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = nom;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 800);
+      message('Export généré : ' + nom);
+    } catch (e) {
+      const zone = $('#zone-export');
+      if (zone) {
+        zone.hidden = false;
+        const ta = $('#texte-export', zone) || zone.appendChild(document.createElement('textarea'));
+        ta.value = json;
+        ta.style.width = '100%';
+        ta.rows = 10;
+        ta.select();
+        message('Téléchargement indisponible : copiez le texte ci-dessous.');
+      }
+    }
+  }
+
+  function importerTout(fichier) {
+    if (!fichier) return;
+    const fr = new FileReader();
+    fr.onload = function () {
+      let d;
+      try { d = JSON.parse(fr.result); }
+      catch (e) { alert('Fichier illisible : JSON invalide.'); return; }
+
+      if (!d || (!d.progression && !d.historiqueQuiz)) {
+        alert('Ce fichier ne contient ni progression ni historique.');
+        return;
+      }
+
+      const actuels = lire();
+      const nbActuels = Object.keys(actuels.pages || {}).length;
+      const nbNouveaux = d.progression && d.progression.pages ? Object.keys(d.progression.pages).length : 0;
+
+      const question = nbActuels
+        ? 'Vous avez ' + nbActuels + ' page(s) dans votre progression actuelle.\n\n' +
+          'L\'import de ' + nbNouveaux + ' page(s) et de ' +
+          (Array.isArray(d.historiqueQuiz) ? d.historiqueQuiz.length : 0) + ' tentative(s) de quiz\n' +
+          'VA REMPLACER votre progression actuelle.\n\nContinuer ?\n\n' +
+          '(Annuler ne modifie rien.)'
+        : 'Importer ' + nbNouveaux + ' page(s) et ' +
+          (Array.isArray(d.historiqueQuiz) ? d.historiqueQuiz.length : 0) + ' tentative(s) ?';
+
+      if (!confirm(question)) return;
+
+      if (!DISPO) {
+        alert('Import impossible : le stockage du navigateur est indisponible.');
+        return;
+      }
+
+      try {
+        if (d.progression && d.progression.pages) {
+          window.localStorage.setItem(CLE, JSON.stringify({ pages: d.progression.pages }));
+        }
+        if (Array.isArray(d.historiqueQuiz)) {
+          window.localStorage.setItem(CLE_HISTORIQUE, JSON.stringify(d.historiqueQuiz));
+        }
+        message('✓ Import terminé.');
+        peindreEtatIndex();
+      } catch (e) {
+        alert('Import échoué : ' + (e && e.name === 'QuotaExceededError'
+          ? 'le stockage est plein.' : 'erreur d\'écriture dans le stockage.'));
+      }
+    };
+    fr.onerror = function () { alert('Impossible de lire le fichier.'); };
+    fr.readAsText(fichier);
+  }
+
+  function effacerTout() {
+    if (!DISPO) { alert('Stockage indisponible sur ce navigateur.'); return; }
+    if (!confirm('Effacer TOUTE la progression et TOUT l\'historique de quiz enregistrés sur cet appareil ?\n\n' +
+                 'Cette action est irréversible. Exportez d\'abord si vous voulez conserver vos données.')) return;
+    try {
+      window.localStorage.removeItem(CLE);
+      window.localStorage.removeItem(CLE_HISTORIQUE);
+      message('Progression effacée.');
+      peindreEtatIndex();
+    } catch (e) { alert('Effacement impossible.'); }
+  }
+
+  function message(txt) {
+    const z = $('#avis-progression');
+    if (!z) return;
+    z.hidden = false;
+    z.textContent = txt;
+    setTimeout(function () { z.hidden = true; }, 5000);
+  }
+
+  /* ------------------------------------------------------------------ */
+  function init() {
+    if (!DISPO) {
+      const avis = $('[data-avert-stockage]');
+      if (avis) avis.hidden = false;
+    } else {
+      marquerLue();
+    }
+
+    peindreEtatIndex();
+
+    const b1 = $('#btn-export-tout');
+    if (b1) b1.addEventListener('click', exporterTout);
+
+    const b2 = $('#champ-import-tout');
+    if (b2) {
+      b2.addEventListener('change', function () {
+        importerTout(b2.files[0]);
+        b2.value = '';
+      });
+    }
+
+    const b3 = $('#btn-effacer-tout');
+    if (b3) b3.addEventListener('click', effacerTout);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+
+</script>
+</body>
+</html>

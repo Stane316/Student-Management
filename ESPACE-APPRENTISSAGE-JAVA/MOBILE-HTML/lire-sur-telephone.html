@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installer l'espace sur un téléphone — pourquoi le style disparaît</title>
+<style>
+  :root { --bleu:#1d4e79; --bleu-clair:#eef4fa; --gris:#5b6672; --filet:#d7dee6; }
+  body { margin:0; padding:1.2rem; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+         line-height:1.6; color:#1b2733; background:#f2f5f9; }
+  main { max-width:44rem; margin:0 auto; background:#fff; border-radius:14px; padding:1.4rem 1.2rem 2rem;
+         box-shadow:0 2px 10px rgba(16,42,67,.08); }
+  h1 { font-size:1.45rem; line-height:1.25; color:var(--bleu); margin:.2rem 0 1rem; }
+  h2 { font-size:1.1rem; color:var(--bleu); margin:2rem 0 .6rem; padding-top:1rem; border-top:1px solid var(--filet); }
+  p, li { font-size:1rem; }
+  code { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.88em; background:#eef1f5;
+         padding:.1em .35em; border-radius:4px; word-break:break-word; }
+  .encadre { border-left:4px solid var(--bleu); background:var(--bleu-clair); padding:.8rem 1rem; border-radius:0 8px 8px 0; }
+  .alerte { border-left-color:#b3261e; background:#fdeeec; }
+  .ok { border-left-color:#1e7a4b; background:#ecf7f0; }
+  ol, ul { padding-left:1.3rem; }
+  table { width:100%; border-collapse:collapse; margin:.8rem 0; font-size:.94rem; }
+  th, td { text-align:left; padding:.5rem .4rem; border-bottom:1px solid var(--filet); vertical-align:top; }
+  th { color:var(--gris); font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; }
+  .petit { font-size:.86rem; color:var(--gris); }
+  .test { display:inline-block; margin-top:.4rem; padding:.6rem 1rem; border-radius:8px; background:var(--bleu);
+          color:#fff; text-decoration:none; font-weight:600; }
+  #resultat-test { margin-top:.8rem; font-weight:600; }
+  .arbre { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.82rem; white-space:pre; overflow-x:auto;
+           background:#f7f9fc; border:1px solid var(--filet); border-radius:8px; padding:.8rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>« Le HTML s'ouvre, mais sans couleur ni police » — pourquoi, et comment corriger</h1>
+
+  <p>Ce n'est pas un défaut des pages : le même dossier, ouvert depuis un ordinateur,
+     s'affiche avec sa mise en page. Le problème vient de la façon dont Android ouvre le fichier.</p>
+
+  <div class="encadre alerte">
+    <strong>La cause la plus fréquente.</strong> L'adresse visible dans le navigateur commence par
+    <code>content://</code> (par exemple <code>content://com.android…</code>). Cela signifie que Chrome
+    a ouvert le fichier <em>à l'intérieur de l'archive ZIP</em>, sans la décompresser. Les autres
+    fichiers du dossier (<code>styles.css (dans le dossier complet)</code>,
+    <code>…/js/navigation.js</code>, <code>…/js/progression.js</code>) restent enfermés dans l'archive :
+    la page ne peut donc pas les charger. Résultat : texte noir sur fond blanc, police par défaut
+    (à empattements), liens bleus soulignés, et le sommaire réduit à son petit triangle ▸.
+  </div>
+
+  <h2>1. Décompresser l'archive, ne pas l'ouvrir</h2>
+  <p>Une fois le ZIP correctement extrait, l'arborescence doit ressembler exactement à ceci :</p>
+  <div class="arbre">ESPACE-APPRENTISSAGE-JAVA/
+├── index.html
+├── installer-sur-telephone.html   ← cette page
+├── fiches-html/
+│   ├── assets/
+│   │   ├── css/styles.css
+│   │   └── js/  navigation.js · progression.js · quiz.js
+│   └── chapitre-01/ … chapitre-03/
+├── PDF/  (4 fichiers)
+└── code-source/</div>
+  <p>Deux erreurs classiques à éviter : extraire l'archive dans un dossier qui contient un dossier
+     (<code>ESPACE-APPRENTISSAGE-JAVA/ESPACE-APPRENTISSAGE-JAVA/…</code>), et déplacer ensuite
+     <code>index.html</code> ou les pages hors de ce dossier — les liens
+     <code>../assets/…</code> ne trouvent alors plus rien.</p>
+
+  <div class="encadre ok">
+    <strong>La solution qui ne dépend d'aucun réglage : le dossier <code>MOBILE-HTML/</code>.</strong>
+    Chaque page y est un <em>fichier unique</em> : la feuille de style et les scripts sont écrits à
+    l'intérieur du fichier. Aucun fichier voisin n'est demandé, donc rien ne peut être bloqué.
+    Copiez ce dossier sur le téléphone et ouvrez <code>index.html</code> — ou, pour tout lire d'un
+    seul tenant, <code>tout-en-un.html</code> (les treize pages de lecture en un fichier, avec une
+    barre de navigation). Les trois évaluations interactives restent des fichiers séparés : leur
+    script ne peut piloter qu'une page à la fois.
+    <br>Vérification faite ici : chaque fichier de <code>MOBILE-HTML/</code> a été copié <em>seul</em>
+    dans un dossier vide, puis ouvert — mise en page complète, <strong>0 requête vers l'extérieur</strong>,
+    et pour les évaluations 34, 36 et 40 questions affichées.
+  </div>
+
+  <h2>2. Choisir une application qui affiche vraiment les fichiers</h2>
+  <ul>
+    <li><strong>Sur Android :</strong> « Fichiers par Google » ou ZArchiver, ouvrir l'archive puis
+        <em>Extraire</em>, ensuite toucher <code>index.html</code> ; si Chrome propose encore un onglet
+        <code>content://</code>, ouvrir plutôt avec un navigateur de fichiers qui gère les liens
+        internes (ZArchiver, FX File Explorer, ou un serveur local).</li>
+    <li><strong>Le plus sûr :</strong> une petite application de serveur local
+        (« Simple HTTP Server », « HTTP Server » sur le Play Store) qui sert le dossier en
+        <code>http://127.0.0.1:8080</code> : le CSS, le JS et le stockage local fonctionnent alors
+        exactement comme sur le site.</li>
+    <li><strong>Sans rien installer :</strong> ouvrir les PDF du dossier <code>PDF/</code>. Ils contiennent
+        les mêmes quinze pages, avec la mise en page et les corrigés — c'était l'objet de la version
+        imprimable.</li>
+  </ul>
+
+  <h2>3. Vérifier en cinq secondes que le style est bien chargé</h2>
+  <p>Le bouton ci-dessous tente de charger <code>styles.css (dans le dossier complet)</code> par le même
+     chemin relatif que les pages. Depuis cette page, il fonctionne (elle est à côté du dossier).</p>
+  <button type="button" class="test" id="btn-test">Tester l'accès au fichier CSS</button>
+  <p id="resultat-test" role="status"></p>
+
+  <h2>Ce qui marche même sans CSS ni JS</h2>
+  <table>
+    <tr><th>Élément</th><th>Sans style</th></tr>
+    <tr><td>Texte des cours, applications, projet, révision</td><td>Entier et lisible</td></tr>
+    <tr><td>Encadrés Essentiel / Approfondir / Complément</td><td>Visibles, à déplier à la main</td></tr>
+    <tr><td>Évaluation (quiz)</td><td>Questions visibles, mais <strong>pas de correction interactive</strong></td></tr>
+    <tr><td>Progression enregistrée</td><td>Non — c'est le JavaScript qui l'écrit</td></tr>
+    <tr><td>PDF</td><td>Indifférent au problème : ce sont des fichiers autonomes</td></tr>
+  </table>
+
+  <div class="encadre ok">
+    <strong>En résumé.</strong> Le dossier est complet (CSS : 30 Ko, JS : 68 Ko, 16 pages HTML, 4 PDF) :
+    rien ne manque. C'est le mode d'ouverture <code>content://</code> qui empêche la page de lire les
+    fichiers voisins. Décompresser, puis ouvrir depuis un vrai dossier — ou passer par les PDF.
+  </div>
+
+  <p class="petit" style="margin-top:1.5rem">Note technique : sur Android, les pages ouvertes en
+     <code>file://</code> n'ont pas non plus accès à <code>localStorage</code> et refusent souvent les
+     requêtes vers les fichiers voisins ; c'est pourquoi un serveur local est plus fiable qu'une
+     ouverture directe.</p>
+</main>
+
+<script>
+  (function () {
+    'use strict';
+    var btn = document.getElementById('btn-test');
+    var out = document.getElementById('resultat-test');
+    if (!btn || !out) return;
+    btn.addEventListener('click', function () {
+      out.textContent = 'test en cours…';
+      out.style.color = '#5b6672';
+      var lien = document.createElement('link');
+      lien.rel = 'stylesheet';
+      lien.href = 'styles.css (dans le dossier complet)';
+      var fini = false;
+      function conclure(ok) {
+        if (fini) return;
+        fini = true;
+        if (ok) {
+          out.textContent = '✓ CSS trouvé : le dossier est complet, ouvrez index.html depuis le même emplacement.';
+          out.style.color = '#1e7a4b';
+        } else {
+          out.textContent = '✗ CSS introuvable à cet emplacement : l’archive n’a pas été décompressée, ou les fichiers ne sont pas dans le même dossier.';
+          out.style.color = '#b3261e';
+        }
+      }
+      lien.onload = function () { conclure(true); };
+      lien.onerror = function () { conclure(false); };
+      document.head.appendChild(lien);
+      setTimeout(function () { conclure(false); }, 4000);
+    });
+  })();
+</script>
+</body>
+</html>

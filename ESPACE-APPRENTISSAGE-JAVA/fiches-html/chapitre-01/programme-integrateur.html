@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapitre 1 — Programme intégrateur : gestion des étudiants | Espace d'apprentissage Java</title>
+<meta name="description" content="Programme Swing complet, commenté et testé : Formulaire GridBagLayout, JTable avec AbstractTableModel, Menu, CardLayout, panneau dessiné, validation.">
+<link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body data-page="ch1-projet" data-chapitre="1">
+
+<div class="barre-lecture" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="wrap">
+    <span class="badge-chapitre">Chapitre 1 · Swing</span>
+    <p class="fil">Programme intégrateur</p>
+    <h1>Gestion des étudiants</h1>
+    <p class="sous-titre">
+      Un programme Swing complet, fonctionnel et commenté — pas un énoncé.
+      1 035 lignes, 16 classes, compilé sans erreur ni avertissement,
+      18 tests de logique passés.
+    </p>
+  </div>
+</header>
+
+<nav class="nav-chapitre" aria-label="Pages du chapitre 1">
+  <div class="wrap">
+    <a href="cours.html">① Cours</a>
+    <a href="applications.html">② Applications</a>
+    <a href="programme-integrateur.html" aria-current="page">③ Programme</a>
+    <a href="revision.html">④ Révision</a>
+    <a href="evaluation.html">⑤ Évaluation</a>
+  </div>
+</nav>
+
+<main>
+
+<details class="sommaire" id="sommaire">
+  <summary>Sommaire de cette page</summary>
+  <ol>
+    <li><a href="#presentation">Ce que fait ce programme</a></li>
+    <li><a href="#verifications">Ce qui a été vérifié, et ce qui ne l'a pas été</a></li>
+    <li><a href="#execution">Compiler et exécuter</a></li>
+    <li><a href="#structure">La structure des 16 classes</a></li>
+    <li><a href="#lecture">Lecture commentée du code, dans l'ordre</a></li>
+    <li><a href="#choix">Les choix techniques, et leurs alternatives</a></li>
+    <li><a href="#limites">Limites assumées de ce programme</a></li>
+    <li><a href="#ameliorations">Cinq améliorations, classées par difficulté</a></li>
+    <li><a href="#telecharger">Le fichier source complet</a></li>
+  </ol>
+</details>
+
+<section id="presentation">
+  <h2 class="mt-0">Ce que fait ce programme</h2>
+
+  <p>
+    Une fenêtre unique, quatre zones, deux écrans, et toutes les notions du chapitre 1 en action.
+  </p>
+
+  <figure class="diagramme">
+    <div class="schema-defilant"><svg viewBox="0 0 640 380" role="img" aria-label="Schéma de l'interface du programme intégrateur">
+      <g font-family="sans-serif" font-size="10.5">
+        <rect x="10" y="10" width="620" height="360" rx="6" fill="#f2f5f9" stroke="#6b7683" stroke-width="1.6"/>
+
+        <rect x="10" y="10" width="620" height="24" fill="#e2e8ef" stroke="#6b7683"/>
+        <text x="24" y="26" font-weight="700" fill="#16202b">Menu : Fichier (Ajouter · Supprimer · Quitter)   Aide (À propos)</text>
+
+        <rect x="10" y="34" width="620" height="24" fill="#dbeafb" stroke="#6b7683"/>
+        <text x="24" y="50" font-weight="700" fill="#14304d">JToolBar : [Ajouter] [Supprimer]  |  [À propos]</text>
+
+        <rect x="10" y="58" width="620" height="280" fill="none" stroke="#6b7683" stroke-dasharray="3,3"/>
+        <text x="320" y="72" text-anchor="middle" font-size="9" fill="#6b7683">JSplitPane horizontal — barre de séparation ajustable</text>
+
+        <rect x="20" y="80" width="200" height="250" rx="4" fill="#ffffff" stroke="#1e5f9e"/>
+        <text x="30" y="96" font-weight="700" fill="#14304d">Fiche étudiant</text>
+        <text x="30" y="112" font-size="9" fill="#38434f">FormulaireEtudiant</text>
+        <text x="30" y="124" font-size="9" fill="#6b7683">GridBagLayout</text>
+        <g set="labels" font-size="9" fill="#38434f">
+          <text x="32" y="146">Nom :      [____________]</text>
+          <text x="32" y="162">Prénom :   [____________]</text>
+          <text x="32" y="178">Filière :  [ Génie logiciel  ▾ ]</text>
+          <text x="32" y="194">Niveau :   [ Licence 3       ▾ ]</text>
+          <text x="32" y="210">Âge :      [ 20 ]</text>
+          <text x="32" y="226">Sexe :     (•) Masculin  ( ) Féminin</text>
+          <text x="32" y="242">           [ ] Boursier</text>
+        </g>
+        <rect x="32" y="252" width="150" height="20" rx="3" fill="#dbeafb" stroke="#4a9be0"/>
+        <text x="107" y="266" text-anchor="middle" font-size="9" fill="#14304d">Formulaire GridBagLayout</text>
+        <rect x="32" y="290" width="176" height="24" rx="4" fill="#1e5f9e"/>
+        <text x="120" y="306" text-anchor="middle" font-size="9.5" fill="#ffffff" font-weight="700">Enregistrer l'étudiant</text>
+
+        <rect x="230" y="80" width="390" height="250" rx="4" fill="#ffffff" stroke="#1e5f9e"/>
+        <rect x="238" y="86" width="80" height="18" rx="3" fill="#1e5f9e"/>
+        <text x="278" y="99" text-anchor="middle" font-size="9" fill="#fff">Liste</text>
+        <rect x="320" y="86" width="100" height="18" rx="3" fill="#e2e8ef" stroke="#6b7683"/>
+        <text x="370" y="99" text-anchor="middle" font-size="9" fill="#16202b">Statistiques</text>
+        <text x="430" y="99" font-size="8.5" fill="#6b7683">JTabbedPane</text>
+
+        <text x="240" y="122" font-size="9" fill="#38434f">Rechercher : [____________] [Effacer]</text>
+        <rect x="238" y="130" width="374" height="130" fill="#fbfcfe" stroke="#6b7683"/>
+        <rect x="238" y="130" width="374" height="18" fill="#dbeafb" stroke="#6b7683"/>
+        <g font-size="8.5" fill="#14304d" font-weight="700">
+          <text x="244" y="143">Id</text><text x="280" y="143">Nom</text><text x="360" y="143">Prénom</text>
+          <text x="440" y="143">Filière</text><text x="540" y="143">Niveau</text><text x="596" y="143">Âge</text>
+        </g>
+        <g font-size="8.5" fill="#38434f">
+          <text x="244" y="164">1</text><text x="280" y="164">Koffi</text><text x="360" y="164">Ama</text>
+          <text x="440" y="164">Génie logiciel</text><text x="540" y="164">Licence 3</text><text x="596" y="164">21</text>
+          <text x="244" y="180">2</text><text x="280" y="180">Dossou</text><text x="360" y="180">Jean</text>
+          <text x="440" y="180">Génie logiciel</text><text x="540" y="180">Master 1</text><text x="596" y="180">24</text>
+          <text x="244" y="196">3</text><text x="280" y="196">Adjovi</text><text x="360" y="196">Fatou</text>
+          <text x="440" y="196">Systèmes d'info.</text><text x="540" y="196">Licence 2</text><text x="596" y="196">20</text>
+          <text x="244" y="212">4</text><text x="280" y="212">Sossou</text><text x="360" y="212">Kossi</text>
+          <text x="440" y="212">Réseaux</text><text x="540" y="212">Master 2</text><text x="596" y="212">26</text>
+        </g>
+        <rect x="238" y="176" width="374" height="16" fill="#dbeafb" opacity="0.55"/>
+        <text x="240" y="278" font-size="8.5" fill="#6b7683">JTable + TableRowSorter + renderer bleu sur les Master</text>
+        <text x="240" y="296" font-size="8.5" fill="#6b7683">Onglet 2 = PanneauStatistiques dessiné par paintComponent</text>
+        <text x="240" y="314" font-size="8.5" fill="#b4232f">⚠ Après un tri : convertRowIndexToModel avant toute action</text>
+
+        <rect x="10" y="338" width="620" height="22" fill="#e2e8ef" stroke="#6b7683"/>
+        <text x="24" y="353" font-size="9" fill="#16202b">6 étudiant(s) enregistré(s)</text>
+        <text x="616" y="353" font-size="9" fill="#6b7683" text-anchor="end">Chapitre 1 — Swing</text>
+      </g>
+    </svg></div>
+    <figcaption>
+      Reconstitution schématique de l'interface <strong>telle que le code la construit</strong>. Ce schéma
+      n'est pas une capture d'écran : aucune fenêtre n'a pu être affichée lors de la production (voir la
+      section suivante). Il est déduit des layouts, des bordures et des libellés présents dans le code.
+    </figcaption>
+  </figure>
+
+  <h3>Les fonctionnalités</h3>
+  <div class="tableau-defilant">
+    <table>
+      <thead><tr><th>Fonction</th><th>Comment</th><th>Notion du cours</th></tr></thead>
+      <tbody>
+        <tr><td>Ajouter un étudiant</td><td>Formulaire latéral, <em>ou</em> boîte de dialogue modale</td><td>§1.6.6, §1.13.3</td></tr>
+        <tr><td>Supprimer le sélectionné</td><td>Action désactivée tant qu'aucune ligne n'est choisie, puis confirmation</td><td>§1.11.4, §1.12</td></tr>
+        <tr><td>Rechercher</td><td>Filtre en direct sur la frappe, insensible à la casse</td><td>§1.11.4</td></tr>
+        <tr><td>Trier</td><td>Clic sur n'importe quel en-tête de colonne</td><td>§1.11.4</td></tr>
+        <tr><td>Voir la répartition</td><td>Second onglet, histogramme dessiné à la main</td><td>§1.8</td></tr>
+        <tr><td>Valider la saisie</td><td>Message précis, focus sur le premier champ fautif, bordure et texte</td><td>§1.14</td></tr>
+        <tr><td>Quitter</td><td>Confirmation, y compris par la croix de la fenêtre</td><td>§1.4.1 (<code>DO_NOTHING_ON_CLOSE</code>)</td></tr>
+        <tr><td>Raccourcis</td><td><code>Ctrl+N</code> ajouter, <code>Suppr</code> supprimer, <code>Ctrl+F</code> rechercher, <code>Ctrl+Q</code> quitter</td><td>§1.12</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Ce que ce programme n'est pas</span>
+    <p>
+      Il <strong>ne se connecte à aucune base de données</strong>. Les étudiants sont stockés dans une
+      liste en mémoire, perdue à la fermeture. C'est volontaire : JDBC est le sujet du
+      <strong>chapitre 3</strong>, pas du chapitre 1.
+    </p>
+    <p style="margin-top:.5rem">
+      La couche de stockage est cependant <strong>isolée dans une seule classe</strong>
+      (<code>DepotMemoire</code>), précisément pour que le remplacement par un DAO JDBC ne demande de
+      toucher qu'à cet endroit.
+    </p>
+  </div>
+</section>
+
+<section id="verifications">
+  <h2>Ce qui a été vérifié, et ce qui ne l'a pas été</h2>
+
+  <div class="encadre encadre--exemple">
+    <span class="titre-encadre">✅ Vérifié par exécution réelle</span>
+    <div class="tableau-defilant" style="margin:.5rem 0 0">
+      <table>
+        <thead><tr><th>Vérification</th><th>Résultat</th></tr></thead>
+        <tbody>
+          <tr><td>Compilation <code>javac -Xlint:all</code></td><td><strong>0 erreur, 0 avertissement</strong> — 16 fichiers <code>.class</code> produits</td></tr>
+          <tr><td>Tests de la logique métier (18 assertions)</td><td><strong>18 OK / 0 échec</strong></td></tr>
+          <tr><td>Jeu de démonstration</td><td>6 étudiants, 5 niveaux couverts</td></tr>
+          <tr><td>Ajout / suppression</td><td>Identifiants incrémentés correctement ; suppression d'un identifiant inexistant renvoie <code>false</code> sans lever d'exception</td></tr>
+          <tr><td><code>getColumnClass</code> des colonnes Id et Âge</td><td>Renvoie bien <code>Integer.class</code> — c'est ce qui rend le tri numérique correct</td></tr>
+          <tr><td><code>getValueAt</code> renvoie les bons types</td><td><code>Integer</code> pour les colonnes numériques, <code>String</code> pour les autres</td></tr>
+          <tr><td>Cohérence du panneau de statistiques</td><td>La somme des cinq niveaux égale exactement le nombre de lignes</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">⚠️ NON vérifié — et il faut le dire</span>
+    <div class="tableau-defilant" style="margin:.5rem 0 0">
+      <table>
+        <thead><tr><th>Ce qui n'a pas pu être vérifié</th><th>Pourquoi</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>L'apparence de la fenêtre</strong></td>
+            <td>L'environnement de production n'avait <strong>aucun serveur graphique</strong>. Lancer le programme y produit une <code>java.awt.HeadlessException</code> à la création du <code>JFrame</code> — comportement attendu et constaté.</td>
+          </tr>
+          <tr>
+            <td>Le rendu du <code>paintComponent</code></td>
+            <td>Idem : le dessin ne peut pas être observé sans écran. Le code de dessin est relu ligne à ligne, mais son résultat visuel reste à constater.</td>
+          </tr>
+          <tr>
+            <td>L'alignement réel du <code>GridBagLayout</code></td>
+            <td>Les contraintes sont correctes sur le papier ; seul un affichage confirmerait le rendu exact.</td>
+          </tr>
+          <tr>
+            <td>La compilation en Java 17</td>
+            <td>Seul un <strong>JDK 11</strong> était disponible. Le code n'utilise <strong>aucune</strong> syntaxe postérieure à Java 8 (pas de <code>switch</code> à flèches, pas de <code>record</code>, pas de bloc de texte, pas de <code>var</code>) : il doit donc compiler en 17 sans modification. <strong>Mais je ne l'ai pas constaté.</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">Un mot sur la méthode</span>
+    <p>
+      Les tests ont été menés <strong>par réflexion Java</strong>, sur les classes internes non
+      graphiques (<code>DepotMemoire</code>, <code>ModeleEtudiants</code>, <code>Etudiant</code>),
+      sans instancier le moindre composant Swing. C'est ce qui permet de vérifier la logique dans un
+      environnement sans écran — et c'est aussi une bonne habitude : <strong>une logique métier
+      testable sans interface est une logique mieux isolée</strong>.
+    </p>
+  </div>
+</section>
+
+<section id="execution">
+  <h2>Compiler et exécuter</h2>
+
+  <h3>Sous Windows (cmd)</h3>
+  <div class="bloc-code" data-lang="text" data-origine="page">
+    <div class="entete-code">
+      <span class="nom-fichier">Invite de commandes</span>
+      <button type="button" class="btn-copier">Copier</button>
+    </div>
+<pre><code>REM 1. Se placer dans le dossier contenant le fichier .java
+cd C:\chemin\vers\chap01
+
+REM 2. Compiler (l'encodage est indispensable : le fichier contient des accents)
+javac -encoding UTF-8 -d build GestionEtudiantsSwing.java
+
+REM 3. Exécuter
+java -cp build espace.chap01.GestionEtudiantsSwing</code></pre>
+  </div>
+
+  <h3>Sous Linux / macOS</h3>
+  <div class="bloc-code" data-lang="text" data-origine="page">
+    <div class="entete-code">
+      <span class="nom-fichier">Terminal</span>
+      <button type="button" class="btn-copier">Copier</button>
+    </div>
+<pre><code>javac -encoding UTF-8 -d build GestionEtudiantsSwing.java
+java -cp build espace.chap01.GestionEtudiantsSwing</code></pre>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">⚠️ N'oubliez pas <code>-encoding UTF-8</code></span>
+    <p>
+      Le fichier contient des accents dans les commentaires et dans les chaînes affichées. Sans cette
+      option, <code>javac</code> utilise l'encodage par défaut du système — souvent
+      <code>windows-1252</code> sous Windows — et signale des <strong>erreurs
+      « unmappable character »</strong>.
+    </p>
+    <p style="margin-top:.5rem">
+      C'est exactement l'erreur rencontrée pendant la mise au point de ce programme, avec un JDK dont
+      l'encodage par défaut était <code>US-ASCII</code>. La correction est bien
+      <code>-encoding UTF-8</code>.
+    </p>
+  </div>
+
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">Avec un IDE</span>
+    <ul style="margin:.3rem 0 0">
+      <li><strong>NetBeans</strong> : « Nouveau projet → Application Java », puis copiez le fichier dans le paquetage <code>espace.chap01</code>. L'encodage UTF-8 est le défaut.</li>
+      <li><strong>Eclipse</strong> : vérifiez <em>Window → Preferences → General → Workspace → Text file encoding = UTF-8</em>.</li>
+      <li><strong>IntelliJ IDEA</strong> : <em>File → Settings → Editor → File Encodings = UTF-8</em>.</li>
+    </ul>
+    <p style="margin-top:.5rem">
+      Le fichier déclare <code>package espace.chap01;</code> : il doit donc être placé dans un dossier
+      <code>espace/chap01/</code>, ou l'IDE le fera pour vous à l'import.
+    </p>
+  </div>
+</section>
+
+<section id="structure">
+  <h2>La structure des 16 classes</h2>
+
+  <p>
+    Le programme tient dans <strong>un seul fichier source</strong>, ce qui facilite la copie et la
+    compilation. Les classes internes sont toutes <code>static final</code> et déclarées dans l'ordre
+    de lecture : des données vers l'interface.
+  </p>
+
+  <div class="tableau-defilant">
+    <table>
+      <caption>Les 16 fichiers <code>.class</code> produits et leur rôle</caption>
+      <thead><tr><th>Classe</th><th>Lignes</th><th>Rôle</th><th>Section du cours</th></tr></thead>
+      <tbody>
+        <tr><td><code>GestionEtudiantsSwing</code></td><td>51-86</td><td>Point d'entrée : Look and Feel puis <code>invokeLater</code></td><td>§1.4, §1.7.2</td></tr>
+        <tr><td><code>Etudiant</code></td><td>93-123</td><td>Objet métier immuable</td><td>—</td></tr>
+        <tr><td><strong><code>ModeleEtudiants</code></strong></td><td>137-203</td><td>Modèle de table sur mesure</td><td>§1.11.2</td></tr>
+        <tr><td><code>DepotMemoire</code></td><td>214-242</td><td>Stockage en mémoire, isolé pour être remplacé par JDBC</td><td>—</td></tr>
+        <tr><td><strong><code>PanneauStatistiques</code></strong></td><td>259-350</td><td>Histogramme dessiné avec <code>paintComponent</code></td><td>§1.8</td></tr>
+        <tr><td><strong><code>FormulaireEtudiant</code></strong></td><td>363-551</td><td>Formulaire <code>GridBagLayout</code> + validation</td><td>§1.6.6, §1.14</td></tr>
+        <tr><td><strong><code>FenetrePrincipale</code></strong></td><td>558-918</td><td>Assemblage : menus, toolbar, split, onglets, table</td><td>§1.4, §1.5, §1.12</td></tr>
+        <tr><td><code>FenetrePrincipale.GestionFermeture</code></td><td>912-917</td><td>Écouteur de fermeture</td><td>§1.4.1</td></tr>
+        <tr><td><strong><code>DialogueAjout</code></strong></td><td>931-1029</td><td>Boîte de dialogue modale personnalisée</td><td>§1.13.3</td></tr>
+        <tr><td colspan="4" style="font-size:.82rem;color:#6b7683">+ 7 classes anonymes générées par les <code>Action</code>, les écouteurs et le renderer</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <figure class="diagramme">
+    <div class="schema-defilant"><svg viewBox="0 0 600 300" role="img" aria-label="Dépendances entre les classes du programme">
+      <defs>
+        <marker id="flp" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="#6b7683"/>
+        </marker>
+      </defs>
+      <g font-family="sans-serif" font-size="9.5" text-anchor="middle">
+        <rect x="210" y="8" width="180" height="34" rx="6" fill="#14304d"/>
+        <text x="300" y="30" fill="#fff" font-weight="700" font-size="11">FenetrePrincipale</text>
+
+        <rect x="20" y="90" width="140" height="40" rx="5" fill="#e6f6ef" stroke="#127a52"/>
+        <text x="90" y="108" fill="#0d4d33" font-weight="700">ModeleEtudiants</text>
+        <text x="90" y="122" font-size="8.5" fill="#38434f">AbstractTableModel</text>
+
+        <rect x="180" y="90" width="130" height="40" rx="5" fill="#e6f6ef" stroke="#127a52"/>
+        <text x="245" y="108" fill="#0d4d33" font-weight="700">DepotMemoire</text>
+        <text x="245" y="122" font-size="8.5" fill="#38434f">List en mémoire</text>
+
+        <rect x="330" y="90" width="140" height="40" rx="5" fill="#dbeafb" stroke="#1e5f9e"/>
+        <text x="400" y="108" fill="#14304d" font-weight="700">FormulaireEtudiant</text>
+        <text x="400" y="122" font-size="8.5" fill="#38434f">GridBagLayout</text>
+
+        <rect x="490" y="90" width="100" height="40" rx="5" fill="#dbeafb" stroke="#1e5f9e"/>
+        <text x="540" y="108" fill="#14304d" font-weight="700">Panneau-</text>
+        <text x="540" y="122" fill="#14304d" font-weight="700">Statistiques</text>
+
+        <rect x="180" y="190" width="130" height="40" rx="5" fill="#f1ecfb" stroke="#5b3a9e"/>
+        <text x="245" y="208" fill="#3f2775" font-weight="700">DialogueAjout</text>
+        <text x="245" y="222" font-size="8.5" fill="#38434f">JDialog modale</text>
+
+        <rect x="340" y="190" width="130" height="40" rx="5" fill="#fdf1e0" stroke="#a55a00"/>
+        <text x="405" y="208" fill="#7a4200" font-weight="700">Etudiant</text>
+        <text x="405" y="222" font-size="8.5" fill="#38434f">immuable</text>
+
+        <line x1="270" y1="42" x2="110" y2="88" stroke="#6b7683" stroke-width="1.3" marker-end="url(#flp)"/>
+        <line x1="285" y1="42" x2="248" y2="88" stroke="#6b7683" stroke-width="1.3" marker-end="url(#flp)"/>
+        <line x1="330" y1="42" x2="396" y2="88" stroke="#6b7683" stroke-width="1.3" marker-end="url(#flp)"/>
+        <line x1="360" y1="42" x2="520" y2="88" stroke="#6b7683" stroke-width="1.3" marker-end="url(#flp)"/>
+        <line x1="250" y1="42" x2="246" y2="188" stroke="#6b7683" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#flp)"/>
+
+        <line x1="130" y1="130" x2="380" y2="196" stroke="#6b7683" stroke-width="1.2" marker-end="url(#flp)"/>
+        <line x1="310" y1="112" x2="338" y2="188" stroke="#6b7683" stroke-width="1.2" marker-end="url(#flp)"/>
+        <line x1="90" y1="132" x2="238" y2="188" stroke="#6b7683" stroke-width="1.2" marker-end="url(#flp)"/>
+
+        <text x="300" y="268" font-size="9" fill="#6b7683">FenetrePrincipale détient un ModeleEtudiants, un DepotMemoire et deux panneaux.</text>
+        <text x="300" y="283" font-size="9" fill="#6b7683">Le modèle ne connaît ni la fenêtre ni le dépôt : il porte les données, c'est tout.</text>
+      </g>
+    </svg></div>
+    <figcaption>
+      Les dépendances vont dans un seul sens : l'interface connaît le modèle et le dépôt ; l'inverse
+      n'est jamais vrai. C'est la séparation du §1.3.3 rendue vérifiable dans le code.
+    </figcaption>
+  </figure>
+
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">Pourquoi tout dans un seul fichier ?</span>
+    <p>
+      Pour que vous puissiez le copier et le compiler en une commande, sans arborescence de paquetages à
+      reconstituer. Ce n'est <strong>pas</strong> la structure recommandée pour un projet réel : dans un
+      vrai projet, chaque classe aurait son fichier.
+    </p>
+    <p style="margin-top:.5rem">
+      Quand vous passerez à vos propres TP, séparez : <code>Etudiant.java</code>,
+      <code>ModeleEtudiants.java</code>, <code>FenetrePrincipale.java</code>…
+    </p>
+  </div>
+</section>
+
+<section id="lecture">
+  <h2>Lecture commentée du code, dans l'ordre</h2>
+  <p>
+    Les extraits ci-dessous sont <strong>copiés mécaniquement</strong> du fichier source, avec leur
+    numéro de ligne d'origine. Vous pouvez donc les recouper avec le fichier complet en fin de page.
+  </p>
+
+  <h3>1. Le point d'entrée — deux précautions avant tout</h3>
+<div class="bloc-code" data-lang="java" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionEtudiantsSwing.java — lignes 75 à 86</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>    public static void main(String[] args) {
+        // Look and Feel système AVANT la création du moindre composant (§1.7.2)
+        try {
+            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+        } catch (ClassNotFoundException | InstantiationException
+                 | IllegalAccessException | UnsupportedLookAndFeelException e) {
+            // On garde le Look and Feel par défaut : l'application reste utilisable.
+            System.err.println("Look and Feel système indisponible, on garde le défaut : " + e.getMessage());
+        }
+
+        SwingUtilities.invokeLater(() -&gt; new FenetrePrincipale().setVisible(true));
+    }</code></pre>
+</div>
+  <div class="legende-code" style="margin-top:-1.2rem">
+    <ol>
+      <li><strong>Le Look and Feel est installé avant toute création de composant</strong> (§1.7.2). C'est la règle d'ordre : les composants choisissent leur dessinateur à la construction.</li>
+      <li><strong>Le <code>catch</code> multi-exceptions est obligatoire</strong> : <code>setLookAndFeel</code> déclare quatre exceptions vérifiées. Un <code>catch (Exception e)</code> passerait aussi, mais nommer les types documente le code.</li>
+      <li><strong>L'échec n'empêche pas de démarrer</strong> : on signale sur la sortie d'erreur et on continue avec le Look and Feel par défaut. Une application ne doit pas refuser de se lancer pour une question d'apparence.</li>
+      <li><strong><code>invokeLater</code></strong> planifie la création de la fenêtre sur l'EDT (§1.4.2). <code>main</code> rend la main immédiatement.</li>
+    </ol>
+  </div>
+
+  <h3>2. L'objet métier — immuable, et lisible partout</h3>
+<div class="bloc-code" data-lang="java" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionEtudiantsSwing.java — lignes 93 à 123</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>    static final class Etudiant {
+
+        private final int id;
+        private final String nom;
+        private final String prenom;
+        private final String filiere;
+        private final String niveau;
+        private final int age;
+
+        Etudiant(int id, String nom, String prenom, String filiere, String niveau, int age) {
+            this.id = id;
+            this.nom = nom;
+            this.prenom = prenom;
+            this.filiere = filiere;
+            this.niveau = niveau;
+            this.age = age;
+        }
+
+        int getId()        { return id; }
+        String getNom()    { return nom; }
+        String getPrenom() { return prenom; }
+        String getFiliere(){ return filiere; }
+        String getNiveau() { return niveau; }
+        int getAge()       { return age; }
+
+        /** Utilisé par les listes et les messages d'erreur (§1.10.2). */
+        @Override
+        public String toString() {
+            return prenom + " " + nom.toUpperCase() + " — " + niveau;
+        }
+    }</code></pre>
+</div>
+  <div class="legende-code" style="margin-top:-1.2rem">
+    <ol>
+      <li><strong>Tous les champs sont <code>final</code></strong> et il n'y a aucun setter. Un étudiant ne change pas : pour le modifier, on en crée un autre. Cela supprime toute une catégorie de bugs.</li>
+      <li><strong><code>id</code> est attribué par le dépôt</strong>, pas par l'objet : c'est la responsabilité du stockage, comme le fera un <code>AUTO_INCREMENT</code> en base.</li>
+      <li><strong><code>toString()</code> est redéfini</strong> (§1.10.2). Sans lui, un étudiant dans un message de confirmation afficherait <code>Etudiant@1b6d3586</code>. C'est le seul endroit où une liste affiche des objets bruts — et le programme l'utilise à chaque ajout et suppression.</li>
+    </ol>
+  </div>
+
+  <h3>3. Le modèle de table — le cœur du §1.11.2</h3>
+<div class="bloc-code" data-lang="java" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionEtudiantsSwing.java — lignes 137 à 203</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>    static final class ModeleEtudiants extends AbstractTableModel {
+
+        private static final long serialVersionUID = 1L;
+
+        private static final String[] COLONNES =
+                { "Id", "Nom", "Prénom", "Filière", "Niveau", "Âge" };
+
+        private final java.util.List&lt;Etudiant&gt; etudiants = new java.util.ArrayList&lt;&gt;();
+
+        @Override public int getRowCount()    { return etudiants.size(); }
+        @Override public int getColumnCount() { return COLONNES.length; }
+        @Override public String getColumnName(int colonne) { return COLONNES[colonne]; }
+
+        /**
+         * LE point qui rend le tri correct. Sans cette méthode, tout serait
+         * comparé comme du texte : « 10 » se classerait avant « 9 ».
+         */
+        @Override
+        public Class&lt;?&gt; getColumnClass(int colonne) {
+            return colonne == 0 || colonne == 5 ? Integer.class : String.class;
+        }
+
+        /** Aucune cellule n'est modifiable directement au double-clic. */
+        @Override
+        public boolean isCellEditable(int ligne, int colonne) {
+            return false;
+        }
+
+        @Override
+        public Object getValueAt(int ligne, int colonne) {
+            Etudiant e = etudiants.get(ligne);
+            switch (colonne) {
+                case 0:  return Integer.valueOf(e.getId());
+                case 1:  return e.getNom();
+                case 2:  return e.getPrenom();
+                case 3:  return e.getFiliere();
+                case 4:  return e.getNiveau();
+                case 5:  return Integer.valueOf(e.getAge());
+                default: return null;
+            }
+        }
+
+        /* ---- Opérations de données : elles notifient TOUJOURS la vue ---- */
+
+        void remplacerTout(java.util.List&lt;Etudiant&gt; nouvelles) {
+            etudiants.clear();
+            etudiants.addAll(nouvelles);
+            fireTableDataChanged();
+        }
+
+        Etudiant getEtudiant(int ligneModele) {
+            return etudiants.get(ligneModele);
+        }
+
+        int taille() {
+            return etudiants.size();
+        }
+
+        /** Répartition par niveau, pour le panneau de statistiques (§1.8). */
+        int compterNiveau(String niveau) {
+            int n = 0;
+            for (Etudiant e : etudiants) {
+                if (niveau.equals(e.getNiveau())) n++;
+            }
+            return n;
+        }
+    }</code></pre>
+</div>
+  <div class="legende-code" style="margin-top:-1.2rem">
+    <ol>
+      <li><strong><code>getRowCount</code>, <code>getColumnCount</code>, <code>getValueAt</code></strong> sont les trois méthodes abstraites. Sans elles, la classe ne compile pas.</li>
+      <li><strong><code>getColumnClass</code></strong> est la méthode qui rend le tri correct. Sans elle, tout est comparé comme du texte et « 100 » se classe avant « 9 ». <strong>Le programme renvoie <code>Integer.class</code> pour l'id et l'âge</strong>, <code>String.class</code> pour le reste.</li>
+      <li><strong><code>isCellEditable</code> renvoie <code>false</code></strong> : le double-clic n'ouvre aucun éditeur. Un tableau qui affiche des données venues d'un stockage ne doit pas être éditable par accident.</li>
+      <li><strong><code>remplacerTout</code> appelle <code>fireTableDataChanged()</code></strong>. C'est la ligne à ne jamais oublier : sans elle, les données changent et la table n'affiche rien de neuf, <strong>sans aucune erreur</strong>.</li>
+      <li><strong><code>getEtudiant(ligneModele)</code></strong> existe pour que la fenêtre récupère l'<em>objet</em> et non un indice. C'est ce qui rend la suppression fiable.</li>
+      <li><strong><code>compterNiveau</code></strong> sert au panneau de statistiques : le modèle alimente aussi le dessin. Une donnée, plusieurs vues (§1.3.3).</li>
+    </ol>
+  </div>
+
+  <h3>4. Le dépôt en mémoire — la seule classe à remplacer pour JDBC</h3>
+<div class="bloc-code" data-lang="java" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">GestionEtudiantsSwing.java — lignes 214 à 242</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>    static final class DepotMemoire {
+
+        private final java.util.List&lt;Etudiant&gt; donnees = new java.util.ArrayList&lt;&gt;();
+        private int prochainId = 1;
+
+        DepotMemoire() {
+            // Jeu de démonstration : des valeurs fictives, jamais de données réelles
+            ajouter("Koffi", "Ama", "Génie logiciel", "Licence 3", 21);
+            ajouter("Dossou", "Jean", "Génie logiciel", "Master 1", 24);
+            ajouter("Adjovi", "Fatou", "Systèmes d'information", "Licence 2", 20);
+            ajouter("Sossou", "Kossi", "Réseaux et télécoms", "Master 2", 26);
+            ajouter("Hounkpe", "Akouavi", "Systèmes d'information", "Licence 1", 18);
+            ajouter("Agbeko", "Yao", "Réseaux et télécoms", "Licence 3", 22);
+        }
+
+        java.util.List&lt;Etudiant&gt; listerTous() {
+            return new java.util.ArrayList&lt;&gt;(donnees);
+        }
+
+        Etudiant ajouter(String nom, String prenom, String filiere, String niveau, int age) {
+            Etudiant e = new Etudiant(prochainId++, nom, prenom, filiere, niveau, age);
+            donnees.add(e);
+            return e;
+        }
+
+        boolean supprimer(int id) {
+            return donnees.removeIf(e -&gt; e.getId() == id);
+        }
+    }</code></pre>
+</div>
+  <div class="legende-code" style="margin-top:-1.2rem">
+    <ol>
+      <li><strong><code>listerTous</code> renvoie une <em>copie</em></strong> de la liste. Si elle renvoyait la liste interne, un appelant pourrait la modifier directement et faire diverger le modèle de la table.</li>
+      <li><strong><code>supprimer</code> renvoie un booléen</strong> : l'appelant sait si quelque chose a été supprimé. Une méthode qui ne renvoie rien obligerait à le deviner.</li>
+      <li><strong>Les données de démonstration sont fictives</strong> et les commentaires le disent. Il n'y a aucun identifiant réel, conformément à la règle pédagogique.</li>
+      <li><strong>C'est ici et nulle part ailleurs qu'interviendra JDBC.</strong> Au chapitre 3, cette classe deviendra un DAO, et <code>FenetrePrincipale</code> n'aura presque pas à changer — hors la gestion des erreurs SQL.</li>
+    </ol>
+  </div>
+  <h3>5. Le panneau de statistiques — dessin avec <code>paintComponent</code></h3>
+<div class="bloc-code" data-hl="7,8,34,35,36" data-lang="java" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">PanneauStatistiques.paintComponent — lignes 289 à 349</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>        protected void paintComponent(Graphics g) {
+            // OBLIGATOIRE en premier : efface le fond et évite l'accumulation
+            super.paintComponent(g);
+
+            Graphics2D g2 = (Graphics2D) g;
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                                RenderingHints.VALUE_ANTIALIAS_ON);
+
+            int largeur = getWidth();
+            int hauteur = getHeight();
+
+            int margeG = 46, margeD = 16, margeHaut = 34, margeBas = 30;
+            int zoneL = largeur - margeG - margeD;
+            int zoneH = hauteur - margeHaut - margeBas;
+
+            // Titre
+            g2.setFont(getFont().deriveFont(Font.BOLD, 13f));
+            g2.setColor(new Color(0x14, 0x30, 0x4D));
+            g2.drawString("Répartition par niveau", margeG, 20);
+
+            if (zoneL &lt;= 0 || zoneH &lt;= 0) {
+                return;   // fenêtre trop petite : on ne dessine pas
+            }
+
+            int maxi = 1;
+            for (String n : NIVEAUX) {
+                maxi = Math.max(maxi, modele.compterNiveau(n));
+            }
+
+            // Axes : ligne de base et ligne verticale
+            g2.setColor(new Color(0xC9, 0xD2, 0xDC));
+            g2.drawLine(margeG, margeHaut + zoneH, margeG + zoneL, margeHaut + zoneH);
+            g2.drawLine(margeG, margeHaut, margeG, margeHaut + zoneH);
+
+            int n = NIVEAUX.length;
+            int largeurBarre = Math.max(6, (int) (zoneL * 0.55 / n));
+            int ecart = Math.max(2, (zoneL - largeurBarre * n) / (n + 1));
+
+            g2.setFont(getFont().deriveFont(Font.PLAIN, 10f));
+            FontMetrics fm = g2.getFontMetrics();
+
+            for (int i = 0; i &lt; n; i++) {
+                int valeur = modele.compterNiveau(NIVEAUX[i]);
+                int h = (int) ((double) valeur / maxi * (zoneH - 16));
+                int x = margeG + ecart + i * (largeurBarre + ecart);
+                int y = margeHaut + zoneH - h;
+
+                g2.setColor(COULEURS[i]);
+                g2.fillRect(x, y, largeurBarre, h);
+
+                // Valeur au-dessus de la barre
+                String val = String.valueOf(valeur);
+                g2.setColor(new Color(0x16, 0x20, 0x2B));
+                g2.drawString(val, x + (largeurBarre - fm.stringWidth(val)) / 2, y - 4);
+
+                // Étiquette sous l'axe, abrégée pour tenir en largeur
+                String etiq = NIVEAUX[i].replace("Licence", "L").replace("Master", "M");
+                g2.drawString(etiq, x + (largeurBarre - fm.stringWidth(etiq)) / 2,
+                              margeHaut + zoneH + 14);
+            }
+        }</code></pre>
+</div>
+  <div class="legende-code" style="margin-top:-1.2rem">
+    <ol>
+      <li><strong><code>super.paintComponent(g)</code> en première instruction</strong>. Sans lui, l'ancien dessin n'est pas effacé : les barres s'empilent à chaque repeint.</li>
+      <li><strong><code>setRenderingHint(...ANTIALIASING, ...ON)</code></strong> : sans lissage, les bords des rectangles pleins restent nets mais les textes et les traits apparaissent en escalier.</li>
+      <li><strong>Le cast en <code>Graphics2D</code></strong> est sûr : depuis Java 2, Swing fournit toujours un <code>Graphics2D</code>. Le cast donne accès à l'API avancée.</li>
+      <li><strong><code>getWidth()</code> / <code>getHeight()</code></strong> : la taille <em>réelle</em>. C'est ce qui rend le dessin adaptatif, contrairement à des constantes.</li>
+      <li><strong>Le retour anticipé</strong> si la zone est trop petite évite des hauteurs négatives et un dessin aberrant quand la fenêtre est réduite.</li>
+      <li><strong>L'échelle</strong> : <code>maxi</code> est calculé à chaque peinture à partir des données. La plus grande barre occupe toute la hauteur disponible — le graphique reste lisible quel que soit l'effectif.</li>
+      <li><strong><code>y = ... + zoneH - h</code></strong> : l'axe Y descend, donc on part du bas de la zone et on remonte de la hauteur de la barre. C'est le calcul qui piège le plus souvent.</li>
+      <li><strong><code>drawString(val, ...)</code> avec <code>y - 4</code></strong> : le <code>y</code> de <code>drawString</code> est la <em>ligne de base</em>, pas le haut du texte. D'où le décalage vers le haut.</li>
+    </ol>
+  </div>
+
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">Ce que ce code fait mieux que l'exemple du support</span>
+    <p>
+      Le support (diapos 34-35) déclare ses tableaux de couleurs et de hauteurs <strong>en variables
+      locales dans <code>paintComponent</code></strong>, donc recréés à chaque cycle de peinture. Ici,
+      les libellés et les couleurs sont des <strong>champs <code>static final</code></strong>, et les
+      effectifs sont lus dans le modèle.
+    </p>
+    <p style="margin-top:.5rem">
+      Conséquence : <code>paintComponent</code> ne fait plus que <em>peindre</em>. C'est conforme au
+      principe du §1.3.3 — les données vivent dans le modèle, la méthode de rendu se contente de les
+      dessiner.
+    </p>
+  </div>
+
+  <h3>6. Le formulaire — la fabrique de contraintes qui supprime un piège</h3>
+<div class="bloc-code" data-hl="5" data-lang="java" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">FormulaireEtudiant.ajouter() — lignes 444 à 456</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>        private void ajouter(Component composant, int x, int y,
+                             double weightx, int fill, int anchor) {
+            GridBagConstraints c = new GridBagConstraints();
+            c.gridx = x;
+            c.gridy = y;
+            c.weightx = weightx;
+            c.weighty = 0;
+            c.gridwidth = 1;
+            c.fill = fill;
+            c.anchor = anchor;
+            c.insets = new Insets(4, 4, 4, 4);
+            add(composant, c);
+        }</code></pre>
+</div>
+  <div class="legende-code" style="margin-top:-1.2rem">
+    <ol>
+      <li><strong><code>new GridBagConstraints()</code> à chaque appel.</strong> C'est toute l'idée : l'objet est neuf, donc aucune valeur ne peut « fuiter » vers le composant suivant.</li>
+      <li><strong>Le piège évité.</strong> Avec un objet partagé, changer <code>weightx</code> pour un champ puis oublier de le remettre à <code>0</code> pour le libellé suivant fait <em>étirer le libellé</em>. C'est le défaut n°1 de l'exercice 5.</li>
+      <li><strong>Les valeurs sont obligatoires</strong>, y compris <code>weightx = 0</code>. Impossible d'oublier un paramètre : le compilateur le refuse.</li>
+    </ol>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">Un détail à connaître : <code>gridwidth</code></span>
+    <p>
+      Le message d'erreur du formulaire occupe la largeur des deux colonnes. Il est ajouté avec
+      <code>c.gridwidth = 2</code>, et non par la fabrique qui ne gère qu'une colonne. Le code
+      construit donc l'objet <code>GridBagConstraints</code> à la main pour ce seul composant.
+    </p>
+    <p style="margin-top:.5rem">
+      C'est une exception assumée : on garde la fabrique pour les cas simples et on repasse à la
+      construction manuelle quand une contrainte particulière l'exige. L'important est que
+      <strong>l'exception soit visible</strong> et non dissimulée au milieu d'une série.
+    </p>
+  </div>
+
+  <h3>7. La validation — les trois règles du cours appliquées</h3>
+<div class="bloc-code" data-hl="83,84,85" data-lang="text" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">FormulaireEtudiant.valider() — lignes 466 à 512</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>        boolean valider() {
+            marquer(champNom, false);
+            marquer(champPrenom, false);
+            marquer(champFiliere, false);
+            marquer(champNiveau, false);
+
+            java.util.List&lt;JComponent&gt; fautifs = new java.util.ArrayList&lt;&gt;();
+            StringBuilder messages = new StringBuilder();
+
+            String nom = champNom.getText().trim();
+            if (nom.length() &lt; 2) {
+                marquer(champNom, true);
+                fautifs.add(champNom);
+                ajouterMessage(messages, "Le nom doit contenir au moins 2 caractères.");
+            }
+
+            String prenom = champPrenom.getText().trim();
+            if (prenom.length() &lt; 2) {
+                marquer(champPrenom, true);
+                fautifs.add(champPrenom);
+                ajouterMessage(messages, "Le prénom doit contenir au moins 2 caractères.");
+            }
+
+            if (champFiliere.getSelectedIndex() &lt;= 0) {
+                marquer(champFiliere, true);
+                fautifs.add(champFiliere);
+                ajouterMessage(messages, "Choisissez une filière dans la liste.");
+            }
+
+            if (champNiveau.getSelectedIndex() &lt;= 0) {
+                marquer(champNiveau, true);
+                fautifs.add(champNiveau);
+                ajouterMessage(messages, "Choisissez un niveau dans la liste.");
+            }
+
+            if (fautifs.isEmpty()) {
+                messageErreur.setText(" ");
+                return true;
+            }
+
+            messageErreur.setText("&lt;html&gt;" + messages + "&lt;/html&gt;");
+
+            // Focus sur le PREMIER champ fautif, dans l'ordre de lecture
+            JComponent premier = fautifs.get(0);
+            SwingUtilities.invokeLater(premier::requestFocusInWindow);
+            return false;
+        }</code></pre>
+</div>
+  <div class="legende-code" style="margin-top:-1.2rem">
+    <ol>
+      <li><strong>Les bordures sont d'abord remises à l'état normal</strong> (les quatre <code>marquer(..., false)</code> du début). C'est ce qui garantit qu'un champ corrigé cesse d'être rouge.</li>
+      <li><strong>Tous les champs sont testés</strong>, pas seulement le premier : l'utilisateur voit l'ensemble des problèmes d'un coup.</li>
+      <li><strong>Les messages sont précis</strong> et indiquent ce qui est attendu : « au moins 2 caractères », « choisissez une filière dans la liste ».</li>
+      <li><strong>Les deux listes déroulantes sont testées sur <code>getSelectedIndex() &lt;= 0</code></strong> : l'indice 0 est la valeur vide de la liste, donc « rien de choisi ».</li>
+      <li><strong>Le focus est planifié</strong> par <code>invokeLater</code> sur le <em>premier</em> champ fautif. Le planifier rend le déplacement fiable, même si le formulaire vient d'être redessiné.</li>
+      <li><strong>La bordure d'erreur est composée</strong> (<code>createCompoundBorder</code>) avec une bordure vide : le trait rouge ne colle pas au texte.</li>
+    </ol>
+  </div>
+
+  <div class="encadre encadre--exemple">
+    <span class="titre-encadre">Les trois règles du support, une par une</span>
+    <div class="tableau-defilant" style="margin:.5rem 0 0">
+      <table>
+        <thead><tr><th>Règle (§1.14)</th><th>Où, dans ce code</th></tr></thead>
+        <tbody>
+          <tr><td>Message <strong>précis</strong></td><td><code>ajouterMessage(messages, "Le nom doit contenir au moins 2 caractères.")</code> — un message par problème.</td></tr>
+          <tr><td><code>requestFocusInWindow()</code></td><td><code>SwingUtilities.invokeLater(premier::requestFocusInWindow)</code></td></tr>
+          <tr><td>Bordure rouge <strong>et</strong> texte</td><td><code>BORDURE_ERREUR</code> + le <code>JLabel messageErreur</code> en HTML, en rouge</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3>8. La fenêtre principale — l'assemblage</h3>
+  <p>
+    C'est la classe la plus longue (361 lignes). Voici les trois endroits qui méritent une lecture
+    attentive.
+  </p>
+
+  <h4>8.a La suppression : la conversion indispensable</h4>
+<div class="bloc-code" data-hl="12,13,14" data-lang="java" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">FenetrePrincipale.supprimerSelection() — lignes 871 à 898</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>        private void supprimerSelection() {
+            int ligneVue = table.getSelectedRow();
+            if (ligneVue == -1) {
+                JOptionPane.showMessageDialog(this,
+                        "Sélectionnez d'abord une ligne dans le tableau.",
+                        "Aucune sélection", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            // ⭐ LA CONVERSION INDISPENSABLE (§1.11.4) : le tri est actif
+            int ligneModele = table.convertRowIndexToModel(ligneVue);
+            Etudiant cible = modele.getEtudiant(ligneModele);
+
+            int reponse = JOptionPane.showConfirmDialog(this,
+                    "Supprimer définitivement " + cible + " ?\n\nCette action est irréversible.",
+                    "Confirmation de suppression",
+                    JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+
+            if (reponse != JOptionPane.YES_OPTION) {
+                barreStatut.setText("Suppression annulée.");
+                return;
+            }
+
+            depot.supprimer(cible.getId());
+            chargerDonnees();
+            actionSupprimer.setEnabled(false);
+            barreStatut.setText("Étudiant supprimé : " + cible);
+        }</code></pre>
+</div>
+  <div class="legende-code" style="margin-top:-1.2rem">
+    <ol>
+      <li><strong><code>getSelectedRow() == -1</code> est testé en premier</strong>. Sans ce test, la conversion de <code>-1</code> lève une <code>IndexOutOfBoundsException</code> : l'utilisateur qui clique « Supprimer » sans sélection fait planter l'application.</li>
+      <li><strong><code>convertRowIndexToModel</code></strong> : le tri est actif, donc la ligne affichée n'est pas la ligne du modèle. C'est <strong>la</strong> ligne critique du chapitre (§1.11.4).</li>
+      <li><strong>On récupère l'<em>objet</em></strong> avec <code>modele.getEtudiant(ligneModele)</code>, puis son identifiant. Aucun indice ne circule ensuite : c'est le modèle de robustesse le plus sûr.</li>
+      <li><strong>La confirmation nomme l'étudiant</strong> : « Supprimer définitivement Koffi AMA — Licence 3 ? ». Une confirmation qui ne dit pas <em>quoi</em> n'est pas une confirmation.</li>
+      <li><strong>L'action est redésactivée</strong> après la suppression, puisque la sélection a disparu.</li>
+    </ol>
+  </div>
+
+  <h4>8.b Le renderer — colorer sans casser la sélection</h4>
+<div class="bloc-code" data-hl="9,10,16,17,18" data-lang="java" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">FenetrePrincipale — renderer de cellules, lignes 798 à 822</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>            table.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
+                @Override
+                public Component getTableCellRendererComponent(JTable t, Object valeur,
+                        boolean selectionne, boolean focus, int ligne, int colonne) {
+                    Component c = super.getTableCellRendererComponent(
+                            t, valeur, selectionne, focus, ligne, colonne);
+                    if (!selectionne) {
+                        int ligneModele = t.convertRowIndexToModel(ligne);
+                        String niveau = (String) t.getModel().getValueAt(ligneModele, 4);
+                        if (niveau != null &amp;&amp; niveau.startsWith("Master")) {
+                            c.setBackground(new Color(0xDB, 0xEA, 0xFB));
+                        } else {
+                            c.setBackground(Color.WHITE);
+                        }
+                    }
+                    return c;
+                }
+            });
+
+            // Filtre en direct sur la frappe (DocumentEvent : chapitre 2, ici en bref)
+            champRecherche.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+                @Override public void insertUpdate(javax.swing.event.DocumentEvent e)  { filtrer(); }
+                @Override public void removeUpdate(javax.swing.event.DocumentEvent e)  { filtrer(); }
+                @Override public void changedUpdate(javax.swing.event.DocumentEvent e) { filtrer(); }
+            });</code></pre>
+</div>
+  <div class="legende-code" style="margin-top:-1.2rem">
+    <ol>
+      <li><strong><code>if (!selectionne)</code></strong> : on ne touche pas au fond quand la ligne est sélectionnée. Sans ce test, la couleur de sélection serait écrasée et l'utilisateur ne verrait plus ce qu'il a choisi.</li>
+      <li><strong><code>convertRowIndexToModel(ligne)</code> dans le renderer aussi.</strong> C'est facile à oublier : le renderer reçoit un indice de <em>vue</em> et lit une valeur du <em>modèle</em>.</li>
+      <li><strong>Le <code>else</code> remet <code>Color.WHITE</code></strong>. Le composant est réutilisé pour toutes les cellules : sans ce <code>else</code>, la couleur bleue « collerait » aux lignes suivantes.</li>
+      <li><strong>La colonne 4 lue directement</strong> via <code>getValueAt(ligneModele, 4)</code> : le renderer connaît la structure de ses colonnes, c'est acceptable ici. Un renderer par colonne serait plus propre pour un gros projet.</li>
+    </ol>
+  </div>
+
+  <h4>8.c Les Actions — désactivation cohérente partout</h4>
+<div class="bloc-code" data-hl="11,12" data-lang="java" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">FenetrePrincipale.creerActionSupprimer() — lignes 741 à 745</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>            Action a = new AbstractAction("Supprimer") {
+                @Override public void actionPerformed(ActionEvent e) {
+                    supprimerSelection();
+                }
+            };</code></pre>
+</div>
+  <div class="legende-code" style="margin-top:-1.2rem">
+    <ol>
+      <li><strong>Une seule <code>Action</code> alimente le menu ET la barre d'outils.</strong> Le libellé, le raccourci et le comportement ne peuvent pas diverger : c'est le principe de <em>cohérence</em> rendu mécanique (§1.12).</li>
+      <li><strong><code>setEnabled(false)</code> au départ</strong>, puis réactivée dans l'écouteur de sélection : <code>actionSupprimer.setEnabled(table.getSelectedRow() != -1)</code>.</li>
+      <li><strong>Le raccourci <code>Suppr</code></strong> est inopérant tant que l'action est désactivée : la désactivation s'applique aux trois points d'entrée à la fois. C'est précisément ce qu'un écouteur isolé ne saurait pas faire.</li>
+    </ol>
+  </div>
+
+  <h3>9. La boîte de dialogue personnalisée</h3>
+<div class="bloc-code" data-hl="46,47,48,53,54,55,60,61" data-lang="java" data-origine="page">
+  <div class="entete-code">
+    <span class="nom-fichier">DialogueAjout — lignes 931 à 1029</span>
+    <button type="button" class="btn-copier">Copier</button>
+  </div>
+<pre><code>    static final class DialogueAjout extends JDialog {
+
+        private static final long serialVersionUID = 1L;
+
+        private final JTextField nom = new JTextField(18);
+        private final JTextField prenom = new JTextField(18);
+        private final JComboBox&lt;String&gt; filiere = new JComboBox&lt;&gt;(new String[]{
+                "Génie logiciel", "Systèmes d'information", "Réseaux et télécoms"
+        });
+        private final JComboBox&lt;String&gt; niveau = new JComboBox&lt;&gt;(new String[]{
+                "Licence 1", "Licence 2", "Licence 3", "Master 1", "Master 2"
+        });
+        private final JSpinner age = new JSpinner(new SpinnerNumberModel(20, 16, 120, 1));
+        private final JLabel erreur = new JLabel(" ");
+
+        private final transient DepotMemoire depot;
+        private boolean valide = false;
+
+        DialogueAjout(JFrame parent, DepotMemoire depot) {
+            super(parent, "Ajout rapide d'un étudiant", true);   // true = modale
+            this.depot = depot;
+
+            setLayout(new BorderLayout(10, 10));
+            ((JComponent) getContentPane()).setBorder(
+                    BorderFactory.createEmptyBorder(12, 12, 12, 12));
+
+            JPanel form = new JPanel(new GridBagLayout());
+            int y = 0;
+            ajouter(form, new JLabel("Nom :"),    0, y, 0,   GridBagConstraints.NONE,       GridBagConstraints.EAST);
+            ajouter(form, nom,                    1, y, 1.0, GridBagConstraints.HORIZONTAL, GridBagConstraints.WEST);
+            y++;
+            ajouter(form, new JLabel("Prénom :"), 0, y, 0,   GridBagConstraints.NONE,       GridBagConstraints.EAST);
+            ajouter(form, prenom,                 1, y, 1.0, GridBagConstraints.HORIZONTAL, GridBagConstraints.WEST);
+            y++;
+            ajouter(form, new JLabel("Filière :"),0, y, 0,   GridBagConstraints.NONE,       GridBagConstraints.EAST);
+            ajouter(form, filiere,                1, y, 1.0, GridBagConstraints.HORIZONTAL, GridBagConstraints.WEST);
+            y++;
+            ajouter(form, new JLabel("Niveau :"), 0, y, 0,   GridBagConstraints.NONE,       GridBagConstraints.EAST);
+            ajouter(form, niveau,                 1, y, 1.0, GridBagConstraints.HORIZONTAL, GridBagConstraints.WEST);
+            y++;
+            ajouter(form, new JLabel("Âge :"),    0, y, 0,   GridBagConstraints.NONE,       GridBagConstraints.EAST);
+            ajouter(form, age,                    1, y, 0,   GridBagConstraints.NONE,       GridBagConstraints.WEST);
+
+            erreur.setForeground(new Color(0xB4, 0x23, 0x2F));
+
+            JPanel bas = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
+            JButton ok = new JButton("Enregistrer");
+            JButton annuler = new JButton("Annuler");
+            ok.addActionListener(e -&gt; validerEtFermer());
+            annuler.addActionListener(e -&gt; setVisible(false));
+            bas.add(ok);
+            bas.add(annuler);
+
+            JPanel centre = new JPanel(new BorderLayout(0, 6));
+            centre.add(form, BorderLayout.CENTER);
+            centre.add(erreur, BorderLayout.SOUTH);
+
+            add(centre, BorderLayout.CENTER);
+            add(bas, BorderLayout.SOUTH);
+
+            pack();
+            setLocationRelativeTo(parent);
+            nom.requestFocusInWindow();
+        }
+
+        private void ajouter(JPanel p, Component composant, int x, int y,
+                             double weightx, int fill, int anchor) {
+            GridBagConstraints c = new GridBagConstraints();
+            c.gridx = x; c.gridy = y;
+            c.weightx = weightx;
+            c.fill = fill;
+            c.anchor = anchor;
+            c.insets = new Insets(4, 4, 4, 4);
+            p.add(composant, c);
+        }
+
+        private void validerEtFermer() {
+            if (nom.getText().trim().length() &lt; 2) {
+                erreur.setText("Le nom doit contenir au moins 2 caractères.");
+                nom.requestFocusInWindow();
+                return;
+            }
+            if (prenom.getText().trim().length() &lt; 2) {
+                erreur.setText("Le prénom doit contenir au moins 2 caractères.");
+                prenom.requestFocusInWindow();
+                return;
+            }
+            depot.ajouter(nom.getText().trim(), prenom.getText().trim(),
+                          (String) filiere.getSelectedItem(),
+                          (String) niveau.getSelectedItem(),
+                          ((Integer) age.getValue()).intValue());
+            valide = true;
+            setVisible(false);
+        }
+
+        boolean isValide() {
+            return valide;
+        }
+    }</code></pre>
+</div>
+  <div class="legende-code" style="margin-top:-1.2rem">
+    <ol>
+      <li><strong><code>super(parent, "…", true)</code></strong> : le troisième argument rend la boîte <strong>modale</strong>. La fenêtre principale est bloquée tant qu'elle est ouverte.</li>
+      <li><strong><code>pack()</code></strong> dimensionne d'après les tailles préférées, puis <code>setLocationRelativeTo(parent)</code> centre la boîte sur la fenêtre appelante.</li>
+      <li><strong>La boîte ne fait rien elle-même</strong> : elle expose <code>isValide()</code> et c'est <code>ouvrirDialogueAjout()</code> qui recharge les données. C'est le motif qui la rend réutilisable.</li>
+      <li><strong>Elle valide son propre contenu</strong> avant de se fermer : si un champ est vide, elle ne se ferme pas et place le curseur. Un dialogue qui se ferme sur une saisie fausse oblige l'appelant à gérer l'erreur après coup.</li>
+      <li><strong>Elle travaille sur le même <code>DepotMemoire</code></strong> que la fenêtre. L'ajout passe par <code>depot.ajouter(...)</code> : une seule source de vérité.</li>
+    </ol>
+  </div>
+
+</section>
+
+<section id="choix">
+  <h2>Les choix techniques, et leurs alternatives</h2>
+
+  <p>
+    Chaque décision de conception a une alternative. Voici les huit choix structurants, avec ce
+    qui justifie le choix retenu et ce qu'aurait coûté l'autre option.
+  </p>
+
+  <div class="tableau-defilant">
+    <table>
+      <caption>Huit choix de conception et leurs alternatives</caption>
+      <thead><tr><th>#</th><th>Choix retenu</th><th>Pourquoi</th><th>Alternative écartée</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><strong><code>AbstractTableModel</code></strong></td>
+          <td>Tri numérique correct, accès à l'objet métier, lecture seule garantie</td>
+          <td><code>DefaultTableModel</code> : 2 lignes de code, mais tri alphabétique faux et cellules éditables</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><strong>Dépôt isolé</strong> (<code>DepotMemoire</code>)</td>
+          <td>Le passage à JDBC ne touchera qu'une classe</td>
+          <td>Liste directement dans la fenêtre : plus court, mais impossible à remplacer sans tout réécrire</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td><strong><code>BorderLayout</code> + <code>JSplitPane</code> + <code>JTabbedPane</code></strong></td>
+          <td>Structure qui résiste au redimensionnement, zones ajustables par l'utilisateur</td>
+          <td>Tout en <code>GridBagLayout</code> : plus « savant », mais illisible et fragile</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td><strong>Fabrique de <code>GridBagConstraints</code></strong></td>
+          <td>Le piège de la réinitialisation devient impossible</td>
+          <td>Un seul objet partagé et réinitialisé à la main : plus court, mais un oubli suffit à tout casser</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td><strong><code>Action</code> partagées</strong></td>
+          <td>Menu, barre d'outils et raccourcis restent synchronisés</td>
+          <td>Trois écouteurs séparés : trois endroits à maintenir, trois occasions de divergence</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td><strong><code>DO_NOTHING_ON_CLOSE</code></strong> + écouteur</td>
+          <td>Confirmation avant de quitter, y compris par la croix</td>
+          <td><code>EXIT_ON_CLOSE</code> : une ligne, mais l'utilisateur peut fermer par accident</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td><strong>Un seul fichier source</strong></td>
+          <td>Copyable et compilable en une commande</td>
+          <td>Sept fichiers séparés : la bonne pratique d'un projet réel, mais pénible à transmettre</td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td><strong>Données fictives en mémoire</strong></td>
+          <td>Le chapitre 1 ne traite pas JDBC ; aucune dépendance externe requise</td>
+          <td>Base de données : hors périmètre du chapitre, et impossible à faire tourner sans MySQL installé</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Les trois choix qui méritent un développement</h3>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Choix 1 — pourquoi <code>AbstractTableModel</code> malgré le surcoût</span>
+    <p>
+      Avec <code>DefaultTableModel</code>, le programme serait deux fois plus court. Mais trois défauts
+      apparaîtraient, tous déjà rencontrés dans l'exercice 10 :
+    </p>
+    <ul style="margin:.4rem 0 0">
+      <li>le tri de la colonne « Âge » serait <strong>alphabétique</strong> : 9 après 26 ;</li>
+      <li>toutes les cellules seraient <strong>éditables</strong> au double-clic ;</li>
+      <li>pour supprimer, il faudrait reconstituer l'identifiant depuis une chaîne affichée.</li>
+    </ul>
+    <p style="margin-top:.5rem">
+      Le surcoût est de trente lignes. Le bénéfice est une application qui <strong>fonctionne
+      correctement</strong> au lieu d'une qui fonctionne en apparence.
+    </p>
+  </div>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Choix 3 — pourquoi pas un seul <code>GridBagLayout</code> partout</span>
+    <p>
+      C'est la tentation de l'étudiant qui vient d'apprendre <code>GridBagLayout</code> : l'utiliser
+      partout, puisque c'est le plus puissant. Trois raisons de résister :
+    </p>
+    <ul style="margin:.4rem 0 0">
+      <li><strong>La lisibilité</strong> : un <code>BorderLayout</code> dit immédiatement « en-tête, corps, pied ». Un <code>GridBagLayout</code> demande de reconstituer mentalement une grille.</li>
+      <li><strong>Le redimensionnement</strong> : <code>BorderLayout</code> étire <code>CENTER</code> correctement sans qu'on ait à régler un seul <code>weightx</code>.</li>
+      <li><strong>Le principe du §1.6</strong> : chaque layout a un usage, et la <strong>composition</strong> de plusieurs layouts simples donne un résultat plus robuste qu'un layout complexe unique.</li>
+    </ul>
+    <p style="margin-top:.5rem">
+      <code>GridBagLayout</code> est utilisé là où il est irremplaçable : le formulaire, avec ses
+      libellés fixes et ses champs extensibles.
+    </p>
+  </div>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Choix 6 — <code>DO_NOTHING_ON_CLOSE</code>, la constante qu'on oublie</span>
+    <p>
+      Le cours présente les quatre constantes de fermeture (§1.4.1) mais illustre surtout
+      <code>EXIT_ON_CLOSE</code>. Ce programme utilise <code>DO_NOTHING_ON_CLOSE</code>, qui est le cas
+      le plus intéressant : <strong>la fenêtre ne se ferme pas d'elle-même</strong>, c'est l'écouteur
+      qui décide.
+    </p>
+    <p style="margin-top:.5rem">
+      Le même code sert à la croix de la fenêtre et au menu « Quitter » : les deux passent par
+      <code>confirmerEtQuitter()</code>. Sans cette unification, l'utilisateur pourrait contourner la
+      confirmation en fermant autrement.
+    </p>
+    <p style="margin-top:.5rem">
+      <strong>Sans <code>System.exit(0)</code>, l'application resterait vivante</strong> après
+      <code>dispose()</code> — c'est le piège classique de cette constante.
+    </p>
+  </div>
+</section>
+
+<section id="limites">
+  <h2>Limites assumées de ce programme</h2>
+
+  <div class="tableau-defilant">
+    <table>
+      <thead><tr><th>Limite</th><th>Pourquoi elle existe</th><th>Où elle sera levée</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Aucune persistance</td>
+          <td>JDBC est le sujet du chapitre 3</td>
+          <td>Chapitre 3</td>
+        </tr>
+        <tr>
+          <td>Recherche sur toute la ligne, sans choix de colonne</td>
+          <td><code>regexFilter</code> sans <code>setFilter(...)</code> par colonne</td>
+          <td>Amélioration n°2</td>
+        </tr>
+        <tr>
+          <td>Pas de modification d'un étudiant existant</td>
+          <td>L'objet <code>Etudiant</code> est immuable ; modifier demanderait de remplacer l'objet dans la liste</td>
+          <td>Amélioration n°3</td>
+        </tr>
+        <tr>
+          <td>Les boutons radio « Sexe » et la case « Boursier » ne sont pas enregistrés</td>
+          <td>Ils illustrent les composants de choix (§1.10.1) mais la classe <code>Etudiant</code> n'a pas ces champs</td>
+          <td>Amélioration n°1</td>
+        </tr>
+        <tr>
+          <td>Le formulaire latéral et le dialogue font la même chose</td>
+          <td>Volontaire : deux façons de saisir, pour illustrer §1.5.3 et §1.13.3</td>
+          <td>— (pédagogique)</td>
+        </tr>
+        <tr>
+          <td>Pas de <code>SwingWorker</code></td>
+          <td>Toutes les opérations sont instantanées : il n'y a rien à faire en arrière-plan</td>
+          <td>Chapitre 2, puis chapitre 3 pour les requêtes SQL</td>
+        </tr>
+        <tr>
+          <td>Pas de validation pendant la frappe</td>
+          <td>Nécessite un <code>DocumentListener</code>, qui est un événement du chapitre 2</td>
+          <td>Chapitre 2</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="encadre encadre--remarque">
+    <span class="titre-encadre">Une limite qui n'en est pas une</span>
+    <p>
+      Le programme n'affiche <strong>aucune fenêtre dans cet espace</strong>. Ce n'est pas une limite
+      du programme mais de l'environnement de production : sur votre machine, avec un JDK et un écran,
+      <code>java -cp build espace.chap01.GestionEtudiantsSwing</code> ouvrira la fenêtre.
+    </p>
+  </div>
+</section>
+
+<section id="ameliorations">
+  <h2>Cinq améliorations, classées par difficulté</h2>
+
+  <p>
+    Chacune est formulée comme un travail réalisable <strong>avec les notions du chapitre 1</strong>,
+    sauf mention contraire. Les trois premières sont de bons entraînements avant l'évaluation.
+  </p>
+
+  <details class="niveau niveau--1" id="am1">
+    <summary><span class="pastille-niveau">Facile</span> Amélioration 1 — enregistrer le sexe et le statut boursier</summary>
+    <div class="contenu">
+      <p>
+        Les boutons radio et la case à cocher existent déjà dans le formulaire, mais leurs valeurs ne
+        sont pas conservées.
+      </p>
+      <p><strong>Ce qu'il faut faire :</strong></p>
+      <ol>
+        <li>Ajouter deux champs à <code>Etudiant</code> : <code>char sexe</code> et <code>boolean boursier</code>.</li>
+        <li>Ajouter deux colonnes à <code>ModeleEtudiants.COLONNES</code>, et les cas correspondants dans <code>getValueAt</code>.</li>
+        <li>Renvoyer <code>Boolean.class</code> dans <code>getColumnClass</code> pour la colonne boursier — Swing affichera alors une case à cocher en lecture seule.</li>
+        <li>Lire les boutons dans <code>versEtudiant()</code> : <code>sexeF.isSelected() ? 'F' : 'M'</code>.</li>
+      </ol>
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Le piège à éviter</span>
+        <p>
+          Ajouter une colonne au modèle sans l'ajouter à la liste <code>COLONNES</code> provoque une
+          <code>ArrayIndexOutOfBoundsException</code> dans <code>getColumnName</code>. Et ajouter une
+          colonne sans fournir de valeur renvoie <code>null</code> : la cellule apparaît vide, sans erreur.
+        </p>
+      </div>
+    </div>
+  </details>
+
+  <details class="niveau niveau--1" id="am2">
+    <summary><span class="pastille-niveau">Facile</span> Amélioration 2 — rechercher dans une colonne choisie</summary>
+    <div class="contenu">
+      <p>
+        Actuellement, la recherche porte sur toutes les colonnes. On veut pouvoir choisir la colonne,
+        ce qui est plus rapide sur un gros tableau.
+      </p>
+      <p><strong>Ce qu'il faut faire :</strong> ajouter un <code>JComboBox</code> à côté du champ de
+        recherche, puis remplacer l'appel à <code>regexFilter(texte)</code> par une version qui précise
+        l'indice de colonne.</p>
+      <div class="bloc-code" data-lang="text" data-origine="page">
+        <div class="entete-code"><span class="nom-fichier">Filtre sur une colonne</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>// colonneChoisie vaut -1 pour "toutes les colonnes"
+int colonneChoisie = comboColonne.getSelectedIndex() - 1;
+
+if (texte.isEmpty()) {
+    trieur.setRowFilter(null);
+} else if (colonneChoisie &lt; 0) {
+    trieur.setRowFilter(RowFilter.regexFilter("(?i)" + Pattern.quote(texte)));
+} else {
+    trieur.setRowFilter(RowFilter.regexFilter("(?i)" + Pattern.quote(texte), colonneChoisie));
+}</code></pre>
+      </div>
+      <p class="texte-petit">
+        Attention : l'indice de colonne attendu par <code>regexFilter</code> est un indice de
+        <strong>modèle</strong>, pas de vue. Si l'utilisateur peut réordonner les colonnes, il faut
+        convertir avec <code>table.convertColumnIndexToModel</code>.
+      </p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--2" id="am3">
+    <summary><span class="pastille-niveau">Moyen</span> Amélioration 3 — modifier un étudiant existant</summary>
+    <div class="contenu">
+      <p>
+        Aujourd'hui on peut ajouter et supprimer, mais pas corriger une faute de frappe.
+      </p>
+      <p><strong>L'approche recommandée, en trois étapes :</strong></p>
+      <ol>
+        <li>Sur un double-clic de ligne, récupérer l'objet avec la conversion d'indice (la même que pour la suppression).</li>
+        <li>Ouvrir <code>DialogueAjout</code> en mode « modification » : son constructeur reçoit l'étudiant et pré-remplit les champs.</li>
+        <li>Au retour, remplacer l'objet dans le dépôt, puis recharger le modèle.</li>
+      </ol>
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">La méthode à ajouter au dépôt</span>
+        <div class="bloc-code" style="margin:.5rem 0 0" data-lang="text" data-origine="page">
+          <div class="entete-code"><span class="nom-fichier">DepotMemoire.remplacer()</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>boolean remplacer(Etudiant modifie) {
+    for (int i = 0; i &lt; donnees.size(); i++) {
+        if (donnees.get(i).getId() == modifie.getId()) {
+            donnees.set(i, modifie);   // Etudiant est immuable : on REMPLACE l'objet
+            return true;
+        }
+    }
+    return false;
+}</code></pre>
+        </div>
+        <p style="margin-top:.5rem">
+          L'immuabilité de <code>Etudiant</code> n'empêche pas la modification : elle impose de
+          <strong>remplacer</strong> l'objet plutôt que d'en changer les champs. C'est plus sûr — un objet
+          partagé ne peut pas être modifié sans qu'on le sache.
+        </p>
+      </div>
+    </div>
+  </details>
+
+  <details class="niveau niveau--3" id="am4">
+    <summary><span class="pastille-niveau">Difficile</span> Amélioration 4 — exporter la liste en CSV</summary>
+    <div class="contenu">
+      <p>Excellente occasion d'utiliser <code>JFileChooser</code> (§1.13.2) pour de vrai.</p>
+      <div class="bloc-code" data-lang="text" data-origine="page">
+        <div class="entete-code"><span class="nom-fichier">Export CSV avec JFileChooser</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>JFileChooser choix = new JFileChooser();
+choix.setFileFilter(new FileNameExtensionFilter("Fichiers CSV (*.csv)", "csv"));
+
+if (choix.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+    return;                                  // annulation : on ne fait RIEN, sans message d'erreur
+}
+
+File cible = choix.getSelectedFile();
+if (!cible.getName().toLowerCase().endsWith(".csv")) {
+    cible = new File(cible.getParentFile(), cible.getName() + ".csv");
+}
+
+// JFileChooser ne confirme PAS l'écrasement : c'est à nous de le faire
+if (cible.exists()) {
+    int r = JOptionPane.showConfirmDialog(this,
+            "Le fichier " + cible.getName() + " existe déjà.\nLe remplacer ?",
+            "Confirmation", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+    if (r != JOptionPane.YES_OPTION) return;
+}
+
+try (java.io.PrintWriter out = new java.io.PrintWriter(cible, "UTF-8")) {
+    out.println("Id;Nom;Prénom;Filière;Niveau;Âge");
+    for (int i = 0; i &lt; modele.getRowCount(); i++) {
+        out.println(modele.getValueAt(i, 0) + ";" + modele.getValueAt(i, 1) + ";"
+                  + modele.getValueAt(i, 2) + ";" + modele.getValueAt(i, 3) + ";"
+                  + modele.getValueAt(i, 4) + ";" + modele.getValueAt(i, 5));
+    }
+    barreStatut.setText("Export terminé : " + cible.getName());
+} catch (java.io.IOException ex) {
+    JOptionPane.showMessageDialog(this,
+            "L'écriture a échoué : " + ex.getMessage(),
+            "Erreur d'export", JOptionPane.ERROR_MESSAGE);
+}</code></pre>
+        <div class="legende-code">
+          Les deux points que le cours souligne : <strong>tester le résultat de <code>showSaveDialog</code></strong>
+          (sinon <code>NullPointerException</code> à l'annulation) et <strong>confirmer l'écrasement</strong>
+          (le sélecteur ne le fait pas).
+        </div>
+      </div>
+      <p class="texte-petit">
+        Remarque : ce code écrit les données du <strong>modèle</strong>, pas celles de la vue. Exporter
+        un tableau filtré demanderait de parcourir <code>table</code> avec
+        <code>convertRowIndexToModel</code> — exactement le même piège, dans l'autre sens.
+      </p>
+    </div>
+  </details>
+
+  <details class="niveau niveau--3" id="am5">
+    <summary><span class="pastille-niveau">Difficile</span> Amélioration 5 — rendre le dessin interactif</summary>
+    <div class="contenu">
+      <p>
+        Le panneau de statistiques est passif. On peut le rendre cliquable pour filtrer le tableau sur
+        le niveau sélectionné.
+      </p>
+      <p><strong>Ce qu'il faut faire :</strong></p>
+      <ol>
+        <li>Dans <code>PanneauStatistiques</code>, mémoriser les rectangles dessinés dans une liste de champs (par exemple une <code>java.awt.Rectangle[]</code> calculée dans <code>paintComponent</code>).</li>
+        <li>Ajouter un <code>MouseListener</code> qui teste <code>rectangle.contains(e.getPoint())</code>.</li>
+        <li>Prévenir la fenêtre, par exemple via une propriété ou un <code>java.beans.PropertyChangeListener</code>.</li>
+        <li>Dans la fenêtre, appliquer un <code>RowFilter</code> sur la colonne « Niveau ».</li>
+      </ol>
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Le point délicat</span>
+        <p>
+          Les rectangles doivent être calculés dans <code>paintComponent</code> — donc <strong>pendant
+          le dessin</strong> — mais lus par l'écouteur de souris, hors du dessin. C'est une violation
+          légère du principe « la peinture ne modifie pas l'état ».
+        </p>
+        <p style="margin-top:.5rem">
+          <strong>L'alternative propre :</strong> calculer les rectangles dans une méthode séparée,
+          appelée à la fois par <code>paintComponent</code> et par l'écouteur. Une seule source de
+          calcul, deux usages.
+        </p>
+        <p style="margin-top:.5rem">
+          Cette amélioration utilise les événements de souris, qui sont l'objet du
+          <strong>chapitre 2</strong>. Elle est donc à garder pour après.
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section id="telecharger">
+  <h2>Le fichier source complet</h2>
+
+  <p>
+    Le programme tient dans un seul fichier de <strong>1035 lignes</strong>. Il est
+    enregistré dans cet espace à l'emplacement :
+  </p>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Chemin du fichier</span>
+    <p style="font-family:var(--mono);font-size:.88rem;word-break:break-all">
+      ESPACE-APPRENTISSAGE-JAVA/code-source/chap01/GestionEtudiantsSwing.java
+    </p>
+    <p style="margin-top:.5rem">
+      Depuis cette fiche HTML :
+      <a href="../../code-source/chap01/GestionEtudiantsSwing.java">ouvrir le fichier source</a>.
+      Selon votre navigateur, il s'affichera ou sera proposé au téléchargement.
+    </p>
+  </div>
+
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">Vérifier votre copie en trois commandes</span>
+    <div class="bloc-code" style="margin:.5rem 0 0" data-lang="text">
+      <div class="entete-code"><span class="nom-fichier">Windows (cmd)</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>javac -encoding UTF-8 -Xlint:all -d build GestionEtudiantsSwing.java
+dir build\espace\chap01
+java -cp build espace.chap01.GestionEtudiantsSwing</code></pre>
+    </div>
+    <p style="margin-top:.6rem">
+      Vous devez obtenir <strong>16 fichiers <code>.class</code></strong> (dont 7 classes anonymes) et
+      aucune sortie d'avertissement. C'est exactement le résultat obtenu lors de la mise au point.
+    </p>
+  </div>
+</section>
+
+<nav class="nav-bas" aria-label="Navigation dans le chapitre">
+  <div class="wrap">
+    <a href="applications.html">
+      <span class="dir">Page précédente</span>
+      <span class="titre-lien">② Applications et exercices corrigés</span>
+    </a>
+    <a href="../../index.html">
+      <span class="dir">Accueil</span>
+      <span class="titre-lien">Toutes les fiches</span>
+    </a>
+    <a href="revision.html" class="suivant">
+      <span class="dir">Page suivante</span>
+      <span class="titre-lien">④ Fiche de révision</span>
+    </a>
+  </div>
+</nav>
+
+</main>
+
+<footer class="pied">
+  <div class="wrap">
+    <p>
+      Chapitre 1 — Programme intégrateur · 16 classes · compilé avec <code>-Xlint:all</code> sans
+      erreur ni avertissement · 18 tests de logique passés · rendu visuel non vérifié (environnement
+      sans affichage).
+    </p>
+  </div>
+</footer>
+
+<button type="button" class="retour-haut" aria-label="Revenir en haut">▲</button>
+
+<script src="../assets/js/navigation.js"></script>
+<script src="../assets/js/progression.js"></script>
+</body>
+</html>

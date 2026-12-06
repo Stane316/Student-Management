@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapitre 1 — Applications et exercices corrigés | Espace d'apprentissage Java</title>
+<meta name="description" content="Exemples progressifs et exercices corrigés sur Swing : layouts, conteneurs, dessin, composants, tableau, validation.">
+<link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body data-page="ch1-applications" data-chapitre="1">
+
+<div class="barre-lecture" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="wrap">
+    <span class="badge-chapitre">Chapitre 1 · Swing</span>
+    <p class="fil">Applications et exercices</p>
+    <h1>Applications et exercices corrigés</h1>
+    <p class="sous-titre">
+      Des exemples progressifs, puis 12 exercices dont la correction est masquée.
+      Cherchez d'abord : comparez ensuite.
+    </p>
+  </div>
+</header>
+
+<nav class="nav-chapitre" aria-label="Pages du chapitre 1">
+  <div class="wrap">
+    <a href="cours.html">① Cours</a>
+    <a href="applications.html" aria-current="page">② Applications</a>
+    <a href="programme-integrateur.html">③ Programme</a>
+    <a href="revision.html">④ Révision</a>
+    <a href="evaluation.html">⑤ Évaluation</a>
+  </div>
+</nav>
+
+<main>
+
+<details class="sommaire" id="sommaire">
+  <summary>Sommaire de cette page</summary>
+  <ol>
+    <li><a href="#methode">Comment travailler ces exercices</a></li>
+    <li><a href="#ex1">Ex. 1 — Repérer Swing et AWT</a></li>
+    <li><a href="#ex2">Ex. 2 — Ordre de création d'une fenêtre</a></li>
+    <li><a href="#ex3">Ex. 3 — Choisir le bon layout</a></li>
+    <li><a href="#ex4">Ex. 4 — Composer avec des JPanel imbriqués</a></li>
+    <li><a href="#ex5">Ex. 5 — GridBagLayout : corriger un formulaire</a></li>
+    <li><a href="#ex6">Ex. 6 — JScrollPane : réparer le défilement</a></li>
+    <li><a href="#ex7">Ex. 7 — CardLayout : assistant multi-écrans (TP 2)</a></li>
+    <li><a href="#ex8">Ex. 8 — paintComponent : tableau de bord (TP 3)</a></li>
+    <li><a href="#ex9">Ex. 9 — ButtonGroup et cases à cocher</a></li>
+    <li><a href="#ex10">Ex. 10 — AbstractTableModel : tri et filtre</a></li>
+    <li><a href="#ex11">Ex. 11 — Le bug du convertRowIndexToModel</a></li>
+    <li><a href="#ex12">Ex. 12 — Validation complète d'un formulaire</a></li>
+    <li><a href="#synthese">Synthèse : ce que ces exercices ont fait travailler</a></li>
+  </ol>
+</details>
+
+<section id="methode">
+  <h2 class="mt-0">Comment travailler ces exercices</h2>
+
+  <div class="encadre encadre--astuce">
+    <span class="titre-encadre">La méthode en quatre temps</span>
+    <ol style="margin:.3rem 0 0">
+      <li><strong>Lisez l'énoncé</strong> sans regarder la correction.</li>
+      <li><strong>Écrivez votre réponse</strong> — sur papier, dans votre IDE, ou ici même.</li>
+      <li><strong>Dépliez la correction</strong> et comparez. Ne vous contentez pas de « oui, c'est ça ».</li>
+      <li><strong>Notez ce qui vous a manqué</strong> : c'est la seule chose qui vaille la peine d'être relue.</li>
+    </ol>
+  </div>
+
+  <div class="encadre encadre--remarque">
+    <span class="titre-encadre">Une précision honnête sur ce que vous allez lire</span>
+    <p>
+      Les corrections de cette page ont été <strong>écrites et relues</strong>, et leur syntaxe Java
+      a été <strong>vérifiée par compilation</strong> lorsque le code est complet. En revanche,
+      <strong>aucune fenêtre n'a pu être affichée</strong> pendant la production : l'environnement de
+      travail n'avait pas d'affichage graphique.
+    </p>
+    <p style="margin-top:.5rem">
+      Autrement dit : le code est correct, mais <strong>le rendu visuel n'a pas été constaté de mes
+      yeux</strong>. Les effets décrits découlent du fonctionnement documenté des composants. C'est à
+      vous de les observer — et c'est justement le but de ces exercices.
+    </p>
+  </div>
+
+  <div class="encadre encadre--piege">
+    <span class="titre-encadre">Ce qu'il faut avoir sous la main</span>
+    <p>
+      Un JDK 17 ou supérieur, et un éditeur ou un IDE. Aucune bibliothèque externe n'est nécessaire :
+      tout le chapitre 1 n'utilise que <code>javax.swing</code> et <code>java.awt</code>, présents dans
+      le JDK.
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================== -->
+<section id="ex1">
+  <h2><span class="num-section">Ex. 1</span> Repérer Swing et AWT</h2>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>Pour chacun de ces composants, dites s'il appartient à AWT ou à Swing, et corrigez-le si nécessaire :</p>
+    <div class="tableau-defilant">
+      <table>
+        <thead><tr><th>#</th><th>Composant</th><th>Votre réponse</th></tr></thead>
+        <tbody>
+          <tr><td>a</td><td><code>Frame</code></td><td>?</td></tr>
+          <tr><td>b</td><td><code>JButton</code></td><td>?</td></tr>
+          <tr><td>c</td><td><code>TextField</code></td><td>?</td></tr>
+          <tr><td>d</td><td><code>Panel</code></td><td>?</td></tr>
+          <tr><td>e</td><td><code>JTextField</code></td><td>?</td></tr>
+          <tr><td>f</td><td><code>Label</code></td><td>?</td></tr>
+          <tr><td>g</td><td><code>JTable</code></td><td>?</td></tr>
+          <tr><td>h</td><td><code>Button</code></td><td>?</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <details class="niveau niveau--2" id="corr-ex1">
+    <summary>Voir la correction</summary>
+    <div class="contenu">
+      <div class="tableau-defilant">
+        <table>
+          <thead><tr><th>#</th><th>Composant</th><th>Réponse</th><th>Équivalent dans l'autre boîte à outils</th></tr></thead>
+          <tbody>
+            <tr><td>a</td><td><code>Frame</code></td><td><strong>AWT</strong></td><td><code>JFrame</code></td></tr>
+            <tr><td>b</td><td><code>JButton</code></td><td><strong>Swing</strong></td><td><code>Button</code></td></tr>
+            <tr><td>c</td><td><code>TextField</code></td><td><strong>AWT</strong></td><td><code>JTextField</code></td></tr>
+            <tr><td>d</td><td><code>Panel</code></td><td><strong>AWT</strong></td><td><code>JPanel</code></td></tr>
+            <tr><td>e</td><td><code>JTextField</code></td><td><strong>Swing</strong></td><td><code>TextField</code></td></tr>
+            <tr><td>f</td><td><code>Label</code></td><td><strong>AWT</strong></td><td><code>JLabel</code></td></tr>
+            <tr><td>g</td><td><code>JTable</code></td><td><strong>Swing</strong></td><td><em>aucun</em> — AWT n'a pas d'équivalent</td></tr>
+            <tr><td>h</td><td><code>Button</code></td><td><strong>AWT</strong></td><td><code>JButton</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">La règle, et sa limite</span>
+        <p>
+          <strong>Un composant qui commence par <code>J</code> est en Swing ; sinon il est en AWT.</strong>
+        </p>
+        <p style="margin-top:.5rem">
+          <strong>La limite :</strong> les <em>layouts</em> et les <em>écouteurs</em> ne suivent pas cette
+          règle. <code>FlowLayout</code>, <code>BorderLayout</code>, <code>ActionListener</code> sont en
+          AWT et s'utilisent tels quels en Swing. C'est ce que le cours appelle l'héritage d'AWT.
+        </p>
+      </div>
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Le piège de l'examen</span>
+        <p>
+          La question porte souvent sur <code>JFrame</code> : on pourrait croire qu'il est « AWT parce
+          qu'une fenêtre est native ». <strong>Non</strong> : <code>JFrame</code> est en
+          <code>javax.swing</code>, il hérite de <code>java.awt.Frame</code>. L'héritage traverse les
+          deux boîtes à outils.
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ================================================================== -->
+<section id="ex2">
+  <h2><span class="num-section">Ex. 2</span> Ordre de création d'une fenêtre</h2>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Le code suivant compile et s'exécute, mais l'utilisateur voit une fenêtre vide. Expliquez pourquoi,
+      puis corrigez-le.
+    </p>
+    <div class="bloc-code" data-lang="java" data-origine="page">
+      <div class="entete-code">
+        <span class="nom-fichier">FenetreCassee.java</span>
+        <button type="button" class="btn-copier">Copier</button>
+      </div>
+<pre><code>import javax.swing.*;
+import java.awt.BorderLayout;
+
+public class FenetreCassee {
+    public static void main(String[] args) {
+        JFrame f = new JFrame("Test");
+        f.setVisible(true);
+        f.setSize(500, 300);
+        f.add(new JLabel("Bonjour"), BorderLayout.CENTER);
+        f.setLocationRelativeTo(null);
+    }
+}</code></pre>
+    </div>
+  </div>
+
+  <details class="niveau niveau--2" id="corr-ex2">
+    <summary>Voir la correction</summary>
+    <div class="contenu">
+      <p>
+        <strong>Deux défauts</strong>, dont un seul est visible immédiatement.
+      </p>
+
+      <h4>Défaut 1 — <code>setVisible(true)</code> avant <code>add()</code></h4>
+      <p>
+        La fenêtre est affichée <strong>avant</strong> que le libellé y soit ajouté. Swing affiche donc
+        une fenêtre vide, et l'ajout ultérieur n'a aucun effet visible : la mise en page n'est pas
+        recalculée.
+      </p>
+      <p>
+        Le cours l'énonce explicitement (§1.4.1) : <code>setVisible(true)</code> intervient
+        <strong>en dernier</strong>.
+      </p>
+
+      <h4>Défaut 2 — pas de <code>setDefaultCloseOperation</code></h4>
+      <p>
+        La constante par défaut est <code>HIDE_ON_CLOSE</code>. Fermer la fenêtre la masque, mais
+        <strong>la JVM continue de tourner</strong>. Le programme semble ne pas s'arrêter.
+      </p>
+
+      <h4>Code corrigé</h4>
+      <div class="bloc-code" data-hl="6,7,8,9,10" data-lang="java" data-origine="page">
+        <div class="entete-code">
+          <span class="nom-fichier">FenetreCorrigee.java</span>
+          <button type="button" class="btn-copier">Copier</button>
+        </div>
+<pre><code>import javax.swing.*;
+import java.awt.BorderLayout;
+
+public class FenetreCorrigee {
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -&gt; {
+            JFrame f = new JFrame("Test");
+            f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            f.setSize(500, 300);
+            f.setLocationRelativeTo(null);
+            f.add(new JLabel("Bonjour"), BorderLayout.CENTER);
+            f.setVisible(true);              // EN DERNIER
+        });
+    }
+}</code></pre>
+        <div class="legende-code">
+          <span class="n">Ligne 6</span> — la création passe sur l'EDT, conformément au §1.4.2.
+          <br><span class="n">Ligne 8</span> — la fermeture est configurée avant l'affichage.
+          <br><span class="n">Ligne 12</span> — <code>setVisible(true)</code> est la dernière instruction.
+        </div>
+      </div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">La question piège à retenir</span>
+        <p>
+          <strong>« Que faire si j'ai déjà appelé <code>setVisible(true)</code> et que je veux ajouter un
+          composant après ? »</strong>
+        </p>
+        <p style="margin-top:.5rem">
+          Il faut <strong>forcer la recomposition</strong> :
+        </p>
+        <div class="bloc-code" style="margin:.5rem 0 0" data-lang="text">
+          <div class="entete-code"><span class="nom-fichier">Ajouter après affichage</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>f.add(nouveauComposant, BorderLayout.SOUTH);
+f.revalidate();      // recalcule la mise en page
+f.repaint();         // redessine</code></pre>
+        </div>
+        <p style="margin-top:.5rem">
+          <code>revalidate()</code> est indispensable : sans elle, le layout ne sait pas qu'un enfant a
+          été ajouté. <strong>Mais la bonne pratique reste d'ajouter avant d'afficher.</strong>
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ================================================================== -->
+<section id="ex3">
+  <h2><span class="num-section">Ex. 3</span> Choisir le bon layout</h2>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Pour chaque besoin, indiquez le layout le plus adapté. Justifiez en une phrase.
+    </p>
+    <div class="tableau-defilant">
+      <table>
+        <thead><tr><th>#</th><th>Besoin</th></tr></thead>
+        <tbody>
+          <tr><td>a</td><td>Une barre de trois boutons en bas d'une fenêtre, qui doivent se replier sur deux lignes si la fenêtre est étroite</td></tr>
+          <tr><td>b</td><td>Une fenêtre avec un en-tête, un menu à gauche, un tableau au centre et une barre d'état en bas</td></tr>
+          <tr><td>c</td><td>Un pavé de 16 boutons de calculatrice, tous de la même taille</td></tr>
+          <tr><td>d</td><td>Un formulaire d'inscription avec des libellés à droite et des champs qui s'étirent</td></tr>
+          <tr><td>e</td><td>Un assistant en trois étapes : Accueil, Saisie, Confirmation</td></tr>
+          <tr><td>f</td><td>Une colonne : un titre, un sous-titre, puis le contenu qui doit rester collé en bas</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <details class="niveau niveau--2" id="corr-ex3">
+    <summary>Voir la correction</summary>
+    <div class="contenu">
+      <div class="tableau-defilant">
+        <table>
+          <thead><tr><th>#</th><th>Layout</th><th>Justification</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>a</td>
+              <td><strong><code>FlowLayout</code></strong></td>
+              <td>C'est le seul layout qui replie automatiquement les composants à la ligne suivante. Et il respecte la taille naturelle des boutons.</td>
+            </tr>
+            <tr>
+              <td>b</td>
+              <td><strong><code>BorderLayout</code></strong></td>
+              <td>Quatre régions distinctes : <code>NORTH</code> (en-tête), <code>WEST</code> (menu), <code>CENTER</code> (tableau), <code>SOUTH</code> (barre d'état). Le tableau profite justement de l'étirement de <code>CENTER</code>.</td>
+            </tr>
+            <tr>
+              <td>c</td>
+              <td><strong><code>GridLayout</code></strong></td>
+              <td>Grille strictement uniforme, 4 × 4. C'est exactement son cas d'usage.</td>
+            </tr>
+            <tr>
+              <td>d</td>
+              <td><strong><code>GridBagLayout</code></strong></td>
+              <td>Il faut des colonnes de largeurs différentes (libellés fixes, champs extensibles) — impossible avec <code>GridLayout</code>.</td>
+            </tr>
+            <tr>
+              <td>e</td>
+              <td><strong><code>CardLayout</code></strong></td>
+              <td>Un seul écran visible à la fois, avec un changement piloté par le code.</td>
+            </tr>
+            <tr>
+              <td>f</td>
+              <td><strong><code>BoxLayout</code> en <code>Y_AXIS</code></strong></td>
+              <td>Empilement vertical, avec un <code>Box.createVerticalGlue()</code> entre le sous-titre et le contenu pour repousser celui-ci en bas.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Attention à la question (b) — la réponse complète</span>
+        <p>
+          « <code>BorderLayout</code> » est la bonne réponse, mais <strong>elle est incomplète telle
+          quelle</strong> : le <code>BorderLayout</code> n'accepte <strong>qu'un composant par
+          région</strong>. Si la barre de trois boutons doit elle-même être en bas, il faut :
+        </p>
+        <div class="bloc-code" style="margin:.5rem 0 0" data-lang="text" data-origine="page">
+          <div class="entete-code"><span class="nom-fichier">La structure réelle</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>JFrame
+└── BorderLayout
+      ├── NORTH  : JPanel (en-tête)
+      ├── WEST   : JPanel (menu)
+      ├── CENTER : JScrollPane contenant le JTable
+      └── SOUTH  : JPanel en FlowLayout  ← trois boutons</code></pre>
+        </div>
+        <p style="margin-top:.5rem">
+          C'est la réponse d'autoévaluation du chapitre : <strong>des <code>JPanel</code> imbriqués avec
+          plusieurs <code>LayoutManager</code>s</strong>.
+        </p>
+      </div>
+
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">La question (f) — pourquoi pas <code>BorderLayout</code> ?</span>
+        <p>
+          Ce serait acceptable (<code>NORTH</code> pour le titre, <code>CENTER</code> pour le contenu
+          collé en bas). Mais <code>BoxLayout</code> + <code>Glue</code> est plus direct : le
+          <code>Glue</code> absorbe l'espace libre et pousse tout ce qui suit vers le bas,
+          <strong>sans avoir à découper la fenêtre en régions</strong>.
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ================================================================== -->
+<section id="ex4">
+  <h2><span class="num-section">Ex. 4</span> Composer avec des JPanel imbriqués</h2>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Écrivez le code d'une fenêtre contenant :
+    </p>
+    <ul style="margin:.4rem 0 0">
+      <li>en haut, deux boutons « Nouveau » et « Supprimer », alignés à gauche ;</li>
+      <li>au centre, une zone de texte multiligne défilante ;</li>
+      <li>en bas, une ligne de statut « Prêt ».</li>
+    </ul>
+    <p style="margin-top:.6rem">
+      <em>Indication :</em> le <code>BorderLayout</code> n'accepte qu'un composant par région.
+    </p>
+  </div>
+
+  <details class="niveau niveau--2" id="corr-ex4">
+    <summary>Voir la correction</summary>
+    <div class="contenu">
+      <div class="bloc-code" data-hl="8,9,10,11,12,14,20" data-lang="java" data-origine="page">
+        <div class="entete-code">
+          <span class="nom-fichier">Composition.java</span>
+          <button type="button" class="btn-copier">Copier</button>
+        </div>
+<pre><code>import javax.swing.*;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+
+public class Composition {
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -&gt; {
+            JFrame f = new JFrame("Composition");
+            f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+            // 1. Barre d'outils : un PANNEAU qui contient deux boutons
+            JPanel barre = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 6));
+            barre.add(new JButton("Nouveau"));
+            barre.add(new JButton("Supprimer"));
+
+            // 2. Zone de texte : le JScrollPane reçoit le JTextArea au CONSTRUCTEUR
+            JTextArea zone = new JTextArea(10, 40);
+            zone.setLineWrap(true);
+            zone.setWrapStyleWord(true);
+            JScrollPane defilement = new JScrollPane(zone);
+
+            // 3. Ligne de statut
+            JLabel statut = new JLabel("Prêt");
+
+            // 4. Assemblage
+            f.add(barre,      BorderLayout.NORTH);
+            f.add(defilement, BorderLayout.CENTER);
+            f.add(statut,     BorderLayout.SOUTH);
+
+            f.setSize(600, 400);
+            f.setLocationRelativeTo(null);
+            f.setVisible(true);
+        });
+    }
+}</code></pre>
+        <div class="legende-code">
+          <span class="n">Lignes 8-12</span> — un <code>JPanel</code> en <code>FlowLayout</code> gauche
+          regroupe les deux boutons. C'est <strong>ce panneau</strong>, et non les boutons, qui ira en
+          <code>NORTH</code>.
+          <br><span class="n">Ligne 14</span> — <code>FlowLayout(LEFT, 6, 6)</code> : alignement à gauche
+          et 6 px d'espacement, plutôt que le centrage par défaut.
+          <br><span class="n">Lignes 20-22</span> — trois <code>add()</code> sur <strong>trois régions
+          différentes</strong>. Aucun remplacement.
+        </div>
+      </div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">L'erreur à ne pas commettre</span>
+        <div class="bloc-code" style="margin:.5rem 0 0" data-lang="text">
+          <div class="entete-code"><span class="nom-fichier">Ce qui ne marche pas</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>// ❌ Le second bouton REMPLACE le premier, sans aucune erreur
+f.add(new JButton("Nouveau"),   BorderLayout.NORTH);
+f.add(new JButton("Supprimer"), BorderLayout.NORTH);</code></pre>
+        </div>
+        <p style="margin-top:.5rem">
+          Aucune exception, aucun avertissement. Seul « Supprimer » apparaît. C'est le piège que le cours
+          signale au §1.6.2 : <strong>un seul composant par région</strong>.
+        </p>
+      </div>
+
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">Le test à faire une fois le code écrit</span>
+        <ol style="margin:.3rem 0 0">
+          <li>Agrandissez la fenêtre : la zone de texte doit s'étirer, la barre et le statut garder leur hauteur.</li>
+          <li>Réduisez fortement en largeur : les deux boutons doivent rester visibles (le <code>FlowLayout</code> les replierait si nécessaire).</li>
+          <li>Écrivez beaucoup de lignes : les barres de défilement du <code>JScrollPane</code> doivent apparaître.</li>
+        </ol>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ================================================================== -->
+<section id="ex5">
+  <h2><span class="num-section">Ex. 5</span> GridBagLayout : corriger un formulaire</h2>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Ce formulaire devait afficher deux lignes « Libellé → Champ », avec les libellés alignés à droite et
+      les champs étirés. Voici ce qu'on obtient à l'exécution :
+    </p>
+    <ul style="margin:.4rem 0 0">
+      <li>le libellé « Nom : » est étiré sur toute la largeur ;</li>
+      <li>le libellé « Prénom : » aussi ;</li>
+      <li>rien ne s'étire quand on agrandit la fenêtre.</li>
+    </ul>
+    <p style="margin-top:.6rem">Trouvez les trois défauts et corrigez le code.</p>
+    <div class="bloc-code" data-lang="text" data-origine="page">
+      <div class="entete-code">
+        <span class="nom-fichier">FormuCassee.java</span>
+        <button type="button" class="btn-copier">Copier</button>
+      </div>
+<pre><code>JPanel form = new JPanel(new GridBagLayout());
+GridBagConstraints c = new GridBagConstraints();
+c.insets = new Insets(4, 4, 4, 4);
+
+// Libellé 1
+c.gridx = 0; c.gridy = 0;
+c.anchor = GridBagConstraints.EAST;
+form.add(new JLabel("Nom :"), c);
+
+// Champ 1
+c.gridx = 1;
+c.weightx = 1.0;
+c.fill = GridBagConstraints.HORIZONTAL;
+form.add(new JTextField(20), c);
+
+// Libellé 2
+c.gridx = 0; c.gridy = 1;
+form.add(new JLabel("Prénom :"), c);      // rien n'a été réinitialisé
+
+// Champ 2
+c.gridx = 1; c.gridy = 2;
+form.add(new JTextField(20), c);</code></pre>
+    </div>
+  </div>
+
+  <details class="niveau niveau--2" id="corr-ex5">
+    <summary>Voir la correction</summary>
+    <div class="contenu">
+      <h3 style="margin-top:0">Les trois défauts</h3>
+      <div class="tableau-defilant">
+        <table>
+          <thead><tr><th>#</th><th>Défaut</th><th>Symptôme observé</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>1</strong></td>
+              <td><code>weightx</code> et <code>fill</code> non réinitialisés avant le libellé 2</td>
+              <td>Le libellé « Prénom : » hérite de <code>weightx = 1.0</code> et
+                  <code>fill = HORIZONTAL</code> → il s'étire</td>
+            </tr>
+            <tr>
+              <td><strong>2</strong></td>
+              <td>Le champ 2 est placé sur <code>gridy = 2</code></td>
+              <td>Il y a un trou : le champ est une ligne <em>sous</em> son libellé</td>
+            </tr>
+            <tr>
+              <td><strong>3</strong></td>
+              <td><code>weightx</code> de la colonne 0 jamais défini explicitement à 0</td>
+              <td>La colonne des libellés peut s'étirer avec l'espace libre</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Code corrigé — méthode manuelle</h3>
+      <div class="bloc-code" data-hl="12,13,14,19" data-lang="java" data-origine="page">
+        <div class="entete-code">
+          <span class="nom-fichier">FormuCorrigee.java</span>
+          <button type="button" class="btn-copier">Copier</button>
+        </div>
+<pre><code>JPanel form = new JPanel(new GridBagLayout());
+GridBagConstraints c = new GridBagConstraints();
+c.insets = new Insets(4, 4, 4, 4);
+
+// Libellé 1
+c.gridx = 0; c.gridy = 0;
+c.anchor = GridBagConstraints.EAST;
+c.weightx = 0;                              // colonne des libellés : fixe
+c.fill = GridBagConstraints.NONE;           // ne remplit pas sa cellule
+form.add(new JLabel("Nom :"), c);
+
+// Champ 1
+c.gridx = 1; c.gridy = 0;                   // MÊME ligne que son libellé
+c.anchor = GridBagConstraints.WEST;
+c.weightx = 1.0;                            // absorbe l'espace
+c.fill = GridBagConstraints.HORIZONTAL;
+form.add(new JTextField(20), c);
+
+// Libellé 2 — TOUT réinitialiser
+c.gridx = 0; c.gridy = 1;
+c.anchor = GridBagConstraints.EAST;
+c.weightx = 0;
+c.fill = GridBagConstraints.NONE;
+form.add(new JLabel("Prénom :"), c);
+
+// Champ 2
+c.gridx = 1; c.gridy = 1;
+c.anchor = GridBagConstraints.WEST;
+c.weightx = 1.0;
+c.fill = GridBagConstraints.HORIZONTAL;
+form.add(new JTextField(20), c);</code></pre>
+        <div class="legende-code">
+          <span class="n">Ligne 12</span> — <code>gridy = 0</code> : le champ est sur la même ligne que
+          son libellé. C'est le défaut le plus visible.
+          <br><span class="n">Lignes 13-15</span> — réinitialisation <strong>complète</strong> :
+          <code>anchor</code>, <code>weightx</code>, <code>fill</code>. Oublier une seule de ces trois
+          valeurs suffit à produire un défaut.
+          <br><span class="n">Ligne 19</span> — la répétition est la source d'erreur. C'est pourquoi la
+          seconde correction est préférable.
+        </div>
+      </div>
+
+      <h3>Code corrigé — méthode de la fabrique (recommandée)</h3>
+      <div class="bloc-code" data-lang="java">
+        <div class="entete-code">
+          <span class="nom-fichier">FormuCorrigee2.java — le risque d'oubli disparaît</span>
+          <button type="button" class="btn-copier">Copier</button>
+        </div>
+<pre><code>private static void ajouter(JPanel form, Component comp, int x, int y,
+                            double weightx, int fill, int anchor) {
+    GridBagConstraints c = new GridBagConstraints();   // NEUVE à chaque appel
+    c.gridx = x;
+    c.gridy = y;
+    c.weightx = weightx;
+    c.fill = fill;
+    c.anchor = anchor;
+    c.insets = new Insets(4, 4, 4, 4);
+    form.add(comp, c);
+}
+
+// Le code d'appel devient lisible et sans répétition
+ajouter(form, new JLabel("Nom :"),     0, 0, 0,   GridBagConstraints.NONE,       GridBagConstraints.EAST);
+ajouter(form, new JTextField(20),      1, 0, 1.0, GridBagConstraints.HORIZONTAL, GridBagConstraints.WEST);
+ajouter(form, new JLabel("Prénom :"),  0, 1, 0,   GridBagConstraints.NONE,       GridBagConstraints.EAST);
+ajouter(form, new JTextField(20),      1, 1, 1.0, GridBagConstraints.HORIZONTAL, GridBagConstraints.WEST);</code></pre>
+        <div class="legende-code">
+          <strong>C'est la version à retenir.</strong> Le défaut n°1 devient
+          <em>structurellement impossible</em> : il n'existe plus d'objet partagé à réinitialiser.
+        </div>
+      </div>
+
+      <div class="encadre encadre--exemple">
+        <span class="titre-encadre">Ce que cet exercice enseigne vraiment</span>
+        <p>
+          Les trois défauts viennent tous de la même cause : <strong>un objet réutilisé qu'on oublie de
+          remettre à zéro</strong>. Ce n'est pas une difficulté de syntaxe, c'est une difficulté
+          <em>d'organisation</em>.
+        </p>
+        <p style="margin-top:.5rem">
+          Le réflexe professionnel : quand une ressource doit être réinitialisée entre deux usages,
+          <strong>fabriquer une nouvelle instance</strong> plutôt que de compter sur sa mémoire. C'est
+          exactement ce que fait la fabrique ci-dessus.
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ================================================================== -->
+<section id="ex6">
+  <h2><span class="num-section">Ex. 6</span> JScrollPane : réparer le défilement</h2>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Le code suivant affiche une zone de texte avec des barres de défilement… qui ne défilent rien.
+      Expliquez et corrigez.
+    </p>
+    <div class="bloc-code" data-lang="text">
+      <div class="entete-code">
+        <span class="nom-fichier">DefilementCasse.java</span>
+        <button type="button" class="btn-copier">Copier</button>
+      </div>
+<pre><code>JTextArea zone = new JTextArea(10, 40);
+for (int i = 1; i &lt;= 100; i++) {
+    zone.append("Ligne " + i + "\n");
+}
+
+JScrollPane sp = new JScrollPane();
+sp.add(zone);
+f.add(sp, BorderLayout.CENTER);</code></pre>
+    </div>
+  </div>
+
+  <details class="niveau niveau--2" id="corr-ex6">
+    <summary>Voir la correction</summary>
+    <div class="contenu">
+      <p>
+        <strong>Le défaut :</strong> <code>sp.add(zone)</code> ajoute la zone de texte comme
+        <strong>enfant supplémentaire du panneau de défilement</strong>, et non comme contenu de son
+        <em>viewport</em>.
+      </p>
+      <p>
+        Le <code>JScrollPane</code> a une structure interne fixe : un viewport au centre, deux barres sur
+        les côtés. Un <code>add()</code> place le composant par-dessus, en <code>CENTER</code> du
+        <code>BorderLayout</code> interne — donc <strong>le viewport est écrasé</strong>. Les barres
+        existent, mais il n'y a plus rien à faire défiler.
+      </p>
+
+      <h3>Deux corrections possibles</h3>
+      <div class="bloc-code" data-hl="3,7" data-lang="java" data-origine="page">
+        <div class="entete-code">
+          <span class="nom-fichier">Les deux écritures correctes</span>
+          <button type="button" class="btn-copier">Copier</button>
+        </div>
+<pre><code>JTextArea zone = new JTextArea(10, 40);
+zone.setLineWrap(true);
+zone.setWrapStyleWord(true);
+
+// ✅ Solution 1 : le constructeur — la plus courante
+JScrollPane sp = new JScrollPane(zone);
+
+// ✅ Solution 2 : setViewportView() — équivalent explicite
+JScrollPane sp2 = new JScrollPane();
+sp2.setViewportView(zone);      // au lieu de sp2.add(zone)
+
+f.add(sp, BorderLayout.CENTER);</code></pre>
+        <div class="legende-code">
+          <span class="n">Ligne 6</span> — le constructeur appelle <code>setViewportView</code> pour vous.
+          <br><span class="n">Ligne 10</span> — la méthode explicite, si le <code>JScrollPane</code> doit
+          être créé avant son contenu.
+        </div>
+      </div>
+
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">Pourquoi la ligne 2-3 de la correction est importante</span>
+        <p>
+          Sans <code>setLineWrap(true)</code>, les 100 lignes s'affichent sur une seule ligne
+          horizontale : la barre <strong>horizontale</strong> apparaît, pas la verticale. On croit alors
+          que le défilement est cassé alors qu'il fonctionne — il défile simplement dans l'autre sens.
+        </p>
+      </div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Le diagnostic général</span>
+        <p>
+          <strong>Symptôme :</strong> barres de défilement visibles mais inertes.
+          <br><strong>Cause :</strong> le contenu n'est pas dans le viewport.
+          <br><strong>Vérification :</strong> la méthode <code>getViewport().getView()</code> doit
+          renvoyer votre composant. Si elle renvoie <code>null</code>, le contenu n'y est pas.
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ================================================================== -->
+<section id="ex7">
+  <h2><span class="num-section">Ex. 7</span> CardLayout : assistant multi-écrans <span class="texte-petit">(TP 2 du support)</span></h2>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>Construisez un assistant en trois étapes :</p>
+    <ul style="margin:.4rem 0 0">
+      <li>Écran 1 « Accueil » : un texte de bienvenue et un bouton « Suivant » ;</li>
+      <li>Écran 2 « Saisie » : un champ de nom et deux boutons « Précédent » / « Suivant » ;</li>
+      <li>Écran 3 « Confirmation » : un récapitulatif du nom saisi, et un bouton « Recommencer ».</li>
+    </ul>
+    <p style="margin-top:.6rem">
+      Aucune fenêtre supplémentaire : tout se passe dans la même <code>JFrame</code>.
+    </p>
+  </div>
+
+  <details class="niveau niveau--2" id="corr-ex7">
+    <summary>Voir la correction</summary>
+    <div class="contenu">
+      <p class="texte-petit">
+        Le code ci-dessous est complet et compilable. Les écouteurs de boutons sont détaillés au
+        chapitre 2 ; ici, on utilise la forme la plus courte (lambda) sans l'expliquer en profondeur.
+      </p>
+
+      <div class="bloc-code" data-hl="6,7,8,12,19,26,31,32" data-lang="java">
+        <div class="entete-code">
+          <span class="nom-fichier">Assistant.java</span>
+          <button type="button" class="btn-copier">Copier</button>
+        </div>
+<pre><code>import javax.swing.*;
+import java.awt.*;
+
+public class Assistant {
+
+    // Constantes de nom : le compilateur détecte les fautes de frappe
+    private static final String ACCUEIL       = "ACCUEIL";
+    private static final String SAISIE        = "SAISIE";
+    private static final String CONFIRMATION  = "CONFIRMATION";
+
+    private final CardLayout cartes = new CardLayout();
+    private final JPanel contenu = new JPanel(cartes);
+    private final JTextField champNom = new JTextField(20);
+    private final JLabel recapitulatif = new JLabel();
+
+    public Assistant() {
+        contenu.add(creerAccueil(),      ACCUEIL);
+        contenu.add(creerSaisie(),       SAISIE);
+        contenu.add(creerConfirmation(), CONFIRMATION);
+
+        JFrame f = new JFrame("Assistant d'inscription");
+        f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        f.add(contenu);
+        f.setSize(520, 320);
+        f.setLocationRelativeTo(null);
+        f.setVisible(true);
+    }
+
+    private JPanel creerAccueil() {
+        JPanel p = new JPanel(new BorderLayout(10, 10));
+        p.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        p.add(new JLabel("Bienvenue dans l'assistant d'inscription."), BorderLayout.CENTER);
+
+        JButton suivant = new JButton("Suivant");
+        suivant.addActionListener(e -&gt; cartes.show(contenu, SAISIE));
+
+        JPanel bas = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        bas.add(suivant);
+        p.add(bas, BorderLayout.SOUTH);
+        return p;
+    }
+
+    private JPanel creerSaisie() {
+        JPanel p = new JPanel(new BorderLayout(10, 10));
+        p.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        JPanel ligne = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 8));
+        ligne.add(new JLabel("Nom :"));
+        ligne.add(champNom);
+        p.add(ligne, BorderLayout.CENTER);
+
+        JButton precedent = new JButton("Précédent");
+        JButton suivant = new JButton("Suivant");
+
+        precedent.addActionListener(e -&gt; cartes.show(contenu, ACCUEIL));
+        suivant.addActionListener(e -&gt; {
+            String nom = champNom.getText().trim();
+            if (nom.isEmpty()) {
+                JOptionPane.showMessageDialog(p,
+                        "Saisissez un nom avant de continuer.",
+                        "Champ obligatoire", JOptionPane.WARNING_MESSAGE);
+                champNom.requestFocusInWindow();
+                return;                                  // on RESTE sur l'écran
+            }
+            recapitulatif.setText("Nom enregistré : " + nom);
+            cartes.show(contenu, CONFIRMATION);
+        });
+
+        JPanel bas = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        bas.add(precedent);
+        bas.add(suivant);
+        p.add(bas, BorderLayout.SOUTH);
+        return p;
+    }
+
+    private JPanel creerConfirmation() {
+        JPanel p = new JPanel(new BorderLayout(10, 10));
+        p.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        p.add(recapitulatif, BorderLayout.CENTER);
+
+        JButton recommencer = new JButton("Recommencer");
+        recommencer.addActionListener(e -&gt; {
+            champNom.setText("");
+            recapitulatif.setText("");
+            cartes.show(contenu, ACCUEIL);
+        });
+
+        JPanel bas = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        bas.add(recommencer);
+        p.add(bas, BorderLayout.SOUTH);
+        return p;
+      }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(Assistant::new);
+    }
+}</code></pre>
+        <div class="legende-code">
+          <span class="n">Lignes 6-8</span> — les <strong>constantes de nom</strong>. Une faute de frappe
+          sur <code>SAISI</code> ne compile pas, alors que <code>"SAISI"</code> échouerait
+          silencieusement.
+          <br><span class="n">Lignes 11-12</span> — <code>CardLayout</code> et le panneau qui le porte
+          sont des <strong>champs</strong> : toutes les méthodes y accèdent.
+          <br><span class="n">Ligne 31</span> — <code>f.add(contenu)</code> : la fenêtre ne contient
+          qu'un seul objet, le panneau à cartes.
+          <br><span class="n">Lignes 63-70</span> — la validation bloque le passage : si le nom est vide,
+          <code>return</code> empêche le changement d'écran.
+        </div>
+      </div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Les trois erreurs classiques sur CardLayout</span>
+        <ol style="margin:.3rem 0 0">
+          <li>
+            <strong>Écrire <code>contenu.show(SAISIE)</code></strong> → ne compile pas. C'est
+            <code>cartes.show(contenu, SAISIE)</code> : le layout reçoit le conteneur.
+          </li>
+          <li>
+            <strong>Utiliser une chaîne littérale</strong> → une faute de frappe provoque un changement
+            d'écran silencieusement sans effet.
+          </li>
+          <li>
+            <strong>Recréer les panneaux à chaque changement</strong> → la saisie précédente est perdue.
+            Les trois panneaux doivent être créés <strong>une fois</strong>, dans le constructeur.
+          </li>
+        </ol>
+      </div>
+
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">Le point de méthode important</span>
+        <p>
+          Chaque écran est fabriqué par une <strong>méthode privée</strong>
+          (<code>creerAccueil()</code>, <code>creerSaisie()</code>, <code>creerConfirmation()</code>).
+          Le constructeur reste lisible : trois lignes d'assemblage au lieu de cent.
+        </p>
+        <p style="margin-top:.5rem">
+          C'est la réponse pratique à la question « comment écrire une grande interface sans faire une
+          méthode géante ? » — et le prolongement naturel du §1.4.3.
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ================================================================== -->
+<section id="ex8">
+  <h2><span class="num-section">Ex. 8</span> paintComponent : tableau de bord <span class="texte-petit">(TP 3 du support)</span></h2>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Réalisez un panneau qui dessine un histogramme de trois barres représentant les effectifs
+      Licence / Master / Doctorat (par exemple 120, 80, 40).
+    </p>
+    <ul style="margin:.4rem 0 0">
+      <li>Les barres doivent <strong>s'adapter à la taille du panneau</strong>.</li>
+      <li>Chaque barre porte son effectif écrit au-dessus.</li>
+      <li>Un bouton permet d'ajouter 10 étudiants à la Licence, et le dessin doit se mettre à jour.</li>
+    </ul>
+  </div>
+
+  <details class="niveau niveau--2" id="corr-ex8">
+    <summary>Voir la correction</summary>
+    <div class="contenu">
+      <p class="texte-petit">
+        Cette correction intègre volontairement les deux améliorations signalées dans le cours :
+        les données sont des <strong>champs</strong> (et non des variables locales recréées à chaque
+        peinture, défaut relevé au §1.8 du support), et le dessin est <strong>proportionnel</strong>
+        à la taille réelle.
+      </p>
+
+      <div class="bloc-code" data-hl="6,7,8,16,21,24,29,38" data-lang="java">
+        <div class="entete-code">
+          <span class="nom-fichier">Histogramme.java</span>
+          <button type="button" class="btn-copier">Copier</button>
+        </div>
+<pre><code>import javax.swing.*;
+import java.awt.*;
+
+public class Histogramme {
+
+    /** Panneau qui dessine l'histogramme. */
+    static class PanneauHisto extends JPanel {
+
+        // DONNÉES en champs : stables d'une peinture à l'autre
+        private final String[] etiquettes = { "Licence", "Master", "Doctorat" };
+        private final int[] effectifs      = { 120, 80, 40 };
+        private final Color[] couleurs = {
+                new Color(0x1E, 0x5F, 0x9E),
+                new Color(0x25, 0x78, 0xC4),
+                new Color(0x4A, 0x9B, 0xE0)
+        };
+
+        PanneauHisto() {
+            setBackground(Color.WHITE);
+            setPreferredSize(new Dimension(460, 300));
+        }
+
+        public void ajouterAuPremier(int delta) {
+            effectifs[0] += delta;
+            repaint();                     // indispensable : la donnée a changé
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);       // OBLIGATOIRE en premier
+
+            Graphics2D g2 = (Graphics2D) g;
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                                RenderingHints.VALUE_ANTIALIAS_ON);
+
+            int largeurDispo = getWidth();
+            int hauteurDispo = getHeight();
+            int margeGauche = 50, margeDroite = 30, margeHaut = 50, margeBas = 50;
+
+            int zoneL = largeurDispo - margeGauche - margeDroite;
+            int zoneH = hauteurDispo - margeHaut - margeBas;
+            if (zoneL &lt;= 0 || zoneH &lt;= 0) return;   // panneau trop petit
+
+            // Échelle : la plus grande barre occupe toute la hauteur disponible
+            int maxi = 1;
+            for (int e : effectifs) maxi = Math.max(maxi, e);
+
+            // Axes
+            g2.setColor(new Color(0xC9, 0xD2, 0xDC));
+            g2.drawLine(margeGauche, margeHaut + zoneH,
+                        margeGauche + zoneL, margeHaut + zoneH);
+            g2.drawLine(margeGauche, margeHaut,
+                        margeGauche, margeHaut + zoneH);
+
+            int n = effectifs.length;
+            int largeurBarre = (int) (zoneL * 0.5 / n);
+            int ecart = (zoneL - largeurBarre * n) / (n + 1);
+
+            g2.setFont(new Font("SansSerif", Font.PLAIN, 12));
+            FontMetrics fm = g2.getFontMetrics();
+
+            for (int i = 0; i &lt; n; i++) {
+                int h = (int) ((double) effectifs[i] / maxi * zoneH);
+                int x = margeGauche + ecart + i * (largeurBarre + ecart);
+                int y = margeHaut + zoneH - h;
+
+                // Barre
+                g2.setColor(couleurs[i]);
+                g2.fillRect(x, y, largeurBarre, h);
+
+                // Effectif au-dessus de la barre
+                String val = String.valueOf(effectifs[i]);
+                g2.setColor(new Color(0x16, 0x20, 0x2B));
+                g2.drawString(val,
+                        x + (largeurBarre - fm.stringWidth(val)) / 2,
+                        y - 6);
+
+                // Étiquette sous l'axe
+                String etiq = etiquettes[i];
+                g2.drawString(etiq,
+                        x + (largeurBarre - fm.stringWidth(etiq)) / 2,
+                        margeHaut + zoneH + 20);
+            }
+
+            // Titre
+            g2.setFont(new Font("SansSerif", Font.BOLD, 14));
+            g2.setColor(new Color(0x14, 0x30, 0x4D));
+            g2.drawString("Effectifs par niveau", margeGauche, 28);
+        }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -&gt; {
+            PanneauHisto panneau = new PanneauHisto();
+
+            JButton ajouter = new JButton("+10 en Licence");
+            ajouter.addActionListener(e -&gt; panneau.ajouterAuPremier(10));
+
+            JFrame f = new JFrame("Tableau de bord");
+            f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            f.setLayout(new BorderLayout());
+            f.add(panneau, BorderLayout.CENTER);
+            f.add(ajouter, BorderLayout.SOUTH);
+            f.setSize(520, 400);
+            f.setLocationRelativeTo(null);
+            f.setVisible(true);
+        });
+    }
+}</code></pre>
+        <div class="legende-code">
+          <span class="n">Lignes 6-12</span> — les données sont des <strong>champs finaux</strong>. C'est
+          la correction du défaut de performance du support : rien n'est recréé à chaque peinture.
+          <br><span class="n">Ligne 16</span> — <code>setPreferredSize</code> donne une taille initiale
+          correcte ; sans cela, la fenêtre serait minuscule.
+          <br><span class="n">Ligne 21</span> — <code>repaint()</code> après la modification. Sans lui,
+          le chiffre change en mémoire mais l'écran ne bouge pas.
+          <br><span class="n">Ligne 24</span> — <code>super.paintComponent(g)</code> en premier.
+          <br><span class="n">Ligne 29</span> — <code>getWidth()</code>/<code>getHeight()</code> :
+          <strong>la taille réelle</strong>, pas une constante. C'est ce qui rend le dessin adaptatif.
+          <br><span class="n">Ligne 38</span> — le test <code>return</code> si le panneau est trop petit
+          évite des coordonnées négatives et des exceptions de dessin.
+        </div>
+      </div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Le piège des coordonnées fausses</span>
+        <p>
+          <strong>Trois méthodes de dessin ont des coordonnées contre-intuitives :</strong>
+        </p>
+        <div class="tableau-defilant" style="margin:.5rem 0 0">
+          <table>
+            <thead><tr><th>Méthode</th><th>Ce qu'on croit</th><th>La réalité</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><code>drawString(s, x, y)</code></td>
+                <td><code>y</code> = haut du texte</td>
+                <td><code>y</code> = <strong>ligne de base</strong> (le bas des lettres sans jambage)</td>
+              </tr>
+              <tr>
+                <td><code>drawOval(x, y, l, h)</code></td>
+                <td><code>x, y</code> = centre</td>
+                <td><code>x, y</code> = coin du rectangle <strong>englobant</strong></td>
+              </tr>
+              <tr>
+                <td><code>fillRect(x, y, l, h)</code></td>
+                <td><code>y</code> = bas du rectangle</td>
+                <td><code>y</code> = <strong>haut</strong> du rectangle (l'axe Y descend)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin-top:.5rem">
+          D'où le calcul <code>y = margeHaut + zoneH - h</code> : on part du bas de la zone et on remonte
+          de la hauteur de la barre. C'est le point qui bloque le plus souvent quand on dessine pour la
+          première fois.
+        </p>
+      </div>
+
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">Les trois tests à faire</span>
+        <ol style="margin:.3rem 0 0">
+          <li><strong>Redimensionner</strong> la fenêtre : les barres doivent se réétaler, les textes rester centrés.</li>
+          <li><strong>Réduire au maximum</strong> : aucun plantage (le <code>return</code> de la ligne 38 fait son travail).</li>
+          <li><strong>Cliquer « +10 »</strong> : la barre Licence doit grandir <em>immédiatement</em>. Si elle ne bouge qu'au redimensionnement, <code>repaint()</code> est oublié.</li>
+        </ol>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ================================================================== -->
+<section id="ex9">
+  <h2><span class="num-section">Ex. 9</span> ButtonGroup et cases à cocher</h2>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Ce code devait afficher trois boutons radio (Licence / Master / Doctorat) et deux cases à cocher
+      (Sport / Musique). À l'exécution, <strong>l'interface est vide</strong>.
+    </p>
+    <div class="bloc-code" data-lang="text">
+      <div class="entete-code">
+        <span class="nom-fichier">GroupeCasse.java</span>
+        <button type="button" class="btn-copier">Copier</button>
+      </div>
+<pre><code>JPanel panneau = new JPanel();
+
+JRadioButton licence = new JRadioButton("Licence", true);
+JRadioButton master  = new JRadioButton("Master");
+JRadioButton doctorat = new JRadioButton("Doctorat");
+
+ButtonGroup groupe = new ButtonGroup();
+groupe.add(licence);
+groupe.add(master);
+groupe.add(doctorat);
+
+JCheckBox sport   = new JCheckBox("Sport");
+JCheckBox musique = new JCheckBox("Musique");
+
+// (aucun add() sur le panneau)</code></pre>
+    </div>
+  </div>
+
+  <details class="niveau niveau--2" id="corr-ex9">
+    <summary>Voir la correction</summary>
+    <div class="contenu">
+      <p>
+        <strong>Le défaut :</strong> confondre <code>ButtonGroup</code> et conteneur.
+      </p>
+      <p>
+        <code>ButtonGroup</code> est un objet <strong>logique</strong>, invisible : il ne fait
+        qu'assurer l'exclusivité. Il n'a aucune existence graphique et ne peut rien afficher. Or le code
+        n'ajoute jamais les boutons au <code>panneau</code>.
+      </p>
+
+      <div class="bloc-code" data-hl="12,13,14,16,17" data-lang="text" data-origine="page">
+        <div class="entete-code">
+          <span class="nom-fichier">GroupeCorrige.java</span>
+          <button type="button" class="btn-copier">Copier</button>
+        </div>
+<pre><code>JPanel panneau = new JPanel();
+panneau.setLayout(new BoxLayout(panneau, BoxLayout.Y_AXIS));
+
+JRadioButton licence  = new JRadioButton("Licence", true);
+JRadioButton master   = new JRadioButton("Master");
+JRadioButton doctorat = new JRadioButton("Doctorat");
+
+ButtonGroup groupe = new ButtonGroup();
+groupe.add(licence);
+groupe.add(master);
+groupe.add(doctorat);
+
+// ÉTAPE 2, souvent oubliée : ajouter au PANNEAU
+panneau.add(licence);
+panneau.add(master);
+panneau.add(doctorat);
+
+JCheckBox sport   = new JCheckBox("Sport");
+JCheckBox musique = new JCheckBox("Musique");
+
+panneau.add(sport);
+panneau.add(musique);</code></pre>
+        <div class="legende-code">
+          <span class="n">Lignes 8-11</span> — l'exclusivité (logique).
+          <br><span class="n">Lignes 12-15</span> — l'affichage (visuel). <strong>Les deux sont
+          nécessaires</strong> et portent sur des objets différents.
+        </div>
+      </div>
+
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">La formule à mémoriser</span>
+        <p>
+          <strong><code>ButtonGroup</code> = exclusivité. <code>JPanel</code> = affichage.</strong>
+          <code>groupe.add()</code> ne remplace pas <code>panneau.add()</code>.
+        </p>
+      </div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">La question de suivi : lire la sélection</span>
+        <p>
+          <code>ButtonGroup</code> n'a pas de méthode <code>getSelectedItem()</code>. Voici les deux
+          façons de lire le choix :
+        </p>
+        <div class="bloc-code" style="margin:.5rem 0 0" data-lang="text">
+          <div class="entete-code"><span class="nom-fichier">Lire un groupe radio</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>// Méthode 1 : tester chaque bouton
+String niveau = null;
+if (licence.isSelected())       niveau = "Licence";
+else if (master.isSelected())   niveau = "Master";
+else if (doctorat.isSelected()) niveau = "Doctorat";
+
+// Méthode 2 : demander au groupe (plus court)
+if (groupe.getSelection() == null) {
+    // aucun choix : à traiter !
+}</code></pre>
+        </div>
+        <p style="margin-top:.5rem">
+          <strong>Attention au cas « aucun choix » :</strong> il survient au démarrage si aucun bouton
+          n'a reçu <code>true</code>. Un formulaire qui suppose un choix par défaut lève une
+          <code>NullPointerException</code>.
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ================================================================== -->
+<section id="ex10">
+  <h2><span class="num-section">Ex. 10</span> AbstractTableModel : tri et filtre</h2>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      On affiche des étudiants dans un <code>JTable</code> construit sur un
+      <code>DefaultTableModel</code>. Deux problèmes apparaissent :
+    </p>
+    <ol style="margin:.4rem 0 0">
+      <li>En cliquant sur la colonne « Effectif », le tri donne 100, 20, 3, 45 — pas l'ordre numérique.</li>
+      <li>Les cellules sont modifiables au double-clic, ce qui n'est pas souhaité.</li>
+    </ol>
+    <p style="margin-top:.6rem">
+      Corrigez les deux défauts, et expliquez pourquoi le premier se produit.
+    </p>
+  </div>
+
+  <details class="niveau niveau--2" id="corr-ex10">
+    <summary>Voir la correction</summary>
+    <div class="contenu">
+      <h3 style="margin-top:0">Pourquoi le tri est faux</h3>
+      <p>
+        <code>DefaultTableModel</code> stocke <strong>tout comme <code>Object</code></strong>, et sans
+        indication de type, le trieur considère chaque valeur comme du <strong>texte</strong>. Il compare
+        donc caractère par caractère : <code>"100"</code> vient avant <code>"20"</code> parce que
+        <code>'1'</code> vient avant <code>'2'</code>.
+      </p>
+      <p>
+        Le même problème touche les dates : <code>"12/03/2024"</code> se classe avant
+        <code>"05/01/2024"</code> par comparaison de texte.
+      </p>
+
+      <h3>Correction 1 — déclarer le type des colonnes</h3>
+      <div class="bloc-code" data-hl="2,3,4,6" data-lang="java" data-origine="page">
+        <div class="entete-code">
+          <span class="nom-fichier">DefaultTableModel typé</span>
+          <button type="button" class="btn-copier">Copier</button>
+        </div>
+<pre><code>DefaultTableModel modele = new DefaultTableModel(colonnes, 0) {
+    @Override
+    public Class&lt;?&gt; getColumnClass(int colonne) {
+        return colonne == 2 ? Integer.class : String.class;   // colonne 2 = effectif
+    }
+
+    @Override
+    public boolean isCellEditable(int ligne, int colonne) {
+        return false;                                          // lecture seule
+    }
+};</code></pre>
+        <div class="legende-code">
+          <span class="n">Ligne 3</span> — le trieur compare désormais des <code>Integer</code> :
+          l'ordre est numérique.
+          <br><span class="n">Ligne 7-9</span> — plus aucune cellule n'est modifiable.
+        </div>
+      </div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">L'étape indispensable qui accompagne <code>getColumnClass</code></span>
+        <p>
+          Déclarer <code>Integer.class</code> ne suffit pas si les valeurs stockées sont des
+          <strong>chaînes</strong>. Le trieur convertirait alors en nombre… ou lèverait une exception
+          selon le contenu. Il faut que les valeurs ajoutées soient réellement des <code>Integer</code> :
+        </p>
+        <div class="bloc-code" style="margin:.5rem 0 0" data-lang="text">
+          <div class="entete-code"><span class="nom-fichier">Ajouter avec le bon type</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>// ❌ Tout en chaîne : getColumnClass ment sur le contenu
+modele.addRow(new Object[]{ "Koffi", "Ama", "45" });
+
+// ✅ Le bon type
+modele.addRow(new Object[]{ "Koffi", "Ama", Integer.valueOf(45) });</code></pre>
+        </div>
+      </div>
+
+      <h3>Correction 2 — la version AbstractTableModel (recommandée)</h3>
+      <p>
+        Pour un vrai projet, les deux corrections précédentes deviennent inutiles : un modèle sur mesure
+        les gère <strong>par construction</strong>.
+      </p>
+      <div class="bloc-code" data-hl="18,19,20,21,26" data-lang="java" data-origine="page">
+        <div class="entete-code">
+          <span class="nom-fichier">ModeleEffectifs.java</span>
+          <button type="button" class="btn-copier">Copier</button>
+        </div>
+<pre><code>import javax.swing.table.AbstractTableModel;
+import java.util.ArrayList;
+import java.util.List;
+
+public class ModeleEffectifs extends AbstractTableModel {
+
+    static class LigneEffectif {
+        final String niveau;
+        final int effectif;
+        LigneEffectif(String niveau, int effectif) {
+            this.niveau = niveau;
+            this.effectif = effectif;
+        }
+    }
+
+    private static final String[] COLONNES = { "Niveau", "Effectif" };
+    private final List&lt;LigneEffectif&gt; lignes = new ArrayList&lt;&gt;();
+
+    @Override public int getRowCount()    { return lignes.size(); }
+    @Override public int getColumnCount() { return COLONNES.length; }
+    @Override public String getColumnName(int c) { return COLONNES[c]; }
+
+    @Override
+    public Class&lt;?&gt; getColumnClass(int c) {
+        return c == 1 ? Integer.class : String.class;   // tri numérique garanti
+    }
+
+    @Override
+    public boolean isCellEditable(int l, int c) {
+        return false;                                    // lecture seule garantie
+    }
+
+    @Override
+    public Object getValueAt(int l, int c) {
+        LigneEffectif e = lignes.get(l);
+        return c == 0 ? e.niveau : Integer.valueOf(e.effectif);
+    }
+
+    public void remplacerTout(List&lt;LigneEffectif&gt; nouvelles) {
+        lignes.clear();
+        lignes.addAll(nouvelles);
+        fireTableDataChanged();          // SANS CECI, LA TABLE N'EST PAS MISE À JOUR
+    }
+}</code></pre>
+        <div class="legende-code">
+          <span class="n">Ligne 26-28</span> — <code>getColumnClass</code> fait partie du modèle :
+          impossible de l'oublier.
+          <br><span class="n">Ligne 31-33</span> — idem pour <code>isCellEditable</code>.
+          <br><span class="n">Ligne 44</span> — la notification reste <strong>manuelle</strong> : c'est
+          le seul point où l'on peut encore se tromper.
+        </div>
+      </div>
+
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">Le test qui révèle tout</span>
+        <p>
+          Ajoutez trois lignes, cliquez sur l'en-tête de la colonne numérique, et vérifiez l'ordre.
+          Puis ajoutez une ligne <strong>après</strong> le tri : si elle n'apparaît pas, vous avez oublié
+          <code>fireTableDataChanged()</code> ou l'une des méthodes <code>fireTableRows…</code>.
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ================================================================== -->
+<section id="ex11">
+  <h2><span class="num-section">Ex. 11</span> Le bug du <code>convertRowIndexToModel</code></h2>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Une application affiche des étudiants dans un tableau triable. L'utilisateur sélectionne une ligne
+      et clique sur « Supprimer ». Le test fonctionne parfaitement… <strong>jusqu'au jour où quelqu'un
+      trie le tableau</strong>. À partir de là, la suppression concerne parfois un autre étudiant.
+    </p>
+    <p style="margin-top:.6rem">
+      Expliquez la cause et corrigez le code :
+    </p>
+    <div class="bloc-code" data-lang="text">
+      <div class="entete-code">
+        <span class="nom-fichier">SuppressionBuggee.java</span>
+        <button type="button" class="btn-copier">Copier</button>
+      </div>
+<pre><code>supprimer.addActionListener(e -&gt; {
+    int ligne = table.getSelectedRow();
+    int id = (int) table.getValueAt(ligne, 0);
+    dao.supprimer(id);
+    modele.remplacerTout(dao.listerTous());
+});</code></pre>
+    </div>
+  </div>
+
+  <details class="niveau niveau--2" id="corr-ex11">
+    <summary>Voir la correction</summary>
+    <div class="contenu">
+      <h3 style="margin-top:0">La cause</h3>
+      <p>
+        Dès qu'un <code>RowSorter</code> est actif (tri ou filtre), la table établit une
+        <strong>correspondance</strong> entre les lignes <em>affichées</em> et les lignes du
+        <em>modèle</em>. Les deux numérotations divergent.
+      </p>
+      <figure class="diagramme">
+        <div class="schema-defilant"><svg viewBox="0 0 500 200" role="img" aria-label="Correspondance entre indices de vue et de modèle">
+          <g font-family="sans-serif" font-size="10">
+            <text x="90" y="18" text-anchor="middle" font-weight="700" fill="#14304d">Ce que voit l'utilisateur</text>
+            <text x="380" y="18" text-anchor="middle" font-weight="700" fill="#0d4d33">Le modèle (les données)</text>
+
+            <g fill="#dbeafb" stroke="#1e5f9e">
+              <rect x="20" y="30" width="140" height="26" rx="4"/>
+              <rect x="20" y="62" width="140" height="26" rx="4"/>
+              <rect x="20" y="94" width="140" height="26" rx="4"/>
+              <rect x="20" y="126" width="140" height="26" rx="4"/>
+            </g>
+            <g fill="#16202b" font-size="9.5">
+              <text x="30" y="47">0 · Dossou</text>
+              <text x="30" y="79">1 · Koffi</text>
+              <text x="30" y="111">2 · Adjovi</text>
+              <text x="30" y="143">3 · Sossou</text>
+            </g>
+
+            <g fill="#e6f6ef" stroke="#127a52">
+              <rect x="300" y="30" width="150" height="26" rx="4"/>
+              <rect x="300" y="62" width="150" height="26" rx="4"/>
+              <rect x="300" y="94" width="150" height="26" rx="4"/>
+              <rect x="300" y="126" width="150" height="26" rx="4"/>
+            </g>
+            <g fill="#16202b" font-size="9.5">
+              <text x="310" y="47">0 · Koffi</text>
+              <text x="310" y="79">1 · Dossou</text>
+              <text x="310" y="111">2 · Sossou</text>
+              <text x="310" y="143">3 · Adjovi</text>
+            </g>
+
+            <g stroke="#b4232f" stroke-width="1.6" fill="none" stroke-dasharray="4,3">
+              <path d="M160,43 Q230,43 300,75"/>
+              <path d="M160,75 Q230,75 300,43"/>
+              <path d="M160,107 Q230,107 300,139"/>
+              <path d="M160,139 Q230,139 300,107"/>
+            </g>
+
+            <text x="250" y="178" text-anchor="middle" font-size="9.5" fill="#b4232f" font-weight="600">
+              Sans conversion, la ligne 1 de la vue (« Koffi ») envoie l'identifiant de « Dossou » (modèle 1)
+            </text>
+          </g>
+        </svg></div>
+        <figcaption>
+          Après un tri alphabétique, l'ordre affiché ne correspond plus à l'ordre du modèle. Lire
+          <code>getValueAt(ligneVue, …)</code> renvoie donc les données de la mauvaise personne.
+        </figcaption>
+      </figure>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Pourquoi le test ne le détecte jamais</span>
+        <p>
+          Sans tri, la correspondance est <strong>l'identité</strong> : vue 0 = modèle 0, vue 1 = modèle 1.
+          Le code est donc parfaitement correct… tant que personne ne clique sur un en-tête de colonne.
+        </p>
+        <p style="margin-top:.5rem">
+          C'est la définition d'un bug de production : <strong>invisible pendant le développement,
+          destructeur chez l'utilisateur</strong>.
+        </p>
+      </div>
+
+      <h3>Correction</h3>
+      <div class="bloc-code" data-hl="4,7,8,9" data-lang="text" data-origine="page">
+        <div class="entete-code">
+          <span class="nom-fichier">SuppressionCorrigee.java</span>
+          <button type="button" class="btn-copier">Copier</button>
+        </div>
+<pre><code>supprimer.addActionListener(e -&gt; {
+    int ligneVue = table.getSelectedRow();
+
+    // 1. Toujours tester -1 (aucune sélection)
+    if (ligneVue == -1) {
+        JOptionPane.showMessageDialog(panneau,
+                "Sélectionnez d'abord une ligne.",
+                "Aucune sélection", JOptionPane.WARNING_MESSAGE);
+        return;
+    }
+
+    // 2. CONVERTIR vers l'indice du modèle
+    int ligneModele = table.convertRowIndexToModel(ligneVue);
+
+    // 3. Lire dans le MODÈLE, pas dans la table
+    int id = (int) table.getModel().getValueAt(ligneModele, 0);
+
+    dao.supprimer(id);
+    modele.remplacerTout(dao.listerTous());
+});</code></pre>
+        <div class="legende-code">
+          <span class="n">Ligne 4-10</span> — le test <code>-1</code>. Sans lui,
+          <code>convertRowIndexToModel(-1)</code> lève une
+          <code>IndexOutOfBoundsException</code>.
+          <br><span class="n">Ligne 13</span> — la conversion. Après elle, tous les indices sont des
+          indices de modèle.
+          <br><span class="n">Ligne 16</span> — <code>table.getModel().getValueAt(...)</code> :
+          <strong>on lit dans le modèle</strong>, avec un indice de modèle.
+        </div>
+      </div>
+
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">La règle générale</span>
+        <p>
+          <strong>Dès qu'un sorter est actif : tout indice venant de la vue doit être converti avant
+          d'aller vers le modèle.</strong>
+        </p>
+        <p style="margin-top:.5rem">
+          La conversion inverse existe aussi — <code>convertRowIndexToView(indiceModele)</code> — pour
+          sélectionner par programme la ligne correspondant à un objet connu.
+        </p>
+        <div class="bloc-code" style="margin:.6rem 0 0" data-lang="text">
+          <div class="entete-code"><span class="nom-fichier">Sélectionner la ligne d'un étudiant donné</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>int indiceModele = modele.indexOf(etudiant);
+if (indiceModele &gt;= 0) {
+    int indiceVue = table.convertRowIndexToView(indiceModele);
+    table.setRowSelectionInterval(indiceVue, indiceVue);
+}</code></pre>
+        </div>
+      </div>
+
+      <div class="encadre encadre--remarque">
+        <span class="titre-encadre">Variante encore plus sûre</span>
+        <p>
+          Une autre approche, fréquente en production : <strong>ne jamais se fier à un indice</strong>,
+          mais transporter l'identifiant dans l'objet de la ligne.
+        </p>
+        <div class="bloc-code" style="margin:.5rem 0 0" data-lang="text" data-origine="page">
+          <div class="entete-code"><span class="nom-fichier">Passer par l'objet</span><button type="button" class="btn-copier">Copier</button></div>
+<pre><code>int ligneVue = table.getSelectedRow();
+if (ligneVue == -1) return;
+
+int ligneModele = table.convertRowIndexToModel(ligneVue);
+Etudiant e = modele.getEtudiant(ligneModele);   // l'OBJET, pas un indice
+dao.supprimer(e.getId());</code></pre>
+        </div>
+        <p style="margin-top:.5rem">
+          L'identifiant vient de l'objet métier, qui le porte de bout en bout. C'est ce que fait le
+          programme intégrateur du chapitre.
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ================================================================== -->
+<section id="ex12">
+  <h2><span class="num-section">Ex. 12</span> Validation complète d'un formulaire</h2>
+
+  <div class="encadre encadre--definition">
+    <span class="titre-encadre">Énoncé</span>
+    <p>
+      Écrivez la méthode de validation d'un formulaire à trois champs :
+      <strong>nom</strong> (2 caractères minimum), <strong>âge</strong> (entier entre 16 et 120),
+      <strong>filière</strong> (une valeur obligatoire dans une liste déroulante).
+    </p>
+    <p style="margin-top:.6rem">Le respect des trois règles du cours est exigé :</p>
+    <ol style="margin:.4rem 0 0">
+      <li>message <strong>précis</strong> ;</li>
+      <li><code>requestFocusInWindow()</code> sur le champ fautif ;</li>
+      <li>bordure rouge <strong>et</strong> texte.</li>
+    </ol>
+    <p style="margin-top:.6rem">
+      Contrainte supplémentaire : signaler <strong>toutes</strong> les erreurs à la fois, et ne pas
+      laisser un champ en rouge après correction.
+    </p>
+  </div>
+
+  <details class="niveau niveau--2" id="corr-ex12">
+    <summary>Voir la correction</summary>
+    <div class="contenu">
+      <div class="bloc-code" data-hl="8,9,10,15,20,28,35,44,48" data-lang="java">
+        <div class="entete-code">
+          <span class="nom-fichier">Validation.java</span>
+          <button type="button" class="btn-copier">Copier</button>
+        </div>
+<pre><code>import javax.swing.*;
+import javax.swing.border.Border;
+import java.awt.Color;
+import java.util.ArrayList;
+import java.util.List;
+
+public class Validation {
+
+    /** Bordure normale, mémorisée UNE fois pour pouvoir la restaurer. */
+    private static final Border BORDURE_NORMALE =
+            BorderFactory.createLineBorder(new Color(0x99, 0xA5, 0xB2), 1);
+    private static final Border BORDURE_ERREUR =
+            BorderFactory.createLineBorder(Color.RED, 2);
+
+    private final JTextField champNom    = new JTextField(20);
+    private final JTextField champAge    = new JTextField(5);
+    private final JComboBox&lt;String&gt; champFiliere = new JComboBox&lt;&gt;();
+    private final JLabel messageErreur   = new JLabel(" ");
+
+    /**
+     * Valide le formulaire entier.
+     * @return true si tout est correct ; false sinon (les champs fautifs sont signalés)
+     */
+    public boolean valider() {
+        List&lt;JComponent&gt; fautifs = new ArrayList&lt;&gt;();
+        StringBuilder messages = new StringBuilder();
+
+        // ---- 1. NOM ----
+        String nom = champNom.getText().trim();
+        if (nom.length() &lt; 2) {
+            marquer(champNom, true);
+            fautifs.add(champNom);
+            ajouterMessage(messages,
+                    "Le nom doit contenir au moins 2 caractères (actuellement " + nom.length() + ").");
+        } else {
+            marquer(champNom, false);       // REMETTRE la bordure normale
+        }
+
+        // ---- 2. ÂGE ----
+        String ageTexte = champAge.getText().trim();
+        marquer(champAge, false);
+        if (ageTexte.isEmpty()) {
+            marquer(champAge, true);
+            fautifs.add(champAge);
+            ajouterMessage(messages, "L'âge est obligatoire.");
+        } else {
+            try {
+                int age = Integer.parseInt(ageTexte);
+                if (age &lt; 16 || age &gt; 120) {
+                    marquer(champAge, true);
+                    fautifs.add(champAge);
+                    ajouterMessage(messages,
+                            "L'âge doit être compris entre 16 et 120 (saisi : " + age + ").");
+                }
+            } catch (NumberFormatException ex) {
+                marquer(champAge, true);
+                fautifs.add(champAge);
+                ajouterMessage(messages,
+                        "L'âge doit être un nombre entier (« " + ageTexte + " » n'en est pas un).");
+            }
+        }
+
+        // ---- 3. FILIÈRE ----
+        Object choix = champFiliere.getSelectedItem();
+        if (choix == null || choix.toString().trim().isEmpty()) {
+            marquer(champFiliere, true);
+            fautifs.add(champFiliere);
+            ajouterMessage(messages, "Choisissez une filière dans la liste.");
+        } else {
+            marquer(champFiliere, false);
+        }
+
+        // ---- SYNTHÈSE ----
+        if (fautifs.isEmpty()) {
+            messageErreur.setText(" ");
+            messageErreur.setForeground(Color.DARK_GRAY);
+            return true;
+        }
+
+        // Message PRÉCIS : on énumère tout ce qui ne va pas
+        messageErreur.setText("&lt;html&gt;" + messages.toString().replace("|", "&lt;br&gt;") + "&lt;/html&gt;");
+        messageErreur.setForeground(Color.RED);
+
+        // Focus sur le PREMIER champ fautif (ordre de lecture)
+        SwingUtilities.invokeLater(() -&gt; fautifs.get(0).requestFocusInWindow());
+
+        return false;
+    }
+
+    private void marquer(JComponent c, boolean enErreur) {
+        c.setBorder(enErreur ? BORDURE_ERREUR : BORDURE_NORMALE);
+        c.setToolTipText(enErreur ? "Champ à corriger — voir le message ci-dessous." : null);
+    }
+
+    private void ajouterMessage(StringBuilder sb, String m) {
+        if (sb.length() &gt; 0) sb.append("|");
+        sb.append("• ").append(m);
+    }
+}</code></pre>
+        <div class="legende-code">
+          <span class="n">Lignes 12-16</span> — les deux bordures sont <strong>constantes</strong> :
+          mémorisées une fois, réutilisées. On ne reconstruit pas des objets à chaque validation.
+          <br><span class="n">Ligne 8</span> — <code>BORDURE_NORMALE</code> est le point clé de la
+          contrainte « ne pas laisser un champ en rouge ».
+          <br><span class="n">Lignes 44-53</span> — l'âge gère <strong>trois cas distincts</strong> :
+          vide, non numérique, hors bornes. Chacun a son message.
+          <br><span class="n">Lignes 28, 35, 44</span> — chaque branche réussie appelle
+          <code>marquer(..., false)</code> : la bordure est restaurée.
+          <br><span class="n">Ligne 83</span> — le focus va au <strong>premier</strong> champ fautif,
+          dans l'ordre de lecture.
+        </div>
+      </div>
+
+      <div class="encadre encadre--astuce">
+        <span class="titre-encadre">Cinq décisions à savoir justifier</span>
+        <div class="tableau-defilant" style="margin:.5rem 0 0">
+          <table>
+            <thead><tr><th>Décision</th><th>Pourquoi</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>Un message par erreur, énumérés</td>
+                <td>Règle 1 : « message précis ». « Erreur de saisie » obligerait l'utilisateur à chercher.</td>
+              </tr>
+              <tr>
+                <td>Tous les champs validés, pas seulement le premier</td>
+                <td>Éviter les allers-retours : l'utilisateur corrige tout d'un coup.</td>
+              </tr>
+              <tr>
+                <td>Bordure <strong>et</strong> texte</td>
+                <td>Règle 3 : la couleur seule est inaccessible et imprécise.</td>
+              </tr>
+              <tr>
+                <td><code>invokeLater</code> autour du focus</td>
+                <td>Le focus ne peut pas être donné tant que la mise en page n'est pas terminée. Le planifier le rend fiable.</td>
+              </tr>
+              <tr>
+                <td>Restaurer la bordure à chaque validation</td>
+                <td>Sans cela, un champ reste rouge après correction — la contrainte explicite de l'énoncé.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="encadre encadre--piege">
+        <span class="titre-encadre">Les erreurs à ne pas commettre</span>
+        <ol style="margin:.3rem 0 0">
+          <li>
+            <strong><code>Integer.parseInt</code> sans <code>try/catch</code></strong> → l'application
+            plante dès que l'utilisateur tape une lettre dans le champ d'âge.
+          </li>
+          <li>
+            <strong>Valider dans le constructeur</strong> → on valide des champs vides, avant toute
+            saisie. C'est le défaut de l'exemple du support (§1.14 du cours).
+          </li>
+          <li>
+            <strong>Créer une nouvelle bordure à chaque fois pour « restaurer »</strong> → on obtient une
+            bordure différente de l'originale. Il faut mémoriser l'originale.
+          </li>
+          <li>
+            <strong>Utiliser <code>getSelectedIndex()</code> sans tester <code>-1</code></strong> →
+            <code>IndexOutOfBoundsException</code> si la liste est vide.
+          </li>
+        </ol>
+      </div>
+
+      <div class="encadre encadre--remarque">
+        <span class="titre-encadre">Le prolongement au chapitre 2</span>
+        <p>
+          Cette validation se déclenche au clic. On peut aller plus loin : valider
+          <strong>pendant la frappe</strong> avec un <code>DocumentListener</code>, et
+          <strong>désactiver le bouton</strong> tant que le formulaire est invalide. C'est la forme la
+          plus aboutie du principe de prévention.
+        </p>
+        <p style="margin-top:.5rem">
+          Ces deux techniques reposent sur les événements — chapitre 2. Le programme intégrateur de ce
+          chapitre se limite donc à la validation au clic.
+        </p>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ================================================================== -->
+<section id="synthese">
+  <h2>Synthèse : ce que ces exercices ont fait travailler</h2>
+
+  <div class="tableau-defilant">
+    <table>
+      <caption>Correspondance entre les exercices et les sections du cours</caption>
+      <thead><tr><th>Exercice</th><th>Notions</th><th>Section</th><th>Difficulté</th></tr></thead>
+      <tbody>
+        <tr><td>1 — Swing / AWT</td><td>Panorama, reconnaissance</td><td>§1.2</td><td>★</td></tr>
+        <tr><td>2 — Ordre de création</td><td><code>JFrame</code>, EDT, <code>EXIT_ON_CLOSE</code></td><td>§1.4</td><td>★</td></tr>
+        <tr><td>3 — Choisir un layout</td><td>Les six layouts</td><td>§1.6</td><td>★★</td></tr>
+        <tr><td>4 — Composition</td><td><code>JPanel</code> imbriqués, <code>BorderLayout</code></td><td>§1.5, §1.6.2</td><td>★★</td></tr>
+        <tr><td>5 — GridBagLayout</td><td><code>GridBagConstraints</code>, réinitialisation</td><td>§1.6.6</td><td>★★★</td></tr>
+        <tr><td>6 — JScrollPane</td><td>Viewport</td><td>§1.5.2</td><td>★★</td></tr>
+        <tr><td>7 — CardLayout (TP 2)</td><td><code>CardLayout</code>, composition, validation</td><td>§1.6.5</td><td>★★★</td></tr>
+        <tr><td>8 — paintComponent (TP 3)</td><td>Dessin, <code>Graphics2D</code>, <code>repaint</code></td><td>§1.8</td><td>★★★</td></tr>
+        <tr><td>9 — ButtonGroup</td><td>Choix exclusif, cases à cocher</td><td>§1.10.1</td><td>★★</td></tr>
+        <tr><td>10 — AbstractTableModel</td><td>Modèle, <code>getColumnClass</code>, notification</td><td>§1.11.2</td><td>★★★</td></tr>
+        <tr><td>11 — convertRowIndexToModel</td><td>Tri, filtre, indice de vue / de modèle</td><td>§1.11.4</td><td>★★★★</td></tr>
+        <tr><td>12 — Validation</td><td>Message, focus, bordure + texte</td><td>§1.14</td><td>★★★</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="encadre encadre--exemple">
+    <span class="titre-encadre">Les quatre pièges qui reviennent</span>
+    <ol style="margin:.3rem 0 0">
+      <li><strong>Un objet réutilisé qu'on oublie de réinitialiser</strong> — <code>GridBagConstraints</code> (ex. 5), renderers, bordures.</li>
+      <li><strong>Une donnée modifiée sans le dire à la vue</strong> — <code>repaint()</code> (ex. 8), <code>fireTableDataChanged()</code> (ex. 10).</li>
+      <li><strong>Deux conteneurs confondus</strong> — <code>ButtonGroup</code> / <code>JPanel</code> (ex. 9), <code>JScrollPane</code> / vue (ex. 6).</li>
+      <li><strong>Un indice qui change de sens</strong> — vue / modèle (ex. 11).</li>
+    </ol>
+    <p style="margin-top:.6rem">
+      Aucun de ces quatre pièges n'est une question de syntaxe. Ce sont tous des questions de
+      <strong>compréhension d'un mécanisme</strong>. C'est précisément ce que l'évaluation du chapitre
+      va tester.
+    </p>
+  </div>
+
+  <nav class="nav-bas" aria-label="Navigation dans le chapitre">
+  <div class="wrap">
+    <a href="cours.html">
+      <span class="dir">Page précédente</span>
+      <span class="titre-lien">① Cours — notions et trois niveaux de lecture</span>
+    </a>
+    <a href="../../index.html">
+      <span class="dir">Accueil</span>
+      <span class="titre-lien">Toutes les fiches</span>
+    </a>
+    <a href="programme-integrateur.html" class="suivant">
+      <span class="dir">Page suivante</span>
+      <span class="titre-lien">③ Programme intégrateur</span>
+    </a>
+  </div>
+</nav>
+</section>
+
+</main>
+
+<footer class="pied">
+  <div class="wrap">
+    <p>
+      Chapitre 1 — Applications et exercices · les 3 TP du support (diapos 46-48) sont couverts par
+      les exercices 7, 8 et par le programme intégrateur.
+    </p>
+  </div>
+</footer>
+
+<button type="button" class="retour-haut" aria-label="Revenir en haut">▲</button>
+
+<script src="../assets/js/navigation.js"></script>
+<script src="../assets/js/progression.js"></script>
+</body>
+</html>

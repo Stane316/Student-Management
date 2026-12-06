@@ -1,0 +1,5 @@
+# Copiez ce fichier en « db.properties » et adaptez-le à votre machine.
+# Il est lu par GestionScolaireJdbc (TP 3.1, question 4) et par les exercices.
+db.url=jdbc:mysql://localhost:3306/gestion_scolaire?useSSL=false&serverTimezone=UTC&characterEncoding=UTF-8
+db.user=root
+db.password=
